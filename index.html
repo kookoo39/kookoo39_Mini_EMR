@@ -111,6 +111,7 @@
 
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 11px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; border: none; cursor: pointer; min-height: 44px; text-decoration: none; }
     .btn:active { opacity: 0.85; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
     .btn-primary { background: var(--primary); color: #ffffff; }
     .btn-success { background: #059669; color: #ffffff; }
     .btn-outline { background: #ffffff; color: var(--text-main); border: 1px solid var(--border); }
@@ -130,6 +131,13 @@
     .info-box-success { background: var(--success-bg); border: 1px solid var(--success-border); color: #065f46; }
     .info-box-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: #92400e; }
 
+    .search-bar-row { display: flex; align-items: stretch; gap: 6px; margin-bottom: 10px; }
+    .search-bar-row .search-box { flex: 1; min-width: 0; margin-bottom: 0; }
+    .search-year-select { width: 92px; flex-shrink: 0; padding: 0 8px; border: 1.5px solid var(--border); border-radius: var(--radius-lg); font-size: 13.5px; font-weight: 700; font-family: inherit; color: var(--primary); background: #ffffff; box-shadow: var(--shadow-sm); cursor: pointer; }
+    .search-year-select:focus { outline: none; border-color: var(--primary); }
+    .other-year-banner { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--info-bg); border: 1px solid var(--info-border); color: var(--info-text); font-size: 12.5px; font-weight: 600; }
+    .search-load-more-wrap { display: flex; gap: 8px; margin-top: 2px; }
+    .storage-warn-banner { margin-top: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); font-size: 12px; font-weight: 600; line-height: 1.45; }
     .search-box { position: relative; margin-bottom: 10px; }
     .search-input { width: 100%; padding: 12px 38px 12px 14px; border: 1.5px solid var(--border); border-radius: var(--radius-lg); font-size: 15px; background: #ffffff; color: var(--text-main); outline: none; box-shadow: var(--shadow-sm); }
     .search-input:focus { border-color: var(--primary); }
@@ -165,25 +173,26 @@
     .roster-dept-btn-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
     .roster-dept-btn-caret { color: var(--text-muted); font-size: 11px; flex-shrink: 0; }
     .roster-dept-btn.has-filter { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 700; }
-    .dept-modal-sheet { display: flex; flex-direction: column; max-height: 84vh; overflow: hidden; }
-    .dept-group-tabs { display: flex; gap: 4px; background: #e2e8f0; padding: 4px; border-radius: var(--radius-md); margin: 6px 0 8px; overflow-x: auto; flex-shrink: 0; }
+    .dept-modal-sheet { display: flex; flex-direction: column; height: min(620px, 82vh); max-height: 84vh; overflow: hidden; }
+    .dept-modal-sheet .modal-header, .dept-modal-sheet .search-box { flex-shrink: 0; }
+    .dept-group-tabs { display: flex; flex-wrap: wrap; gap: 4px; background: #e2e8f0; padding: 4px; border-radius: var(--radius-md); margin: 6px 0 8px; flex-shrink: 0; }
     .dept-group-tab { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 4px; border: none; background: transparent; color: var(--text-muted); padding: 7px 8px; border-radius: var(--radius-sm); font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; }
     .dept-group-tab.active { background: #ffffff; color: var(--primary); box-shadow: var(--shadow-sm); }
     .dept-group-tab-count { font-size: 10.5px; font-weight: 700; padding: 1px 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.22); color: var(--text-muted); }
     .dept-group-tab.has-selected .dept-group-tab-count { background: var(--primary-light); color: var(--primary); }
     .dept-group-tab.active.has-selected .dept-group-tab-count { background: var(--primary); color: #ffffff; }
-    .dept-group-actions-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 8px; flex-wrap: wrap; flex-shrink: 0; }
     .dept-group-tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #f1f5f9; color: #475569; margin-right: 5px; vertical-align: 1px; }
-    .dept-group-hint { font-size: 11.5px; color: var(--text-muted); background: #f8fafc; border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 7px 9px; margin-bottom: 8px; line-height: 1.4; flex-shrink: 0; }
-    .dept-modal-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 4px 0 8px; flex-wrap: wrap; flex-shrink: 0; }
-    .dept-checklist { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 6px; padding: 2px 0; min-height: 120px; }
+    .dept-group-hint { font-size: 11.5px; color: var(--text-muted); background: #f8fafc; border: 1px dashed var(--border); border-radius: var(--radius-sm); padding: 7px 9px; margin-bottom: 6px; line-height: 1.4; flex-shrink: 0; }
+    .dept-group-inline-select { font-size: 11.5px; font-weight: 700; padding: 3px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: #ffffff; color: var(--text-main); font-family: inherit; flex-shrink: 0; }
+    .dept-modal-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 2px 0 8px; flex-wrap: wrap; flex-shrink: 0; }
+    .dept-checklist { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; -webkit-overflow-scrolling: touch; display: flex; flex-direction: column; gap: 6px; padding: 2px 0; }
     .dept-check-row { display: flex; align-items: center; gap: 10px; padding: 10px 11px; min-height: 44px; border: 1px solid var(--border); border-radius: var(--radius-md); background: #ffffff; cursor: pointer; user-select: none; }
     .dept-check-row.checked { border-color: var(--primary); background: #f4fafb; }
     .dept-check-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--text-main); word-break: break-word; }
     .dept-count-badge { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; background: #e0f2fe; color: #0369a1; }
     .dept-count-badge.is-unconsult { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
     .dept-count-badge.is-zero { background: #f1f5f9; color: #94a3b8; font-weight: 600; }
-    .dept-modal-footer { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 10px; }
+    .dept-modal-footer { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 10px; flex-shrink: 0; }
     .sort-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
     .sort-row:last-child { margin-bottom: 0; }
     .sort-rank-badge { font-size: 11.5px; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 5px 8px; border-radius: var(--radius-sm); white-space: nowrap; }
@@ -268,10 +277,15 @@
     .quick-chip-btn-clear:active, .quick-chip-btn-clear:hover { background: #fee2e2; border-color: #f87171; }
     .badge-cvd-high { background: #fdf2f8; color: #be185d; border: 1px solid #fbcfe8; }
     .badge-cvd-fit { background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; }
-    .cvd-summary-card { background: #ffffff; border: 1px solid #fbcfe8; border-left: 4px solid #be185d; border-radius: var(--radius-md); padding: 10px 11px; margin-bottom: 10px; box-shadow: var(--shadow-sm); font-size: 12.5px; color: #334155; }
+    .cvd-summary-card { background: #ffffff; border: 1px solid #fbcfe8; border-left: 4px solid #be185d; border-radius: var(--radius-md); padding: 9px 11px; margin-bottom: 10px; box-shadow: var(--shadow-sm); font-size: 12.5px; color: #334155; }
     .cvd-summary-card.cvd-normal { border-color: var(--border); border-left-color: var(--primary); }
-    .cvd-summary-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
-    .cvd-summary-grid { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 12px; color: #475569; }
+    .cvd-summary-toggle { width: 100%; background: none; border: none; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; font-family: inherit; color: inherit; }
+    .cvd-summary-toggle[disabled] { cursor: default; }
+    .cvd-summary-title-row { display: flex; align-items: center; gap: 5px; min-width: 0; flex-wrap: nowrap; overflow: hidden; }
+    .cvd-summary-title-row .badge { flex-shrink: 0; font-size: 10.5px; padding: 1px 6px; }
+    .cvd-summary-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+    @media (max-width: 420px) { .cvd-summary-date { display: none; } }
+    .cvd-summary-body { margin-top: 8px; padding-top: 8px; border-top: 1px solid #f1f5f9; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: #475569; line-height: 1.5; word-break: keep-all; }
     .cvd-toggle-row { display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 10px; font-size: 12.5px; color: #334155; cursor: pointer; }
     .cvd-toggle-row input[type="checkbox"] { width: 18px; height: 18px; margin-top: 1px; accent-color: var(--primary); flex-shrink: 0; }
     .consult-item { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; background: var(--bg-subtle); margin-bottom: 10px; }
@@ -307,6 +321,17 @@
     .homonym-tag-high { background: #dbeafe; color: #1d4ed8; }
     .homonym-tag-mid { background: #fef3c7; color: #92400e; }
     .homonym-tag-low { background: #fee2e2; color: #b91c1c; }
+    .homonym-tag-ok { background: #dcfce7; color: #166534; }
+    .homonym-tag-warn { background: #ffedd5; color: #9a3412; }
+    .homonym-tag-purple { background: #f3e8ff; color: #6b21a8; }
+    .homonym-emr-card { background: transparent; border: 1.5px solid #cbd5e1; border-radius: var(--radius-md); padding: 9px 11px; margin: 8px 0 10px; font-size: 12px; line-height: 1.5; color: #334155; }
+    .homonym-emr-head { font-weight: 700; font-size: 13px; color: var(--text-main); margin-bottom: 4px; }
+    .homonym-emr-meta { display: flex; flex-wrap: wrap; gap: 3px 10px; color: #475569; }
+    .homonym-hint-banner { border-radius: var(--radius-sm); padding: 7px 10px; margin-bottom: 10px; font-size: 12px; line-height: 1.45; font-weight: 600; }
+    .homonym-hint-diff { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+    .homonym-tags-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .homonym-option-assigned { opacity: 0.72; border-style: dashed; }
+    .homonym-phone-match { color: #166534; font-weight: 700; }
     .toast { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #ffffff; padding: 11px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 100; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25); max-width: 90%; text-align: center; }
     .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); font-size: 14px; }
     .collapsible-header { width: 100%; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px 12px; margin: 12px 0 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; font-family: inherit; box-shadow: var(--shadow-sm); }
@@ -337,9 +362,12 @@
 
     <!-- [탭 1] 수검자 검색 -->
     <main id="viewSearch" class="main-content">
-      <div class="search-box">
-        <input type="text" id="searchInput" class="search-input" placeholder="이름(초성), 부서, 사번, 검사항목, 검진소견 검색..." autocomplete="off">
-        <button id="btnClearSearch" class="search-clear hidden" aria-label="지우기">✕</button>
+      <div class="search-bar-row">
+        <div class="search-box">
+          <input type="text" id="searchInput" class="search-input" placeholder="이름(초성), 부서, 사번, 검사항목, 검진소견 검색..." autocomplete="off">
+          <button id="btnClearSearch" class="search-clear hidden" aria-label="지우기">✕</button>
+        </div>
+        <select id="searchYearSelect" class="search-year-select" aria-label="검색 기준 연도"></select>
       </div>
 
       <div class="filter-row" id="filterRow">
@@ -833,7 +861,7 @@
   <div id="homonymModal" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-header"><div class="modal-title">동명이인 매칭 확인</div></div>
-      <p id="homonymDesc" style="margin:0 0 12px;font-size:13.5px;color:#334155;"></p>
+      <div id="homonymDesc" style="margin:0 0 12px;font-size:13.5px;color:#334155;"></div>
       <div id="homonymOptions"></div>
     </div>
   </div>
@@ -944,21 +972,16 @@
     <div class="modal-sheet dept-modal-sheet">
       <div class="modal-header" style="margin-bottom:8px;">
         <div class="modal-title">부서 다중 선택</div>
-        <button type="button" id="btnCloseRosterDeptModal" class="btn-close">✕</button>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" id="btnToggleDeptGroupEdit" class="btn btn-outline btn-sm" style="min-height:30px;padding:4px 9px;font-size:11.5px;">그룹 편집</button>
+          <button type="button" id="btnCloseRosterDeptModal" class="btn-close">✕</button>
+        </div>
       </div>
       <div class="search-box" style="margin-bottom:4px;">
         <input type="text" id="rosterDeptSearchInput" class="search-input" style="padding:9px 34px 9px 12px;font-size:13.5px;" placeholder="부서명 검색 (초성·공백·대소문자 무시)..." autocomplete="off">
         <button type="button" id="btnClearRosterDeptSearch" class="search-clear hidden" aria-label="지우기">✕</button>
       </div>
       <div id="rosterDeptGroupTabs" class="dept-group-tabs" role="tablist"></div>
-      <div id="rosterDeptGroupHint" class="dept-group-hint hidden"></div>
-      <div id="rosterDeptGroupActionBar" class="dept-group-actions-bar">
-        <div style="display:flex;gap:6px;">
-          <button type="button" id="btnRosterDeptGroupSelectAll" class="btn btn-outline btn-sm" style="border-color:var(--primary);color:var(--primary);">그룹 전체선택</button>
-          <button type="button" id="btnRosterDeptGroupClearAll" class="btn btn-outline btn-sm">그룹 전체해제</button>
-        </div>
-        <span id="rosterDeptGroupCount" style="font-size:11.5px;font-weight:700;color:var(--text-muted);"></span>
-      </div>
       <div class="dept-modal-actions">
         <div style="display:flex;gap:6px;">
           <button type="button" id="btnRosterDeptSelectAll" class="btn btn-outline btn-sm">전체 선택</button>
@@ -978,6 +1001,9 @@
 
   <script>
     const STORAGE_KEY = "MINI_EMR_PRO_DB_V3";
+    const IDB_DB_NAME = "MINI_EMR_IDB_V1";
+    const IDB_STORE_NAME = "kv";
+    const SEARCH_PAGE_SIZE = 50;
     const AUTHOR_KEY = "MINI_EMR_LAST_AUTHOR";
     const AUTHORS_LIST_KEY = "MINI_EMR_AUTHORS_LIST";
     const CVD_REGISTER_OPT_KEY = "MINI_EMR_CVD_REGISTER_OPT";
@@ -986,7 +1012,7 @@
     const CVD_INCLUDE_FIT_KEY = "MINI_EMR_CVD_INCLUDE_FIT";
     const RECENT_CONSULT_COUNT_KEY = "MINI_EMR_RECENT_CONSULT_COUNT";
     const ROSTER_SETTINGS_KEY = "MINI_EMR_ROSTER_SETTINGS";
-    const DEPT_PARENT_GROUPS = ["부품지원", "시설부서", "안전점검"].sort((a, b) => a.localeCompare(b, "ko"));
+    const DEPT_PARENT_GROUPS = ["시설부서", "안전점검", "부품지원"];
     const DEPT_GROUP_OTHER = "__OTHER__";
     const DEPT_GROUP_ALL = "__ALL__";
     const ALL_SEARCH_FILTER_KEYS = ["EXAM_ONLY", "CVD_HIGH", "ACTIVE", "RESIGNED", "D", "C", "U", "A_CHECK"];
@@ -1010,6 +1036,14 @@
       activeTab: "search",
       settingsSubTab: "db",
       searchQuery: "",
+      searchYear: "",
+      searchYearPinned: false,
+      searchFilteredItems: [],
+      searchRenderedCount: 0,
+      searchHomonyms: new Set(),
+      storageEngine: "checking",
+      storageError: "",
+      storageQuotaInfo: "",
       activeFilters: new Set(),
       selectedPatientId: null,
       pendingConfirmCallback: null,
@@ -1018,7 +1052,8 @@
       rosterSelectedDepts: null,
       rosterSavedYear: "",
       rosterDeptModalDraft: new Set(),
-      rosterDeptActiveTab: DEPT_PARENT_GROUPS[0]
+      rosterDeptActiveTab: DEPT_GROUP_ALL,
+      rosterDeptGroupEditMode: false
     };
 
     const ITEM_ALIASES = [
@@ -1071,7 +1106,7 @@
     }
 
     function normalizeDept(dept) {
-      return String(dept || "").replace(/\s+/g, "").toLowerCase();
+      return String(dept || "").normalize("NFC").replace(/\s+/g, "").toLowerCase();
     }
 
     function detectDeptParentGroupFromText(text) {
@@ -1089,9 +1124,14 @@
       if (!dbObj.deptGroupMap || typeof dbObj.deptGroupMap !== "object" || Array.isArray(dbObj.deptGroupMap)) {
         dbObj.deptGroupMap = {};
       } else {
+        const sanitized = {};
         for (const [k, v] of Object.entries(dbObj.deptGroupMap)) {
-          if (!DEPT_PARENT_GROUPS.includes(v)) delete dbObj.deptGroupMap[k];
+          const normK = normalizeDept(k);
+          if (normK && DEPT_PARENT_GROUPS.includes(v)) {
+            sanitized[normK] = v;
+          }
         }
+        dbObj.deptGroupMap = sanitized;
       }
       return dbObj.deptGroupMap;
     }
@@ -1425,6 +1465,46 @@
       return changed;
     }
 
+    function isCvdPseudoExam(ex) {
+      return Boolean(ex && (ex.examType === "뇌심평가" || ex.status === "뇌심관리"));
+    }
+
+    function normalizeDbCvdExams(dbObj) {
+      if (!dbObj || !Array.isArray(dbObj.patients)) return false;
+      let changed = false;
+      const kept = [];
+      for (const p of dbObj.patients) {
+        if (!p) continue;
+        if (Array.isArray(p.exams)) {
+          const filtered = p.exams.filter(ex => !isCvdPseudoExam(ex));
+          if (filtered.length !== p.exams.length) {
+            p.exams = filtered;
+            changed = true;
+          }
+        }
+        const hasRealExams = Array.isArray(p.exams) && p.exams.length > 0;
+        if (hasRealExams && p.cvdOnly) {
+          p.cvdOnly = false;
+          changed = true;
+        } else if (!hasRealExams && !p.cvdOnly && hasCvdPayload(p.cvd)) {
+          p.cvdOnly = true;
+          changed = true;
+        }
+        const hasValidCvdRisk = Boolean(p.cvd && getCvdRiskRank(p.cvd.riskLevel) > 0);
+        const hasConsults = Array.isArray(p.consults) && p.consults.length > 0;
+        if (!hasRealExams && !hasValidCvdRisk && !hasConsults) {
+          changed = true;
+          continue;
+        }
+        kept.push(p);
+      }
+      if (kept.length !== dbObj.patients.length) {
+        dbObj.patients = kept;
+        changed = true;
+      }
+      return changed;
+    }
+
     function escapeHtml(str) {
       if (str === null || str === undefined) return "";
       return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -1479,22 +1559,188 @@
       document.getElementById("confirmModal").classList.add("hidden");
     }
 
-    function saveToLocalStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.db)); } catch (e) {} }
-    function loadFromLocalStorage() {
+    function formatByteSize(bytes) {
+      const b = Number(bytes) || 0;
+      if (b < 1024) return `${b} B`;
+      if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+      return `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function openEmrIdb() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === "undefined") {
+          reject(new Error("IndexedDB unavailable"));
+          return;
+        }
+        try {
+          const req = indexedDB.open(IDB_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE_NAME)) {
+              db.createObjectStore(IDB_STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error("IndexedDB open error"));
+          req.onblocked = () => reject(new Error("IndexedDB blocked"));
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }
+
+    async function idbGet(key) {
+      const db = await openEmrIdb();
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = db.transaction(IDB_STORE_NAME, "readonly");
+          const store = tx.objectStore(IDB_STORE_NAME);
+          const req = store.get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error("IndexedDB get error"));
+          tx.oncomplete = () => { try { db.close(); } catch (e) {} };
+          tx.onabort = () => { try { db.close(); } catch (e) {} };
+        } catch (e) {
+          try { db.close(); } catch (err) {}
+          reject(e);
+        }
+      });
+    }
+
+    async function idbSet(key, value) {
+      const db = await openEmrIdb();
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = db.transaction(IDB_STORE_NAME, "readwrite");
+          const store = tx.objectStore(IDB_STORE_NAME);
+          const req = store.put(value, key);
+          tx.oncomplete = () => { try { db.close(); } catch (e) {} resolve(); };
+          tx.onerror = () => { try { db.close(); } catch (e) {} reject(tx.error || req.error || new Error("IndexedDB put error")); };
+          tx.onabort = () => { try { db.close(); } catch (e) {} reject(tx.error || new Error("IndexedDB tx abort")); };
+        } catch (e) {
+          try { db.close(); } catch (err) {}
+          reject(e);
+        }
+      });
+    }
+
+    let idbWriteQueue = Promise.resolve();
+    let pendingIdbWrites = 0;
+    let storageWarnShown = false;
+
+    function saveToLocalStorage() {
+      let snapshot;
+      try {
+        snapshot = typeof structuredClone === "function"
+          ? structuredClone(appState.db)
+          : JSON.parse(JSON.stringify(appState.db));
+      } catch (e) {
+        snapshot = JSON.parse(JSON.stringify(appState.db));
+      }
+
+      pendingIdbWrites++;
+      idbWriteQueue = idbWriteQueue.then(async () => {
+        const prevEngine = appState.storageEngine;
+        const prevError = appState.storageError;
+        try {
+          await idbSet(STORAGE_KEY, snapshot);
+          appState.storageEngine = "indexeddb";
+          appState.storageError = "";
+          storageWarnShown = false;
+          try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        } catch (idbErr) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot));
+            appState.storageEngine = "localstorage";
+            appState.storageError = "";
+            storageWarnShown = false;
+          } catch (lsErr) {
+            appState.storageEngine = "error";
+            appState.storageError = "브라우저 저장 공간이 부족하여 자동저장에 실패했습니다. 즉시 [암호화 DB 저장 (.json)]으로 백업해 주세요.";
+            if (!storageWarnShown) {
+              storageWarnShown = true;
+              showToast("⚠ 브라우저 자동저장 실패(용량 초과)! JSON 파일로 백업하세요.");
+            }
+          }
+        } finally {
+          pendingIdbWrites = Math.max(0, pendingIdbWrites - 1);
+        }
+        if (appState.activeTab === "db" && (appState.storageEngine !== prevEngine || appState.storageError !== prevError)) {
+          renderDbTab();
+        }
+      });
+    }
+
+    function pickNewerDbRecord(a, b) {
+      const aOk = Boolean(a && Array.isArray(a.patients));
+      const bOk = Boolean(b && Array.isArray(b.patients));
+      if (!aOk && !bOk) return null;
+      if (aOk && !bOk) return a;
+      if (!aOk && bOk) return b;
+      const aTime = String(a.updatedAt || "");
+      const bTime = String(b.updatedAt || "");
+      if (aTime !== bTime) return aTime > bTime ? a : b;
+      const aVer = Number(a.version) || 0;
+      const bVer = Number(b.version) || 0;
+      if (aVer !== bVer) return aVer > bVer ? a : b;
+      return a.patients.length >= b.patients.length ? a : b;
+    }
+
+    async function loadPersistedDb() {
+      let lsDb = null;
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.patients)) {
-            appState.db = parsed;
-            ensureDbDeptGroupMap(appState.db);
-            const phoneChanged = normalizeDbPhones(appState.db);
-            const examChanged = reconcileDbNormalExams(appState.db);
-            if (phoneChanged || examChanged) saveToLocalStorage();
-          }
+          if (parsed && Array.isArray(parsed.patients)) lsDb = parsed;
         }
-        renderAuthorSelect();
       } catch (e) {}
+
+      let idbDb = null;
+      let idbAvailable = false;
+      let idbTimerId = null;
+      try {
+        const res = await Promise.race([
+          idbGet(STORAGE_KEY).then(val => ({ ok: true, val })),
+          new Promise((_, reject) => {
+            idbTimerId = setTimeout(() => reject(new Error("IDB timeout")), 2500);
+          })
+        ]);
+        idbAvailable = Boolean(res && res.ok);
+        if (res && res.val && Array.isArray(res.val.patients)) idbDb = res.val;
+      } catch (e) {
+      } finally {
+        if (idbTimerId !== null) clearTimeout(idbTimerId);
+      }
+
+      appState.storageEngine = idbAvailable ? "indexeddb" : "localstorage";
+      const chosen = pickNewerDbRecord(idbDb, lsDb);
+      const shouldMigrateToIdb = Boolean(idbAvailable && lsDb && chosen === lsDb);
+
+      if (idbAvailable && idbDb && lsDb && chosen === idbDb) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      }
+
+      if (chosen) {
+        appState.db = chosen;
+        ensureDbDeptGroupMap(appState.db);
+        const phoneChanged = normalizeDbPhones(appState.db);
+        const cvdChanged = normalizeDbCvdExams(appState.db);
+        const examChanged = reconcileDbNormalExams(appState.db);
+        if (shouldMigrateToIdb || phoneChanged || cvdChanged || examChanged) {
+          saveToLocalStorage();
+        }
+      }
+      renderAuthorSelect();
+
+      if (navigator.storage && typeof navigator.storage.estimate === "function") {
+        navigator.storage.estimate().then(est => {
+          if (est && typeof est.usage === "number" && typeof est.quota === "number") {
+            appState.storageQuotaInfo = `브라우저 사용량 ${formatByteSize(est.usage)} / 할당 한도 ${formatByteSize(est.quota)}`;
+            if (appState.activeTab === "db") renderDbTab();
+          }
+        }).catch(() => {});
+      }
     }
 
     function markDirtyAndPersist() {
@@ -1528,7 +1774,6 @@
 
     function getExamTrack(exam) {
       if (!exam) return "SPECIAL";
-      if (exam.status === "뇌심관리" || exam.examType === "뇌심평가") return "CVD";
       if (exam.examType === "일반") return "GENERAL";
       return "SPECIAL";
     }
@@ -1559,8 +1804,8 @@
     function isAbnormalExam(ex) {
       return Boolean(
         ex &&
+        !isCvdPseudoExam(ex) &&
         !isNormalExamStatus(ex.status) &&
-        ex.status !== "뇌심관리" &&
         (ex.findings || []).some(f => (f.codes || []).some(isAbnormalHealthCode))
       );
     }
@@ -1578,11 +1823,10 @@
     }
 
     function getExamSeverity(exam) {
-      if (!exam) return 0;
+      if (!exam || isCvdPseudoExam(exam)) return 0;
       if (exam.status === "단순정상A") return 10;
       if (exam.status === "정상확인") return 20;
       if (exam.status === "종합A_미확인" || exam.status === "정상회복") return 25;
-      if (exam.status === "뇌심관리") return 35;
       const codes = (exam.findings || []).flatMap(f => f.codes || []);
       if (codes.some(c => c.startsWith("D"))) return 60;
       if (codes.some(c => c !== "CVD" && c.startsWith("C"))) return 50;
@@ -1592,7 +1836,7 @@
     }
 
     function getSortedExamsDesc(p) {
-      return (p.exams || []).slice().sort((a, b) =>
+      return (p.exams || []).filter(ex => !isCvdPseudoExam(ex)).slice().sort((a, b) =>
         getExamSortKey(b).localeCompare(getExamSortKey(a)) ||
         (b.year - a.year) ||
         (getExamSeverity(a) - getExamSeverity(b)) ||
@@ -1606,9 +1850,9 @@
     }
 
     function getRepresentativeExam(patient, subsetExams) {
-      const list = Array.isArray(subsetExams)
-        ? subsetExams.filter(Boolean)
-        : ((patient && patient.exams) || []).filter(Boolean);
+      const list = (Array.isArray(subsetExams)
+        ? subsetExams
+        : ((patient && patient.exams) || [])).filter(ex => ex && !isCvdPseudoExam(ex));
       if (list.length === 0) return null;
 
       const resolveTrackEffective = (trackExams) => {
@@ -1635,10 +1879,8 @@
 
       const specialEff = resolveTrackEffective(list.filter(ex => getExamTrack(ex) === "SPECIAL"));
       const generalEff = resolveTrackEffective(list.filter(ex => getExamTrack(ex) === "GENERAL"));
-      const cvdEff = resolveTrackEffective(list.filter(ex => getExamTrack(ex) === "CVD"));
 
-      let candidates = [specialEff, generalEff].filter(Boolean);
-      if (candidates.length === 0) candidates = [cvdEff].filter(Boolean);
+      const candidates = [specialEff, generalEff].filter(Boolean);
       candidates.sort((a, b) =>
         (getExamSeverity(b) - getExamSeverity(a)) ||
         getExamSortKey(b).localeCompare(getExamSortKey(a)) ||
@@ -1665,7 +1907,7 @@
       if (code === "A_VERIFIED") return `<span class="badge badge-a">항목 정상확인 A</span>`;
       if (code === "A_PARTIAL") return `<span class="badge badge-a-unverified">종합A (일부확인)</span>`;
       if (code === "PHASE1_RETEST") return `<span class="badge badge-neutral">1차→2차</span>`;
-      if (code === "CVD") return `<span class="badge badge-cvd-high">뇌심관리</span>`;
+      if (code === "CVD") return "";
       if (code === "A" || code === "A_UNVERIFIED") return `<span class="badge badge-a-unverified">종합A (항목미확인)</span>`;
       const cls = code.startsWith("D")
         ? "badge badge-d"
@@ -1831,15 +2073,22 @@
       return new Promise((resolve) => {
         document.getElementById("homonymDesc").innerHTML = desc;
         const container = document.getElementById("homonymOptions");
-        container.innerHTML = options.map((opt, idx) => `
-          <div class="homonym-option ${opt.optionClass ? escapeHtml(opt.optionClass) : ""}" data-idx="${idx}">
-            <div class="homonym-opt-head">
-              <div style="font-weight:700;font-size:14px;">${escapeHtml(opt.title)}</div>
-              ${opt.badge ? `<span class="homonym-tag ${opt.badgeClass ? escapeHtml(opt.badgeClass) : ""}">${escapeHtml(opt.badge)}</span>` : ""}
+        container.innerHTML = options.map((opt, idx) => {
+          const subHtml = opt.subHtml ? opt.subHtml : escapeHtml(opt.sub || "");
+          const extraTagsHtml = Array.isArray(opt.extraTags) && opt.extraTags.length > 0
+            ? `<div class="homonym-tags-row">${opt.extraTags.map(t => `<span class="homonym-tag ${escapeHtml(t.cls || "")}">${escapeHtml(t.text || "")}</span>`).join("")}</div>`
+            : "";
+          return `
+            <div class="homonym-option ${opt.optionClass ? escapeHtml(opt.optionClass) : ""}" data-idx="${idx}">
+              <div class="homonym-opt-head">
+                <div style="font-weight:700;font-size:14px;">${escapeHtml(opt.title)}</div>
+                ${opt.badge ? `<span class="homonym-tag ${opt.badgeClass ? escapeHtml(opt.badgeClass) : ""}">${escapeHtml(opt.badge)}</span>` : ""}
+              </div>
+              <div style="font-size:12px;color:#64748b;margin-top:3px;line-height:1.45;">${subHtml}</div>
+              ${extraTagsHtml}
             </div>
-            <div style="font-size:12px;color:#64748b;margin-top:3px;">${escapeHtml(opt.sub)}</div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
         const modal = document.getElementById("homonymModal");
         modal.classList.remove("hidden");
         container.querySelectorAll(".homonym-option").forEach(el => {
@@ -2133,10 +2382,14 @@
             matchedPatient = appState.db.patients.find(p => p.empNo && normalizeEmpNo(p.empNo) === pObjNormEmp) || null;
           }
 
-          // 조건 2 & 3: 기본명(알파벳 기호 제외) 기준 보수적 식별
+          // 조건 2 & 3: 기본명(알파벳 기호 제외) 기준 보수적 식별 (출생연도 2년 이상 차이는 타인으로 자동 분리)
           if (!matchedPatient) {
             const pObjNameInfo = splitNameSuffix(pObj.name);
-            const byBase = appState.db.patients.filter(p => splitNameSuffix(p.name).base === pObjNameInfo.base);
+            const isBirthYearFar = (y1, y2) => Boolean(y1 > 0 && y2 > 0 && Math.abs(y1 - y2) >= 2);
+            const byBase = appState.db.patients.filter(p =>
+              splitNameSuffix(p.name).base === pObjNameInfo.base &&
+              !isBirthYearFar(getBirthYearValue(p), pObj.estBirthYear)
+            );
 
             if (byBase.length === 1) {
               const cand = byBase[0];
@@ -2196,7 +2449,7 @@
             }
           }
 
-          if (!matchedPatient && !pObj.hasCD) { cntIgnoredNewA++; continue; }
+          if (!pObj.hasCD && (!matchedPatient || isPatientCvdOnly(matchedPatient))) { cntIgnoredNewA++; continue; }
 
           const measurementsArr = Array.from(pObj.measurementMap.values());
           cntTotalMeas += measurementsArr.length;
@@ -2251,7 +2504,7 @@
             const existIdx = matchedPatient.exams.findIndex(ex => ex.examId === examId);
             if (existIdx !== -1) matchedPatient.exams[existIdx] = newExamRecord;
             else matchedPatient.exams.push(newExamRecord);
-            if (pObj.hasCD) matchedPatient.cvdOnly = false;
+            matchedPatient.cvdOnly = false;
             reconcilePatientNormalExams(matchedPatient);
             if (pObj.hasCD) cntUpdatedCD++; else cntFollowA++;
           }
@@ -2350,9 +2603,54 @@
       return n;
     }
 
+    function hasCoreCvdPayload(cvd) {
+      return Boolean(cvd && (cvd.riskLevel || cvd.workFitness || cvd.factors || cvd.bpEval || cvd.bpStrategy || cvd.lipidStrategy));
+    }
+
+    function hasCvdPayload(cvd) {
+      return Boolean(cvd && (hasCoreCvdPayload(cvd) || cvd.factorCount || cvd.smoking || cvd.exercise || cvd.familyHistory));
+    }
+
+    function mergeCvdRecords(prevCvd, nextCvd) {
+      const prevHasAny = hasCvdPayload(prevCvd);
+      const nextHasAny = hasCvdPayload(nextCvd);
+      if (!nextHasAny) return prevCvd || null;
+      if (!prevHasAny) return JSON.parse(JSON.stringify(nextCvd));
+      const prevHasCore = hasCoreCvdPayload(prevCvd);
+      const nextHasCore = hasCoreCvdPayload(nextCvd);
+      const prevDate = (prevCvd && prevCvd.examDate) || "";
+      const nextDate = (nextCvd && nextCvd.examDate) || "";
+      if (prevHasCore && !nextHasCore) {
+        const merged = Object.assign({}, prevCvd);
+        for (const k of ["smoking", "exercise", "familyHistory"]) {
+          if (nextCvd[k] && !merged[k]) merged[k] = nextCvd[k];
+        }
+        return merged;
+      }
+      if (!prevHasCore && nextHasCore) {
+        const merged = Object.assign({}, nextCvd);
+        for (const k of ["smoking", "exercise", "familyHistory"]) {
+          if (!merged[k] && prevCvd[k]) merged[k] = prevCvd[k];
+        }
+        return merged;
+      }
+      if (!prevDate || (nextDate && nextDate > prevDate)) {
+        return JSON.parse(JSON.stringify(nextCvd));
+      }
+      if (!nextDate || nextDate === prevDate) {
+        const merged = Object.assign({}, prevCvd);
+        for (const [k, v] of Object.entries(nextCvd)) {
+          if (v && !merged[k]) merged[k] = v;
+        }
+        return merged;
+      }
+      return prevCvd;
+    }
+
     function isCvdHighRisk(cvd) {
       if (!cvd) return false;
       const rank = getCvdRiskRank(cvd.riskLevel);
+      if (rank === 0) return false;
       const minLvl = getCvdMinLevel();
       const minRank = minLvl === "MODERATE" ? 2 : (minLvl === "VERY_HIGH" ? 4 : 3);
       if (rank >= minRank) return true;
@@ -2497,9 +2795,15 @@
 
     function isPatientCvdOnly(p) {
       if (!p) return false;
-      if (p.cvdOnly) return true;
-      const exams = p.exams || [];
-      return exams.length > 0 && exams.every(ex => ex.examType === "뇌심평가");
+      const realExams = (p.exams || []).filter(ex => !isCvdPseudoExam(ex));
+      if (realExams.length > 0) return false;
+      return Boolean(p.cvdOnly || hasCvdPayload(p.cvd));
+    }
+
+    function getPatientCvdYear(p) {
+      const d = p && p.cvd && p.cvd.examDate;
+      if (d && /^\d{4}/.test(d)) return d.slice(0, 4);
+      return p && p.baseYear ? String(p.baseYear) : "";
     }
 
     function parseRawCellMultiValues(rawCell) {
@@ -2517,51 +2821,6 @@
       }
       const single = parseResultAndRef(s);
       return single.value ? [{ phase: "", value: single.value, numValue: single.numValue, ref: single.ref }] : [];
-    }
-
-    function cleanRawFindingSummary(rawStr) {
-      const s = String(rawStr || "").trim();
-      if (!s) return [];
-      const out = [];
-      const seen = new Set();
-      if (s.includes("---->")) {
-        const splitDescAndNextTitle = (chunk) => {
-          let depth = 0;
-          for (let idx = chunk.length - 1; idx >= 0; idx--) {
-            const ch = chunk[idx];
-            if (ch === ")") depth++;
-            else if (ch === "(") depth = Math.max(0, depth - 1);
-            else if (ch === "," && depth === 0) {
-              return [chunk.slice(0, idx), chunk.slice(idx + 1)];
-            }
-          }
-          return ["", chunk];
-        };
-        const segs = s.split("---->");
-        let curTitle = segs[0].replace(/\s+/g, " ").trim();
-        for (let k = 1; k < segs.length; k++) {
-          let rawDesc = segs[k];
-          let nextTitle = "";
-          if (k < segs.length - 1) {
-            const [dPart, tPart] = splitDescAndNextTitle(rawDesc);
-            rawDesc = dPart;
-            nextTitle = tPart.replace(/\s+/g, " ").trim();
-          }
-          const desc = rawDesc.replace(/\s+/g, " ").replace(/,\s*$/, "").trim();
-          if (curTitle && !( /정상\s*$/.test(curTitle) && (!desc || /^건강양호/.test(desc)) ) && !/건강양호$/.test(desc)) {
-            const item = desc ? `${curTitle} → ${desc}` : curTitle;
-            if (!seen.has(item)) { seen.add(item); out.push(item); }
-          }
-          curTitle = nextTitle;
-        }
-        return out;
-      }
-      s.split(",").forEach(part => {
-        const t = part.replace(/\s+/g, " ").trim();
-        if (!t || /건강양호$/.test(t)) return;
-        if (!seen.has(t)) { seen.add(t); out.push(t); }
-      });
-      return out;
     }
 
     function detectExamTypesList(text) {
@@ -2588,32 +2847,6 @@
         return parseHealthCodes(rec.specGrade).some(isAbnormalHealthCode);
       }
       return false;
-    }
-
-    function buildCvdExamRecord(examYear, examDate, pid, rec) {
-      const { cvdObj, genGrade, specGrade, genSummary, specSummary } = rec;
-      const testLines = [];
-      if (cvdObj.factors) testLines.push(`발병인자: ${cvdObj.factors}${cvdObj.factorCount ? ` (${cvdObj.factorCount}개)` : ""}`);
-      if (cvdObj.bpEval || cvdObj.bpStrategy) testLines.push(`혈압: ${[cvdObj.bpEval, cvdObj.bpStrategy].filter(Boolean).join(" / ")}`);
-      if (cvdObj.lipidStrategy) testLines.push(`지질전략: ${cvdObj.lipidStrategy}`);
-      if (genSummary.length > 0) testLines.push(`일반소견${genGrade ? "(" + genGrade + ")" : ""}: ${genSummary.join(", ")}`);
-      if (specSummary.length > 0) testLines.push(`특수소견${specGrade ? "(" + specGrade + ")" : ""}: ${specSummary.join(", ")}`);
-      return {
-        examId: `${examYear}_뇌심평가_${examDate || ""}_${pid}`,
-        year: examYear,
-        examDate: examDate || "",
-        examType: "뇌심평가",
-        rawRowCount: 1,
-        status: "뇌심관리",
-        hazards: [],
-        measurements: [],
-        findings: [{
-          codes: ["CVD"],
-          tests: testLines.length > 0 ? testLines : ["뇌심혈관 발병위험도 평가 대상"],
-          finding: `뇌심 ${cvdObj.riskLevel || "관리대상"}${cvdObj.workFitness ? ` (${cvdObj.workFitness})` : ""}`,
-          followup: [cvdObj.bpStrategy, cvdObj.lipidStrategy].filter(Boolean).join(" / ") || "생활습관 개선 및 주기적 혈압·혈당·지질 관리 지도"
-        }]
-      };
     }
 
     const CVD_RAW_ITEM_SPECS = [
@@ -2644,8 +2877,19 @@
       if (typeof XLSX === "undefined") { showToast("SheetJS 라이브러리가 없어 엑셀을 읽을 수 없습니다."); return; }
       const reportEl = document.getElementById("cvdImportReport");
       const allowRegisterCvdHigh = Boolean(document.getElementById("chkRegisterCvdHighRisk")?.checked);
-      const deptGroupMap = ensureDbDeptGroupMap(appState.db);
       const mappedDeptsByGroup = new Map(DEPT_PARENT_GROUPS.map(g => [g, new Set()]));
+      const stagedDeptVotes = new Map();
+      const recordDeptVote = (rawDept, grp, examDate) => {
+        if (!grp || !rawDept) return;
+        const normDept = normalizeDept(rawDept);
+        if (!normDept) return;
+        if (!stagedDeptVotes.has(normDept)) stagedDeptVotes.set(normDept, new Map());
+        const byGrp = stagedDeptVotes.get(normDept);
+        const cur = byGrp.get(grp) || { latestDate: "", count: 0 };
+        cur.count += 1;
+        if (examDate && (!cur.latestDate || examDate > cur.latestDate)) cur.latestDate = examDate;
+        byGrp.set(grp, cur);
+      };
       let fileCount = 0, totalRows = 0, matchedCount = 0, dateFilledCount = 0, birthFilledCount = 0, measAddedCount = 0, cvdAddedCount = 0, skippedCount = 0;
 
       try {
@@ -2675,16 +2919,22 @@
             }
             if (headerIdx === -1) continue;
             processedFile = true;
-            const sheetGroup = fileGroup || detectDeptParentGroupFromText(sheetName);
+            const titleText = rows.slice(0, headerIdx).flat().join(" ");
+            const sheetGroup = fileGroup || detectDeptParentGroupFromText(sheetName) || detectDeptParentGroupFromText(titleText);
 
             const findCols = (targets) => {
               const idxs = [];
               normHeaders.forEach((h, idx) => { if (targets.includes(h)) idxs.push(idx); });
               return idxs;
             };
-            const firstCol = (targets) => {
+            const firstCol = (targets, excludeIdxs = []) => {
+              const excluded = new Set(excludeIdxs);
               for (const t of targets) {
-                const idx = normHeaders.findIndex(h => h === t || h.includes(t));
+                const idx = normHeaders.findIndex((h, i) => !excluded.has(i) && h === t);
+                if (idx !== -1) return idx;
+              }
+              for (const t of targets) {
+                const idx = normHeaders.findIndex((h, i) => !excluded.has(i) && h.includes(t));
                 if (idx !== -1) return idx;
               }
               return -1;
@@ -2692,23 +2942,22 @@
 
             const colName = normHeaders.indexOf("성명");
             const colDept = firstCol(["부서", "공정", "소속"]);
+            const colGroup = firstCol(["상위그룹", "부서그룹", "그룹", "사업부", "본부", "부문"]);
             const colDate = firstCol(["검사일", "수검일", "검진일"]);
             const colRrn = firstCol(["주민번호", "주민등록번호"]);
             const colKinds = firstCol(["검진종류", "검진구분"]);
-            const colRisk = firstCol(["뇌.심판정", "뇌심판정", "뇌심혈관판정"]);
-            const colWorkFit = firstCol(["뇌심업무적합", "업무적합성"]);
-            const colFactorCnt = firstCol(["발병인자수"]);
-            const colFactors = firstCol(["발생인자종류", "발병인자종류"]);
-            const colBpEval = firstCol(["고협압평가", "고혈압평가"]);
-            const colBpStrat = firstCol(["고혈압치료전략"]);
-            const colLipidStrat = firstCol(["이상지질혈증치료전략"]);
+            const colRisk = firstCol(["뇌.심판정", "뇌심판정", "뇌심혈관판정", "뇌심위험도", "발병위험도", "위험도평가"]);
+            const colWorkFit = firstCol(["뇌심업무적합", "업무적합성", "뇌심적합"]);
+            const colFactorCnt = firstCol(["발병인자수", "위험인자수", "발생인자수"]);
+            const colFactors = firstCol(["발생인자종류", "발병인자종류", "발병인자", "위험인자종류", "위험인자"], colFactorCnt !== -1 ? [colFactorCnt] : []);
+            const colBpEval = firstCol(["고협압평가", "고혈압평가", "혈압평가"]);
+            const colBpStrat = firstCol(["고혈압치료전략", "혈압치료전략", "고혈압관리전략"]);
+            const colLipidStrat = firstCol(["이상지질혈증치료전략", "지질치료전략", "고지혈증치료전략"]);
             const colSmoking = firstCol(["흡연여부"]);
             const colExercise = firstCol(["운동여부"]);
             const colFamily = firstCol(["가족력"]);
             const colGenGrade = firstCol(["일반검진판정", "채용검진판정"]);
-            const colGenFinding = firstCol(["일반검진소견"]);
             const colSpecGrade = firstCol(["특수(/배치)검진판정", "특수검진판정"]);
-            const colSpecFinding = firstCol(["특수(/배치)검진소견", "특수검진소견"]);
 
             const itemColMap = CVD_RAW_ITEM_SPECS.map(spec => ({
               std: spec.std,
@@ -2722,14 +2971,9 @@
               totalRows++;
 
               const dept = colDept !== -1 ? String(row[colDept] || "").trim() : "";
-              if (sheetGroup && dept) {
-                const normDept = normalizeDept(dept);
-                if (normDept) {
-                  deptGroupMap[normDept] = sheetGroup;
-                  mappedDeptsByGroup.get(sheetGroup).add(normDept);
-                }
-              }
+              const rowGroup = sheetGroup || (colGroup !== -1 ? detectDeptParentGroupFromText(row[colGroup]) : "");
               const examDate = colDate !== -1 ? parseExcelDate(row[colDate]) : "";
+              recordDeptVote(dept, rowGroup, examDate);
               const examYear = examDate ? Number(examDate.slice(0, 4)) : new Date().getFullYear();
               const rrnInfo = colRrn !== -1 ? parseRrnBirthGender(row[colRrn]) : { birthDate: "", birthYear: 0, gender: "" };
               const rowExamTypes = colKinds !== -1 ? detectExamTypesList(row[colKinds]) : [];
@@ -2779,7 +3023,7 @@
                 rawName,
                 baseName,
                 dept,
-                deptGroup: sheetGroup,
+                deptGroup: rowGroup,
                 examDate,
                 examYear,
                 rrnInfo,
@@ -2787,9 +3031,7 @@
                 cvdObj,
                 rawMeasurements,
                 genGrade: colGenGrade !== -1 ? String(row[colGenGrade] || "").trim() : "",
-                specGrade: colSpecGrade !== -1 ? String(row[colSpecGrade] || "").trim() : "",
-                genSummary: colGenFinding !== -1 ? cleanRawFindingSummary(row[colGenFinding]) : [],
-                specSummary: colSpecFinding !== -1 ? cleanRawFindingSummary(row[colSpecFinding]) : []
+                specGrade: colSpecGrade !== -1 ? String(row[colSpecGrade] || "").trim() : ""
               });
             }
           }
@@ -2799,6 +3041,18 @@
         if (fileCount === 0) {
           showToast("뇌심·검진수치 Raw 엑셀 형식을 인식하지 못했습니다.");
           return;
+        }
+
+        const deptGroupMap = ensureDbDeptGroupMap(appState.db);
+        for (const [normDept, byGrp] of stagedDeptVotes.entries()) {
+          const sortedVotes = Array.from(byGrp.entries()).sort((a, b) => {
+            if (b[1].latestDate !== a[1].latestDate) return b[1].latestDate.localeCompare(a[1].latestDate);
+            if (b[1].count !== a[1].count) return b[1].count - a[1].count;
+            return a[0].localeCompare(b[0], "ko");
+          });
+          const bestGroup = sortedVotes[0][0];
+          deptGroupMap[normDept] = bestGroup;
+          mappedDeptsByGroup.get(bestGroup).add(normDept);
         }
 
         for (const rec of rawRecords) {
@@ -2845,23 +3099,13 @@
             }
             if (rrnInfo.gender && !matchedPatient.gender) matchedPatient.gender = rrnInfo.gender;
             if (dept && !matchedPatient.dept) matchedPatient.dept = dept;
-            if (deptGroup) {
+            const prevCvdDate = (matchedPatient.cvd && matchedPatient.cvd.examDate) || "";
+            if (deptGroup && (!matchedPatient.deptGroup || !prevCvdDate || (examDate && examDate >= prevCvdDate))) {
               matchedPatient.deptGroup = deptGroup;
-              if (matchedPatient.dept) {
-                const normMatchedDept = normalizeDept(matchedPatient.dept);
-                if (normMatchedDept) {
-                  deptGroupMap[normMatchedDept] = deptGroup;
-                  mappedDeptsByGroup.get(deptGroup).add(normMatchedDept);
-                }
-              }
             }
 
-            if (Object.values(cvdObj).some(Boolean)) {
-              const prevDate = (matchedPatient.cvd && matchedPatient.cvd.examDate) || "";
-              if (!matchedPatient.cvd || !prevDate || (examDate && examDate >= prevDate)) {
-                matchedPatient.cvd = cvdObj;
-              }
-            }
+            const mergedCvd = mergeCvdRecords(matchedPatient.cvd, cvdObj);
+            if (mergedCvd) matchedPatient.cvd = mergedCvd;
 
             if (examDate) {
               (matchedPatient.exams || []).forEach(ex => {
@@ -2870,14 +3114,6 @@
                   dateFilledCount++;
                 }
               });
-            }
-
-            if (isPatientCvdOnly(matchedPatient) && isCvdHighRisk(cvdObj)) {
-              if (!Array.isArray(matchedPatient.exams)) matchedPatient.exams = [];
-              const nextCvdExam = buildCvdExamRecord(examYear, examDate, matchedPatient.id, rec);
-              const existCvdIdx = matchedPatient.exams.findIndex(ex => Number(ex.year) === examYear && ex.examType === "뇌심평가");
-              if (existCvdIdx !== -1) matchedPatient.exams[existCvdIdx] = nextCvdExam;
-              else matchedPatient.exams.push(nextCvdExam);
             }
 
             const tracked = getPatientTrackedItems(matchedPatient);
@@ -2902,10 +3138,9 @@
             continue;
           }
 
-          if (allowRegisterCvdHigh && isCvdHighRisk(cvdObj)) {
+          if (allowRegisterCvdHigh && getCvdRiskRank(cvdObj.riskLevel) > 0 && isCvdHighRisk(cvdObj)) {
             const uniqueSuffix = Math.random().toString(36).slice(2, 6);
             const pid = `${rawName}_${rrnInfo.birthYear || 0}_${rrnInfo.gender || ""}_${uniqueSuffix}`;
-            const cvdExam = buildCvdExamRecord(examYear, examDate, pid, rec);
             appState.db.patients.push({
               id: pid,
               name: rawName,
@@ -2924,7 +3159,7 @@
               resignDate: "",
               cvdOnly: true,
               cvd: cvdObj,
-              exams: [cvdExam],
+              exams: [],
               consults: []
             });
             cvdAddedCount++;
@@ -2989,7 +3224,7 @@
           if (!rows || rows.length < 2) continue;
 
           let headerIdx = -1, idxStatus = -1, idxEmp = -1, idxName = -1, idxPos = -1, idxDept = -1;
-          let idxBirth = -1, idxRrn = -1, idxHire = -1, idxResign = -1, idxPhone = -1;
+          let idxBirth = -1, idxRrn = -1, idxHire = -1, idxResign = -1, idxPhone = -1, idxGender = -1;
 
           for (let r = 0; r < Math.min(60, rows.length); r++) {
             const norm = (rows[r] || []).map(cleanHeaderCell);
@@ -3016,6 +3251,7 @@
               );
               idxPos = mergedNorm.findIndex(c => c === "직책" || c === "직급" || c === "직위" || c.includes("직책"));
               idxDept = mergedNorm.findIndex(c => c === "부서" || c === "공정" || c === "부서명" || c === "소속" || c.includes("부서"));
+              idxGender = mergedNorm.findIndex(c => c === "성별" || c.includes("성별"));
               idxBirth = mergedNorm.findIndex(c => c.includes("생년월일") || c === "출생일" || c === "출생일자" || c === "생일");
               idxRrn = mergedNorm.findIndex(c => c.includes("주민등록번호") || c.includes("주민번호"));
               idxPhone = mergedNorm.findIndex(c =>
@@ -3053,10 +3289,17 @@
             const isResigned = isExplicitResigned || (!isExplicitActive && Boolean(resignDateVal) && !isSuspiciousSameAsHire);
             const finalResignDate = isResigned ? resignDateVal : "";
 
+            let hrGender = "";
+            if (idxGender !== -1) {
+              const rawG = String(row[idxGender] || "").trim();
+              if (/^(남|m$|male$)/i.test(rawG)) hrGender = "남";
+              else if (/^(여|f$|female$)/i.test(rawG)) hrGender = "여";
+            }
             let birthInfo = idxBirth !== -1 ? parseBirthInfo(row[idxBirth]) : { birthDate: "", birthYear: 0 };
-            if (!birthInfo.birthDate && idxRrn !== -1) {
+            if ((!birthInfo.birthDate || !hrGender) && idxRrn !== -1) {
               const rrnBirth = parseRrnBirthGender(row[idxRrn]);
-              if (rrnBirth.birthDate || (!birthInfo.birthYear && rrnBirth.birthYear)) {
+              if (!hrGender && rrnBirth.gender) hrGender = rrnBirth.gender;
+              if (!birthInfo.birthDate && (rrnBirth.birthDate || (!birthInfo.birthYear && rrnBirth.birthYear))) {
                 birthInfo = {
                   birthDate: rrnBirth.birthDate,
                   birthYear: rrnBirth.birthYear || birthInfo.birthYear
@@ -3072,6 +3315,7 @@
               baseName: splitNameSuffix(name).base,
               dept: idxDept !== -1 ? String(row[idxDept] || "").trim() : "",
               position: idxPos !== -1 ? String(row[idxPos] || "").trim() : "",
+              gender: hrGender,
               birthDate: birthInfo.birthDate,
               birthYear: birthInfo.birthYear,
               hireDate: hireDateVal,
@@ -3100,6 +3344,7 @@
                 baseName: primary.baseName || secondary.baseName,
                 dept: primary.dept || secondary.dept,
                 position: primary.position || secondary.position,
+                gender: primary.gender || secondary.gender,
                 birthDate: primary.birthDate || secondary.birthDate,
                 birthYear: primary.birthYear || secondary.birthYear,
                 hireDate: primary.hireDate || secondary.hireDate,
@@ -3126,7 +3371,208 @@
         document.getElementById("hrSessionBadge").classList.remove("hidden");
         let updatedCount = 0, resignedCount = 0, renamedCount = 0, skippedAmbiguous = 0;
 
-        function evaluateHrCandidate(p, h, pBirthYear, pNormEmp, overrideBirthDate = "") {
+        const phoneDigits = (val) => {
+          const d = String(val || "").replace(/[^0-9]/g, "");
+          return d.length >= 8 ? d : "";
+        };
+
+        const preAssignedEmpMap = new Map();
+        for (const pt of appState.db.patients) {
+          const nEmp = normalizeEmpNo(pt.empNo);
+          if (!nEmp) continue;
+          if (!preAssignedEmpMap.has(nEmp)) preAssignedEmpMap.set(nEmp, []);
+          preAssignedEmpMap.get(nEmp).push({ id: pt.id, name: pt.name, dept: pt.dept || "" });
+        }
+        const sessionAssignedEmpMap = new Map();
+
+        function getAssignedToOther(p, h) {
+          const hNormEmp = normalizeEmpNo(h.empNo);
+          if (!hNormEmp) return null;
+          const sess = sessionAssignedEmpMap.get(hNormEmp);
+          if (sess && sess.id !== p.id) return sess;
+          const preList = preAssignedEmpMap.get(hNormEmp);
+          if (preList) {
+            const other = preList.find(entry => entry.id !== p.id);
+            if (other) return other;
+          }
+          return null;
+        }
+
+        function getPatientMatchContext(p) {
+          const examsSorted = getSortedExamsDesc(p);
+          const latestExam = examsSorted[0] || null;
+          const earliestExam = examsSorted[examsSorted.length - 1] || null;
+          const prePlacementExams = examsSorted.filter(ex => ex.examType === "배치전");
+          const datedExams = examsSorted.filter(ex => /^\d{4}-\d{2}-\d{2}$/.test(ex.examDate || ""));
+          const examYears = Array.from(new Set(examsSorted.map(ex => Number(ex.year) || 0).filter(Boolean)));
+          const hazards = Array.from(new Set(examsSorted.flatMap(ex => ex.hazards || []).filter(Boolean)));
+          const consultsSorted = (p.consults || []).slice().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+          const latestConsultDate = consultsSorted.length > 0 ? (consultsSorted[0].date || "") : "";
+          const sameBaseInEmrCount = appState.db.patients.filter(x => splitNameSuffix(x.name).base === splitNameSuffix(p.name).base).length;
+          return {
+            examsSorted,
+            latestExam,
+            earliestExam,
+            prePlacementExams,
+            datedExams,
+            examYears,
+            hazards,
+            consultCount: consultsSorted.length,
+            latestConsultDate,
+            sameBaseInEmrCount
+          };
+        }
+
+        function evaluateTenureVsExams(p, h, ctx = getPatientMatchContext(p)) {
+          const hireMs = parseIsoDateMs(h.hireDate);
+          if (hireMs === null) return { status: "UNKNOWN", label: "", cls: "", score: 0 };
+          const resignMs = h.status === "퇴직" ? parseIsoDateMs(h.resignDate) : null;
+          const DAY_MS = 86400000;
+
+          for (const ex of ctx.prePlacementExams) {
+            const examMs = parseIsoDateMs(ex.examDate);
+            if (examMs !== null) {
+              const diffDays = (hireMs - examMs) / DAY_MS;
+              if (diffDays >= -14 && diffDays <= 60) {
+                return { status: "PRE_PLACEMENT_MATCH", label: "배치전·입사일 근접", cls: "homonym-tag-ok", score: 2 };
+              }
+            }
+          }
+
+          const examDatesMs = ctx.datedExams
+            .map(ex => parseIsoDateMs(ex.examDate))
+            .filter(ms => ms !== null);
+          if (examDatesMs.length === 0 && p.cvd && p.cvd.examDate) {
+            const cvdMs = parseIsoDateMs(p.cvd.examDate);
+            if (cvdMs !== null) examDatesMs.push(cvdMs);
+          }
+          const consultDateMs = parseIsoDateMs(ctx.latestConsultDate);
+          const checkDates = consultDateMs !== null ? [...examDatesMs, consultDateMs] : examDatesMs;
+
+          const isResignedWithoutDate = h.status === "퇴직" && resignMs === null;
+          if (checkDates.length > 0) {
+            const inRange = ms => ms >= (hireMs - 30 * DAY_MS) && (resignMs === null || ms <= (resignMs + 30 * DAY_MS));
+            const strictlyOut = ms => ms < (hireMs - 60 * DAY_MS) || (resignMs !== null && ms > (resignMs + 60 * DAY_MS));
+            if (checkDates.some(inRange)) {
+              if (isResignedWithoutDate) {
+                return { status: "AFTER_HIRE_ONLY", label: "입사일 이후 수검(퇴직일 미상)", cls: "homonym-tag-mid", score: 0.5 };
+              }
+              return { status: "IN_RANGE", label: "수검일 재직기간 일치", cls: "homonym-tag-ok", score: 1 };
+            }
+            if (checkDates.every(strictlyOut)) {
+              return { status: "OUT_OF_RANGE", label: "재직기간 불일치", cls: "homonym-tag-low", score: -2 };
+            }
+            return { status: "UNKNOWN", label: "", cls: "", score: 0 };
+          }
+
+          const checkYears = ctx.examYears.length > 0
+            ? ctx.examYears
+            : (isPatientCvdOnly(p) ? [Number(getPatientCvdYear(p))].filter(Boolean) : []);
+          if (checkYears.length > 0) {
+            const hireYear = Number(h.hireDate.slice(0, 4));
+            const hasResignYear = h.status === "퇴직" && h.resignDate && /^\d{4}/.test(h.resignDate);
+            const resignYear = hasResignYear ? Number(h.resignDate.slice(0, 4)) : 9999;
+            if (checkYears.some(y => y >= hireYear && y <= resignYear)) {
+              if (h.status === "퇴직" && !hasResignYear) {
+                return { status: "AFTER_HIRE_ONLY", label: "입사연도 이후 수검(퇴직일 미상)", cls: "homonym-tag-mid", score: 0.5 };
+              }
+              return { status: "IN_RANGE", label: "수검연도 재직기간 일치", cls: "homonym-tag-ok", score: 1 };
+            }
+            return { status: "OUT_OF_RANGE", label: "재직기간 불일치", cls: "homonym-tag-low", score: -2 };
+          }
+          return { status: "UNKNOWN", label: "", cls: "", score: 0 };
+        }
+
+        function analyzeCandidateGroup(candidates, targetBirthDate = "") {
+          if (!candidates || candidates.length < 2) return { kind: "none", html: "" };
+          const sameBirthSubset = targetBirthDate
+            ? candidates.filter(c => c.birthDate && c.birthDate === targetBirthDate)
+            : [];
+          const scopedToBirth = sameBirthSubset.length >= 2 && sameBirthSubset.length < candidates.length;
+          const scope = scopedToBirth ? sameBirthSubset : candidates;
+          const scopePrefix = scopedToBirth ? `동일 생년월일 후보 ${scope.length}명 기준 · ` : "";
+
+          const phones = scope.map(c => phoneDigits(c.phone)).filter(Boolean);
+          const phoneSet = new Set(phones);
+          const phoneAllSame = phones.length >= 2 && phoneSet.size === 1;
+          const phoneHasDiff = phoneSet.size > 1;
+          const births = scope.map(c => c.birthDate).filter(Boolean);
+          const allSameExactBirth = births.length === scope.length && new Set(births).size === 1;
+
+          const intervals = [];
+          for (const c of scope) {
+            const s = parseIsoDateMs(c.hireDate);
+            const e = c.status !== "퇴직" ? Date.now() : parseIsoDateMs(c.resignDate);
+            if (s !== null && e !== null && e >= s) intervals.push({ s, e });
+          }
+          let hasOverlap = false;
+          for (let i = 0; i < intervals.length; i++) {
+            for (let j = i + 1; j < intervals.length; j++) {
+              const overlapMs = Math.min(intervals[i].e, intervals[j].e) - Math.max(intervals[i].s, intervals[j].s);
+              if (overlapMs > 30 * 86400000) { hasOverlap = true; break; }
+            }
+            if (hasOverlap) break;
+          }
+          const allNonOverlap = intervals.length >= 2 && intervals.length === scope.length && !hasOverlap;
+
+          if (phoneHasDiff) {
+            const reasons = ["연락처 상이"];
+            if (hasOverlap) reasons.push("재직기간 중첩");
+            return {
+              kind: "diff",
+              html: `<div class="homonym-hint-banner homonym-hint-diff">⚠ ${escapeHtml(scopePrefix)}서로 다른 인물(동명이인) 가능성 높음 (${escapeHtml(reasons.join(" · "))}) — 부서·수검일·연락처를 꼭 확인하세요.</div>`
+            };
+          }
+          if (phoneAllSame && allSameExactBirth) {
+            return { kind: "none", html: "" };
+          }
+          if (hasOverlap) {
+            return {
+              kind: "diff",
+              html: `<div class="homonym-hint-banner homonym-hint-diff">⚠ ${escapeHtml(scopePrefix)}서로 다른 인물(동명이인) 가능성 높음 (재직기간 중첩) — 부서·수검일·연락처를 꼭 확인하세요.</div>`
+            };
+          }
+          return { kind: "none", html: "" };
+        }
+
+        function buildEmrSummaryHtml(p, headerTextHtml, candidates) {
+          const ctx = getPatientMatchContext(p);
+          const metaItems = [];
+          if (p.empNo) metaItems.push(`<span><strong>사번:</strong> ${escapeHtml(p.empNo)}</span>`);
+          if (p.phone) metaItems.push(`<span><strong>연락처:</strong> ${escapeHtml(p.phone)}</span>`);
+          if (p.hireDate || p.status) {
+            const statusDesc = p.status === "퇴직"
+              ? `퇴직${p.resignDate ? "(" + p.resignDate + ")" : ""}`
+              : (p.status || "재직");
+            metaItems.push(`<span><strong>입사/상태:</strong> ${escapeHtml(p.hireDate || "-")} · ${escapeHtml(statusDesc)}</span>`);
+          }
+          if (ctx.examsSorted.length > 0) {
+            const fmtShort = (ex) => `${ex.examDate || (ex.year + "년")} ${ex.examType}`;
+            const examRange = ctx.examsSorted.length === 1
+              ? fmtShort(ctx.latestExam)
+              : `${fmtShort(ctx.earliestExam)} ~ ${fmtShort(ctx.latestExam)}`;
+            metaItems.push(`<span><strong>검진(${ctx.examsSorted.length}건):</strong> ${escapeHtml(examRange)}</span>`);
+          } else if (p.cvd && (p.cvd.examDate || p.cvd.riskLevel)) {
+            const cvdSummary = [p.cvd.examDate, p.cvd.riskLevel].filter(Boolean).join(" ");
+            metaItems.push(`<span><strong>뇌심평가:</strong> ${escapeHtml(cvdSummary)}</span>`);
+          }
+          if (ctx.sameBaseInEmrCount > 1) {
+            metaItems.push(`<span><strong>EMR 동일성명:</strong> ${ctx.sameBaseInEmrCount}명 등록</span>`);
+          }
+          const deptLabel = `${p.dept || "부서미상"}${p.deptGroup ? ` (${p.deptGroup})` : ""}`;
+          const birthLabel = getBirthDisplay(p) || "생년미상";
+          const genderLabel = p.gender ? ` · ${p.gender}` : "";
+          const emrCardHtml = `
+            <div class="homonym-emr-card">
+              <div class="homonym-emr-head">EMR 등록자: ${escapeHtml(p.name)} · ${escapeHtml(deptLabel)} · ${escapeHtml(birthLabel)}${escapeHtml(genderLabel)}</div>
+              <div class="homonym-emr-meta">${metaItems.join("")}</div>
+            </div>
+          `;
+          const groupHint = analyzeCandidateGroup(candidates, p.birthDate || "");
+          return `${headerTextHtml}${emrCardHtml}${groupHint.html}`;
+        }
+
+        function evaluateHrCandidate(p, h, pBirthYear, pNormEmp, overrideBirthDate = "", ctx = getPatientMatchContext(p)) {
           const hNormEmp = normalizeEmpNo(h.empNo);
           const sameEmp = Boolean(pNormEmp && hNormEmp && pNormEmp === hNormEmp);
           const pBirthDate = overrideBirthDate || p.birthDate || "";
@@ -3142,6 +3588,14 @@
           const birthYearConflict = !exactDateConflict && Boolean(pBirthYear > 0 && hBirthYear > 0 && Math.abs(hBirthYear - pBirthYear) > 1);
           const birthMismatch = exactDateConflict || birthYearConflict;
           const birthYearClose = !exactBirthMatch && !birthMismatch && Boolean(pBirthYear > 0 && hBirthYear > 0 && Math.abs(hBirthYear - pBirthYear) <= 1);
+
+          const pPh = phoneDigits(p.phone);
+          const hPh = phoneDigits(h.phone);
+          const samePhone = Boolean(pPh && hPh && pPh === hPh);
+          const phoneConflict = Boolean(pPh && hPh && pPh !== hPh);
+          const genderConflict = Boolean(p.gender && h.gender && p.gender !== h.gender);
+          const tenureEval = evaluateTenureVsExams(p, h, ctx);
+          const assignedOther = getAssignedToOther(p, h);
 
           let tier, badge, badgeClass, optionClass;
           if (exactBirthMatch && isActive) {
@@ -3178,14 +3632,42 @@
             optionClass = "homonym-option-low";
           }
 
-          return { h, tier, badge, badgeClass, optionClass, sameEmp, isActive, sameDept, sameExactName, hireSort };
+          if (assignedOther) {
+            optionClass = optionClass ? `${optionClass} homonym-option-assigned` : "homonym-option-assigned";
+          }
+
+          const extraTags = [];
+          if (samePhone) extraTags.push({ text: "연락처 일치", cls: "homonym-tag-ok" });
+          else if (phoneConflict) extraTags.push({ text: "연락처 불일치", cls: "homonym-tag-low" });
+          if (genderConflict) extraTags.push({ text: "성별 불일치", cls: "homonym-tag-low" });
+          if (tenureEval.label) extraTags.push({ text: tenureEval.label, cls: tenureEval.cls });
+          if (assignedOther) {
+            const otherDept = assignedOther.dept ? `·${assignedOther.dept}` : "";
+            extraTags.push({ text: `타 EMR 기배정 (${assignedOther.name}${otherDept})`, cls: "homonym-tag-purple" });
+          }
+
+          return {
+            h, tier, badge, badgeClass, optionClass,
+            sameEmp, isActive, sameDept, sameExactName, hireSort,
+            samePhone, phoneConflict, genderConflict, tenureScore: tenureEval.score,
+            assignedOther, extraTags
+          };
         }
 
         function compareRankedHrCandidates(a, b) {
           if (a.tier !== b.tier) return a.tier - b.tier;
+          const assignedDiff = (a.assignedOther ? 1 : 0) - (b.assignedOther ? 1 : 0);
+          if (assignedDiff !== 0) return assignedDiff;
+          const genderDiff = (a.genderConflict ? 1 : 0) - (b.genderConflict ? 1 : 0);
+          if (genderDiff !== 0) return genderDiff;
+          const phoneScoreA = a.samePhone ? 1 : (a.phoneConflict ? -1 : 0);
+          const phoneScoreB = b.samePhone ? 1 : (b.phoneConflict ? -1 : 0);
+          if (phoneScoreB !== phoneScoreA) return phoneScoreB - phoneScoreA;
           if (a.tier <= 2) {
             const activeDiff = (b.isActive ? 1 : 0) - (a.isActive ? 1 : 0);
             if (activeDiff !== 0) return activeDiff;
+            const tenureDiff = b.tenureScore - a.tenureScore;
+            if (tenureDiff !== 0) return tenureDiff;
             const hireDiff = (b.hireSort || "").localeCompare(a.hireSort || "");
             if (hireDiff !== 0) return hireDiff;
             const empDiff = (b.sameEmp ? 1 : 0) - (a.sameEmp ? 1 : 0);
@@ -3196,6 +3678,8 @@
           }
           const activeDiff = (b.isActive ? 1 : 0) - (a.isActive ? 1 : 0);
           if (activeDiff !== 0) return activeDiff;
+          const tenureDiff = b.tenureScore - a.tenureScore;
+          if (tenureDiff !== 0) return tenureDiff;
           const deptDiff = (b.sameDept ? 1 : 0) - (a.sameDept ? 1 : 0);
           if (deptDiff !== 0) return deptDiff;
           const hireDiff = (b.hireSort || "").localeCompare(a.hireSort || "");
@@ -3204,8 +3688,9 @@
         }
 
         function buildHrChoiceOptions(p, candidates, pBirthYear, pNormEmp, overrideBirthDate = "") {
+          const ctx = getPatientMatchContext(p);
           const ranked = candidates
-            .map(h => evaluateHrCandidate(p, h, pBirthYear, pNormEmp, overrideBirthDate))
+            .map(h => evaluateHrCandidate(p, h, pBirthYear, pNormEmp, overrideBirthDate, ctx))
             .sort(compareRankedHrCandidates);
           const opts = [{
             title: "매칭 건너뛰기 (이름·정보 유지)",
@@ -3214,17 +3699,30 @@
             value: -1
           }];
           ranked.forEach((r, idx) => {
+            const birthText = `${r.h.birthDate || (r.h.birthYear ? r.h.birthYear + "년생" : "미상")}${r.h.gender ? `(${r.h.gender})` : ""}`;
+            const periodText = r.h.status === "퇴직"
+              ? (r.h.resignDate
+                  ? `재직기간: ${escapeHtml(r.h.hireDate || "?")} ~ ${escapeHtml(r.h.resignDate)} (퇴직)`
+                  : `입사: ${escapeHtml(r.h.hireDate || "-")} · 퇴직(퇴직일 미기재)`)
+              : `입사: ${escapeHtml(r.h.hireDate || "-")} · 재직`;
+            const phonePart = r.h.phone
+              ? ` · 연락처: <span class="${r.samePhone ? "homonym-phone-match" : ""}">${escapeHtml(r.h.phone)}</span>`
+              : "";
+            const sheetPart = r.h.sheetName ? ` · 시트: ${escapeHtml(r.h.sheetName)}` : "";
             opts.push({
               title: `${r.h.name} (${r.h.dept || "부서미상"}${r.h.position ? " " + r.h.position : ""})`,
-              sub: `사번: ${r.h.empNo || "없음"} · 생년월일: ${r.h.birthDate || (r.h.birthYear ? r.h.birthYear + "년생" : "미상")} · 입사: ${r.h.hireDate || "-"} · ${r.h.status}${r.h.sheetName ? ` · 시트: ${r.h.sheetName}` : ""}`,
+              subHtml: `사번: ${escapeHtml(r.h.empNo || "없음")} · 생년월일: ${escapeHtml(birthText)} · ${periodText}${phonePart}${sheetPart}`,
               badge: r.badge,
               badgeClass: r.badgeClass,
               optionClass: r.optionClass,
+              extraTags: r.extraTags,
               value: idx
             });
           });
           return { ranked, opts };
         }
+
+        const isBirthYearFar = (y1, y2) => Boolean(y1 > 0 && y2 > 0 && Math.abs(y1 - y2) >= 2);
 
         for (const p of appState.db.patients) {
           let match = null;
@@ -3251,13 +3749,18 @@
               if (sameBase && !exactDateConflict && !yearConflict && !hasActiveRehire) {
                 match = empCand;
               } else {
-                const candPool = byBase.includes(empCand) ? byBase.slice() : [empCand, ...byBase];
+                const basePool = byBase.filter(h => h === empCand || !isBirthYearFar(h.birthYear, pBirthYear));
+                const candPool = basePool.includes(empCand) ? basePool : [empCand, ...basePool];
                 const { ranked, opts } = buildHrChoiceOptions(p, candPool, pBirthYear, pNormEmp, hasActiveRehire ? refBirthDate : "");
                 const reasonText = hasActiveRehire
                   ? "재입사 의심(구 사번 퇴직 + 동일 생년월일 재직 카드 발견)"
                   : "사번은 같으나 이름 또는 생년월일이 다름";
                 const chosenIdx = await askHomonymChoice(
-                  `동명이인·재입사 확인 (${reasonText}): EMR 등록자 <strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.dept || "부서미상")}, ${getBirthDisplay(p) || "생년미상"}, 사번 ${escapeHtml(p.empNo)})와 일치하는 인사카드 대상을 선택해 주세요.`,
+                  buildEmrSummaryHtml(
+                    p,
+                    `동명이인·재입사 확인 (${escapeHtml(reasonText)}): 일치하는 인사카드 대상을 선택해 주세요.`,
+                    candPool
+                  ),
                   opts
                 );
                 handledByModal = true;
@@ -3267,59 +3770,68 @@
             }
           }
 
-          // 조건 2 & 3: 기본명(홍길동B -> 홍길동) 기준 보수적 식별
+          // 조건 2 & 3: 기본명(홍길동B -> 홍길동) 기준 보수적 식별 (출생연도 2년 이상 차이는 타인 처리)
           if (!match && !handledByModal) {
             if (byBase.length === 1) {
               // 조건 3: 인사기록 전체에 해당 기본명이 단 1명뿐이고 생년월일/사번 충돌 없음
               const cand = byBase[0];
-              const exactDateConflict = p.birthDate && cand.birthDate && p.birthDate !== cand.birthDate;
-              const birthOk = !exactDateConflict && (!cand.birthYear || !pBirthYear || Math.abs(cand.birthYear - pBirthYear) <= 1);
-              const empConflict = Boolean(pNormEmp && cand.empNo && normalizeEmpNo(cand.empNo) !== pNormEmp);
-              if (birthOk && !empConflict) {
-                match = cand;
-              } else {
-                const { ranked, opts } = buildHrChoiceOptions(p, [cand], pBirthYear, pNormEmp);
-                const msg = !birthOk
-                  ? `EMR 등록자 <strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.dept || "부서미상")}, ${getBirthDisplay(p) || (pBirthYear ? pBirthYear + "년생 추정" : "생년미상")})과 인사카드 생년월일이 다릅니다. 동일인인지 확인해 주세요.`
-                  : `동명이인·재입사 확인: EMR 등록자 <strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.dept || "부서미상")}, ${getBirthDisplay(p) || "생년미상"}, 사번 ${escapeHtml(p.empNo)})와 인사카드 사번(${escapeHtml(cand.empNo)})이 다릅니다. 동일인인지 확인해 주세요.`;
-                const chosenIdx = await askHomonymChoice(msg, opts);
-                if (chosenIdx !== -1) match = ranked[chosenIdx].h;
-                else skippedAmbiguous++;
-              }
-            } else if (byBase.length > 1) {
-              const hasEmpConflict = (h) => Boolean(pNormEmp && h.empNo && normalizeEmpNo(h.empNo) !== pNormEmp);
-              const exactBirthMatches = p.birthDate
-                ? byBase.filter(h => h.birthDate && h.birthDate === p.birthDate)
-                : [];
-              // 이미 알파벳 기호까지 정확히 일치하고 생년월일 충돌 없는 유일 후보 우선 확인
-              const exactWithSuffix = pNameInfo.suffix
-                ? byBase.filter(h => h.name === p.name && (!p.birthDate || !h.birthDate || h.birthDate === p.birthDate) && (!h.birthYear || !pBirthYear || Math.abs(h.birthYear - pBirthYear) <= 1))
-                : [];
-
-              if (exactWithSuffix.length === 1 && (exactBirthMatches.length === 0 || (exactBirthMatches.length === 1 && exactBirthMatches[0] === exactWithSuffix[0])) && !hasEmpConflict(exactWithSuffix[0])) {
-                match = exactWithSuffix[0];
-              } else if (exactBirthMatches.length === 1 && !hasEmpConflict(exactBirthMatches[0])) {
-                match = exactBirthMatches[0];
-              } else {
-                // 조건 2: 부서 + 출생연도(±1년) 모두 일치하는 유일 후보일 때만 자동 식별
-                const tripleMatches = byBase.filter(h => {
-                  if (p.birthDate && h.birthDate && p.birthDate !== h.birthDate) return false;
-                  const birthOk = h.birthYear > 0 && pBirthYear > 0 && Math.abs(h.birthYear - pBirthYear) <= 1;
-                  const deptOk = h.dept && p.dept && normalizeDept(h.dept) === normalizeDept(p.dept);
-                  return birthOk && deptOk;
-                });
-
-                if (exactBirthMatches.length === 0 && tripleMatches.length === 1 && !hasEmpConflict(tripleMatches[0])) {
-                  match = tripleMatches[0];
+              if (!isBirthYearFar(cand.birthYear, pBirthYear)) {
+                const exactDateConflict = p.birthDate && cand.birthDate && p.birthDate !== cand.birthDate;
+                const birthOk = !exactDateConflict && (!cand.birthYear || !pBirthYear || Math.abs(cand.birthYear - pBirthYear) <= 1);
+                const empConflict = Boolean(pNormEmp && cand.empNo && normalizeEmpNo(cand.empNo) !== pNormEmp);
+                if (birthOk && !empConflict) {
+                  match = cand;
                 } else {
-                  // 보수적 처리: 자동 확정 불가 시 가능성 순(건너뛰기 최상단)으로 사용자 직접 선택
-                  const { ranked, opts } = buildHrChoiceOptions(p, byBase, pBirthYear, pNormEmp);
-                  const chosenIdx = await askHomonymChoice(
-                    `동명이인 보수적 확인: EMR 등록자 <strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.dept || "부서미상")}, ${getBirthDisplay(p) || "생년미상"})와 일치하는 인사카드 대상을 선택해 주세요.`,
-                    opts
-                  );
+                  const { ranked, opts } = buildHrChoiceOptions(p, [cand], pBirthYear, pNormEmp);
+                  const headerText = !birthOk
+                    ? `EMR 등록자와 인사카드 생년월일이 다릅니다. 동일인인지 확인해 주세요.`
+                    : `동명이인·재입사 확인: EMR 등록자 사번(${escapeHtml(p.empNo)})과 인사카드 사번(${escapeHtml(cand.empNo)})이 다릅니다. 동일인인지 확인해 주세요.`;
+                  const chosenIdx = await askHomonymChoice(buildEmrSummaryHtml(p, headerText, [cand]), opts);
                   if (chosenIdx !== -1) match = ranked[chosenIdx].h;
                   else skippedAmbiguous++;
+                }
+              }
+            } else if (byBase.length > 1) {
+              const birthCompatible = byBase.filter(h => !isBirthYearFar(h.birthYear, pBirthYear));
+              if (birthCompatible.length > 0) {
+                const hasEmpConflict = (h) => Boolean(pNormEmp && h.empNo && normalizeEmpNo(h.empNo) !== pNormEmp);
+                const exactBirthMatches = p.birthDate
+                  ? birthCompatible.filter(h => h.birthDate && h.birthDate === p.birthDate)
+                  : [];
+                // 이미 알파벳 기호까지 정확히 일치하고 생년월일 충돌 없는 유일 후보 우선 확인
+                const exactWithSuffix = pNameInfo.suffix
+                  ? birthCompatible.filter(h => h.name === p.name && (!p.birthDate || !h.birthDate || h.birthDate === p.birthDate) && (!h.birthYear || !pBirthYear || Math.abs(h.birthYear - pBirthYear) <= 1))
+                  : [];
+
+                if (exactWithSuffix.length === 1 && (exactBirthMatches.length === 0 || (exactBirthMatches.length === 1 && exactBirthMatches[0] === exactWithSuffix[0])) && !hasEmpConflict(exactWithSuffix[0])) {
+                  match = exactWithSuffix[0];
+                } else if (exactBirthMatches.length === 1 && !hasEmpConflict(exactBirthMatches[0])) {
+                  match = exactBirthMatches[0];
+                } else {
+                  // 조건 2: 부서 + 출생연도(±1년) 모두 일치하는 유일 후보일 때만 자동 식별
+                  const tripleMatches = birthCompatible.filter(h => {
+                    if (p.birthDate && h.birthDate && p.birthDate !== h.birthDate) return false;
+                    const birthOk = h.birthYear > 0 && pBirthYear > 0 && Math.abs(h.birthYear - pBirthYear) <= 1;
+                    const deptOk = h.dept && p.dept && normalizeDept(h.dept) === normalizeDept(p.dept);
+                    return birthOk && deptOk;
+                  });
+
+                  if (exactBirthMatches.length === 0 && tripleMatches.length === 1 && !hasEmpConflict(tripleMatches[0])) {
+                    match = tripleMatches[0];
+                  } else {
+                    // 보수적 처리: 자동 확정 불가 시 가능성 순(건너뛰기 최상단)으로 사용자 직접 선택
+                    const { ranked, opts } = buildHrChoiceOptions(p, birthCompatible, pBirthYear, pNormEmp);
+                    const chosenIdx = await askHomonymChoice(
+                      buildEmrSummaryHtml(
+                        p,
+                        `동명이인 보수적 확인: 일치하는 인사카드 대상을 선택해 주세요.`,
+                        birthCompatible
+                      ),
+                      opts
+                    );
+                    if (chosenIdx !== -1) match = ranked[chosenIdx].h;
+                    else skippedAmbiguous++;
+                  }
                 }
               }
             }
@@ -3330,9 +3842,21 @@
               p.name = match.name; // 예: 홍길동 -> 홍길동B 반영
               renamedCount++;
             }
-            if (match.empNo) p.empNo = match.empNo;
             if (match.dept) { p.dept = match.dept; p.hrSynced = true; }
+            if (match.empNo) {
+              const newNormEmp = normalizeEmpNo(match.empNo);
+              if (pNormEmp && pNormEmp !== newNormEmp && preAssignedEmpMap.has(pNormEmp)) {
+                const remain = preAssignedEmpMap.get(pNormEmp).filter(entry => entry.id !== p.id);
+                if (remain.length > 0) preAssignedEmpMap.set(pNormEmp, remain);
+                else preAssignedEmpMap.delete(pNormEmp);
+              }
+              p.empNo = match.empNo;
+              if (newNormEmp) {
+                sessionAssignedEmpMap.set(newNormEmp, { id: p.id, name: p.name, dept: p.dept || "" });
+              }
+            }
             if (match.position) p.position = match.position;
+            if (!p.gender && match.gender) p.gender = match.gender;
             if (match.birthDate) p.birthDate = match.birthDate;
             if (match.birthYear) p.estBirthYear = match.birthYear;
             if (match.hireDate) p.hireDate = match.hireDate;
@@ -3373,122 +3897,274 @@
       document.getElementById("headerVersionInfo").innerHTML = `${formatVersion(appState.db.version)} · ${formatDateTimeShort(appState.db.updatedAt)} ${dirtyHtml}`;
     }
 
+    function getLatestConsultDate(p) {
+      const list = p && p.consults;
+      if (!Array.isArray(list) || list.length === 0) return "";
+      let best = "";
+      for (let i = 0; i < list.length; i++) {
+        const d = list[i] && list[i].date;
+        if (d && d > best) best = d;
+      }
+      return best;
+    }
+
+    function syncSearchYearSelect() {
+      const yearSel = document.getElementById("searchYearSelect");
+      if (!yearSel) return "ALL";
+      const yearSet = new Set();
+      appState.db.patients.forEach(p => {
+        getSortedExamsDesc(p).forEach(ex => {
+          if (ex.year) yearSet.add(String(ex.year));
+        });
+        if (isPatientCvdOnly(p) || isCvdHighRisk(p.cvd)) {
+          const cy = getPatientCvdYear(p);
+          if (cy) yearSet.add(cy);
+        }
+      });
+      const years = Array.from(yearSet).filter(Boolean).sort((a, b) => Number(b) - Number(a));
+      if (years.length === 0) {
+        yearSel.innerHTML = `<option value="ALL">전체연도</option>`;
+        yearSel.value = "ALL";
+        return "ALL";
+      }
+      yearSel.innerHTML =
+        years.map(y => `<option value="${y}">${y}년</option>`).join("") +
+        `<option value="ALL">전체연도</option>`;
+      const thisYear = String(new Date().getFullYear());
+      if (!appState.searchYearPinned || (appState.searchYear !== "ALL" && (!appState.searchYear || !years.includes(appState.searchYear)))) {
+        appState.searchYear = years.includes(thisYear) ? thisYear : years[0];
+      }
+      yearSel.value = appState.searchYear;
+      return appState.searchYear;
+    }
+
+    function matchPatientForSearch(p, selYear, filterCtx, q) {
+      const allSorted = getSortedExamsDesc(p);
+      const isCvdOnly = allSorted.length === 0 && Boolean(p.cvdOnly || hasCvdPayload(p.cvd));
+      const isCvdTarget = isCvdHighRisk(p.cvd);
+      const cvdYear = (isCvdOnly || isCvdTarget) ? getPatientCvdYear(p) : "";
+      const yearExams = selYear === "ALL" ? allSorted : allSorted.filter(ex => String(ex.year) === selYear);
+      const matchedByCvdOnlyForYear = selYear !== "ALL" && yearExams.length === 0 && cvdYear === selYear;
+      if (selYear !== "ALL" && yearExams.length === 0 && !matchedByCvdOnlyForYear) return null;
+
+      const latest = selYear === "ALL"
+        ? getRepresentativeExam(p, allSorted)
+        : (getRepresentativeExam(p, yearExams) || getRepresentativeExam(p, allSorted));
+      const latestCodes = latest ? Array.from(new Set((latest.findings || []).flatMap(x => x.codes || []))) : [];
+      const isACheck = Boolean(latest && isNormalExamStatus(latest.status));
+      const isResigned = p.status === "퇴직";
+
+      if (!filterCtx.isNoFilter) {
+        if (filterCtx.wantActive !== filterCtx.wantResigned) {
+          if (filterCtx.wantActive && isResigned) return null;
+          if (filterCtx.wantResigned && !isResigned) return null;
+        }
+        if (filterCtx.wantExamOnly && !filterCtx.wantCvdHigh && (isCvdOnly || matchedByCvdOnlyForYear)) return null;
+        if (!filterCtx.wantExamOnly && filterCtx.wantCvdHigh && !isCvdTarget) return null;
+        if (filterCtx.isPartialGrades) {
+          const matchesGrade = filterCtx.gradeFilters.some(gf => {
+            if (gf === "D") return latestCodes.some(c => c.startsWith("D"));
+            if (gf === "C") return latestCodes.some(c => c !== "CVD" && c.startsWith("C"));
+            if (gf === "U") return latestCodes.some(c => c.startsWith("U"));
+            if (gf === "A_CHECK") return isACheck;
+            return false;
+          });
+          const keepCvdOnly = filterCtx.wantExamOnly && filterCtx.wantCvdHigh && isCvdOnly && isCvdTarget;
+          if (!matchesGrade && !keepCvdOnly) return null;
+        }
+      }
+
+      if (q) {
+        const basicMatch =
+          (p.name || "").toLowerCase().includes(q) ||
+          matchesNameChoseong(p.name, q) ||
+          (p.dept || "").toLowerCase().includes(q) ||
+          (p.empNo || "").toLowerCase().includes(q) ||
+          (p.phone || "").toLowerCase().includes(q);
+        if (!basicMatch) {
+          const findingText = allSorted.flatMap(ex => (ex.findings || []).map(x => x.finding)).join(" ").toLowerCase();
+          const measText = allSorted.flatMap(ex => (ex.measurements || []).map(m => `${m.item} ${m.rawItem}`)).join(" ").toLowerCase();
+          const cvdText = p.cvd ? `${p.cvd.riskLevel || ""} ${p.cvd.workFitness || ""} ${p.cvd.factors || ""} ${p.cvd.bpEval || ""} ${p.cvd.bpStrategy || ""} ${p.cvd.lipidStrategy || ""}`.toLowerCase() : "";
+          if (!findingText.includes(q) && !measText.includes(q) && !cvdText.includes(q)) return null;
+        }
+      }
+
+      return { p, latest, latestCodes, isACheck, isCvdOnly, isCvdTarget };
+    }
+
+    function buildPatientCardHtml(item, homonyms) {
+      const { p, latest, latestCodes, isCvdOnly, isCvdTarget } = item;
+      const age = getCurrentAge(p);
+      const isPlainA = latest && latest.status === "단순정상A";
+      const isVerifiedA = latest && latest.status === "정상확인";
+      const isUnverifiedA = latest && (latest.status === "종합A_미확인" || latest.status === "정상회복");
+      const isPartialA = isUnverifiedA && latestCodes.includes("A_PARTIAL");
+      const isHomonym = homonyms.has(p.name);
+      const isResigned = p.status === "퇴직";
+      const latestConsultDate = getLatestConsultDate(p);
+      const lastConsult = latestConsultDate ? `최근 상담: ${latestConsultDate}` : "상담 기록 없음";
+
+      const isCvdOnlyCard = !latest && isCvdOnly;
+      const hasValidCvdRisk = Boolean(p.cvd && getCvdRiskRank(p.cvd.riskLevel) > 0);
+      const cvdBadgeHtml = isCvdTarget && hasValidCvdRisk
+        ? `<span class="badge badge-cvd-high">${escapeHtml(p.cvd.riskLevel)}</span>` +
+          (isCvdOnlyCard && p.cvd.workFitness && /조건부|중지|불가|휴직|전환/.test(p.cvd.workFitness)
+            ? `<span class="badge badge-cvd-fit">${escapeHtml(p.cvd.workFitness)}</span>`
+            : "")
+        : "";
+      const previewCls = isVerifiedA ? "a-verified" : isPlainA ? "a-plain" : isUnverifiedA ? "a-unverified" : "";
+      const badgesHtml = isCvdOnlyCard
+        ? (cvdBadgeHtml || (hasValidCvdRisk
+            ? `<span class="badge badge-neutral">${escapeHtml(p.cvd.riskLevel)}</span>`
+            : (p.cvd && p.cvd.workFitness
+                ? `<span class="badge badge-neutral">${escapeHtml(p.cvd.workFitness)}</span>`
+                : "")))
+        : ((isPlainA
+            ? renderCodeBadge("A_PLAIN")
+            : isVerifiedA
+              ? renderCodeBadge("A_VERIFIED")
+              : isUnverifiedA
+                ? renderCodeBadge(isPartialA ? "A_PARTIAL" : "A_UNVERIFIED")
+                : latestCodes.map(renderCodeBadge).join("")) + cvdBadgeHtml);
+
+      let previewHtml = "";
+      if (latest) {
+        const findings = latest.findings || [];
+        previewHtml = findings.slice(0, 2).map(x => `<div>• ${escapeHtml(x.finding)}</div>`).join("");
+        if (findings.length > 2) previewHtml += `<div style="font-size:12px;color:#64748b;">외 ${findings.length - 2}건 더보기...</div>`;
+      } else if (isCvdOnlyCard && p.cvd) {
+        const cvdLines = [];
+        const headParts = [];
+        if (hasValidCvdRisk) headParts.push(p.cvd.riskLevel);
+        if (p.cvd.workFitness) headParts.push(headParts.length > 0 ? `(${p.cvd.workFitness})` : p.cvd.workFitness);
+        if (headParts.length > 0) cvdLines.push(headParts.join(" "));
+        if (p.cvd.factors) {
+          cvdLines.push(`발병인자: ${p.cvd.factors}${p.cvd.factorCount ? ` (${p.cvd.factorCount}개)` : ""}`);
+        } else if (p.cvd.bpEval || p.cvd.bpStrategy) {
+          cvdLines.push(`혈압: ${[p.cvd.bpEval, p.cvd.bpStrategy].filter(Boolean).join(" / ")}`);
+        }
+        previewHtml = cvdLines.map(line => `<div>• ${escapeHtml(line)}</div>`).join("");
+      }
+      const footerLeft = latest
+        ? `[${formatExamDateLabel(latest)} · ${latest.examType}]`
+        : (isCvdOnlyCard ? `[${(p.cvd && p.cvd.examDate) || "평가일 미상"} · 뇌심평가]` : "");
+
+      return `
+        <div class="patient-card ${isResigned ? "resigned" : ""}" data-id="${escapeHtml(p.id)}">
+          <div class="card-top">
+            <div>
+              <div class="patient-name-row">
+                <span class="patient-name">${escapeHtml(p.name)}</span>
+                <span class="badge ${isResigned ? "badge-resigned" : "badge-active"}">${isResigned ? "퇴직" : "재직"}</span>
+                ${isHomonym ? `<span class="badge badge-homonym">동명이인 주의</span>` : ""}
+              </div>
+              <div class="patient-sub">${escapeHtml(p.dept)}${p.position ? " " + escapeHtml(p.position) : ""} · ${escapeHtml(p.gender)} · ${age}세${p.birthDate ? ` (${escapeHtml(p.birthDate)})` : ""}${p.empNo ? ` · 사번 ${escapeHtml(p.empNo)}` : ""}</div>
+            </div>
+            <div class="badge-group">${badgesHtml}</div>
+          </div>
+          <div class="card-findings-preview ${previewCls}">
+            ${previewHtml}
+          </div>
+          <div class="card-footer-meta"><span>${escapeHtml(footerLeft)}</span><span>${lastConsult}</span></div>
+        </div>
+      `;
+    }
+
+    function buildSearchLoadMoreHtml(rendered, total) {
+      const remaining = total - rendered;
+      if (remaining <= 0) return "";
+      const nextStep = Math.min(SEARCH_PAGE_SIZE, remaining);
+      return `<div id="searchLoadMoreWrap" class="search-load-more-wrap"><button type="button" id="btnSearchLoadMore" class="btn btn-outline btn-full">더보기 (+${nextStep}명 · 남은 ${remaining}명)</button></div>`;
+    }
+
+    function updateSearchResultCountText(selYear, rendered, total, allTotal) {
+      const el = document.getElementById("resultCountText");
+      if (!el) return;
+      const prefix = selYear === "ALL" ? "검색" : `${selYear}년`;
+      const shownPart = total > rendered ? ` (${rendered}명 표시)` : "";
+      el.textContent = `${prefix} ${total}명${shownPart} / 전체 ${allTotal}명`;
+    }
+
+    function appendMoreSearchResults() {
+      const items = appState.searchFilteredItems || [];
+      const start = appState.searchRenderedCount || 0;
+      if (start >= items.length) return;
+      const nextEnd = Math.min(start + SEARCH_PAGE_SIZE, items.length);
+      const listEl = document.getElementById("patientList");
+      const oldMore = document.getElementById("searchLoadMoreWrap");
+      if (oldMore) oldMore.remove();
+      const homonyms = appState.searchHomonyms || getHomonymSet(appState.db.patients);
+      const chunkHtml = items.slice(start, nextEnd).map(it => buildPatientCardHtml(it, homonyms)).join("");
+      listEl.insertAdjacentHTML("beforeend", chunkHtml);
+      appState.searchRenderedCount = nextEnd;
+      const moreHtml = buildSearchLoadMoreHtml(nextEnd, items.length);
+      if (moreHtml) listEl.insertAdjacentHTML("beforeend", moreHtml);
+      const selYear = (document.getElementById("searchYearSelect")?.value) || appState.searchYear || "ALL";
+      updateSearchResultCountText(selYear, nextEnd, items.length, appState.db.patients.length);
+    }
+
     function renderPatientList() {
+      const selYear = syncSearchYearSelect();
       const q = appState.searchQuery.trim().toLowerCase();
       const fs = appState.activeFilters;
       const isAllSelected = ALL_SEARCH_FILTER_KEYS.every(k => fs.has(k));
-      const isNoFilter = fs.size === 0 || isAllSelected;
-      const wantActive = fs.has("ACTIVE");
-      const wantResigned = fs.has("RESIGNED");
-      const gradeFilters = GRADE_SEARCH_FILTER_KEYS.filter(k => fs.has(k));
-      const isPartialGrades = gradeFilters.length > 0 && gradeFilters.length < GRADE_SEARCH_FILTER_KEYS.length;
-      const wantCvdHigh = fs.has("CVD_HIGH");
-      const wantExamOnly = fs.has("EXAM_ONLY");
-      const homonyms = getHomonymSet(appState.db.patients);
+      const filterCtx = {
+        isNoFilter: fs.size === 0 || isAllSelected,
+        wantActive: fs.has("ACTIVE"),
+        wantResigned: fs.has("RESIGNED"),
+        gradeFilters: GRADE_SEARCH_FILTER_KEYS.filter(k => fs.has(k)),
+        wantCvdHigh: fs.has("CVD_HIGH"),
+        wantExamOnly: fs.has("EXAM_ONLY")
+      };
+      filterCtx.isPartialGrades = filterCtx.gradeFilters.length > 0 && filterCtx.gradeFilters.length < GRADE_SEARCH_FILTER_KEYS.length;
 
-      const filtered = appState.db.patients.filter(p => {
-        const latest = getRepresentativeExam(p);
-        const latestCodes = latest ? Array.from(new Set((latest.findings || []).flatMap(x => x.codes || []))) : [];
-        const isACheck = latest && isNormalExamStatus(latest.status);
-        const isResigned = p.status === "퇴직";
-        if (!isNoFilter) {
-          if (wantActive !== wantResigned) {
-            if (wantActive && isResigned) return false;
-            if (wantResigned && !isResigned) return false;
-          }
-          const isCvdOnly = isPatientCvdOnly(p);
-          const isCvdTarget = isCvdHighRisk(p.cvd);
-          if (wantExamOnly && !wantCvdHigh && isCvdOnly) return false;
-          if (!wantExamOnly && wantCvdHigh && !isCvdTarget) return false;
-          if (isPartialGrades) {
-            const matchesGrade = gradeFilters.some(gf => {
-              if (gf === "D") return latestCodes.some(c => c.startsWith("D"));
-              if (gf === "C") return latestCodes.some(c => c !== "CVD" && c.startsWith("C"));
-              if (gf === "U") return latestCodes.some(c => c.startsWith("U"));
-              if (gf === "A_CHECK") return isACheck;
-              return false;
-            });
-            const keepCvdOnly = wantExamOnly && wantCvdHigh && isCvdOnly && isCvdTarget;
-            if (!matchesGrade && !keepCvdOnly) return false;
-          }
+      const homonyms = getHomonymSet(appState.db.patients);
+      const filteredItems = [];
+      const matchedIds = new Set();
+      appState.db.patients.forEach(p => {
+        const res = matchPatientForSearch(p, selYear, filterCtx, q);
+        if (res) {
+          filteredItems.push(res);
+          matchedIds.add(p.id);
         }
-        if (!q) return true;
-        const findingText = (p.exams || []).flatMap(ex => (ex.findings || []).map(x => x.finding)).join(" ").toLowerCase();
-        const measText = (p.exams || []).flatMap(ex => (ex.measurements || []).map(m => `${m.item} ${m.rawItem}`)).join(" ").toLowerCase();
-        const cvdText = p.cvd ? `${p.cvd.riskLevel || ""} ${p.cvd.workFitness || ""} ${p.cvd.factors || ""} ${p.cvd.bpStrategy || ""} ${p.cvd.lipidStrategy || ""}`.toLowerCase() : "";
-        return (p.name || "").toLowerCase().includes(q) || matchesNameChoseong(p.name, q) || (p.dept || "").toLowerCase().includes(q) || (p.empNo || "").toLowerCase().includes(q) || (p.phone || "").toLowerCase().includes(q) || findingText.includes(q) || measText.includes(q) || cvdText.includes(q);
       });
 
-      document.getElementById("resultCountText").textContent = `검색 ${filtered.length}명 / 전체 ${appState.db.patients.length}명`;
-      const listEl = document.getElementById("patientList");
+      let otherYearCount = 0;
+      if (selYear !== "ALL" && (q || filteredItems.length === 0)) {
+        appState.db.patients.forEach(p => {
+          if (matchedIds.has(p.id)) return;
+          if (matchPatientForSearch(p, "ALL", filterCtx, q)) otherYearCount++;
+        });
+      }
 
+      appState.searchFilteredItems = filteredItems;
+      appState.searchHomonyms = homonyms;
+
+      const listEl = document.getElementById("patientList");
       if (appState.db.patients.length === 0) {
+        appState.searchRenderedCount = 0;
+        updateSearchResultCountText(selYear, 0, 0, 0);
         listEl.innerHTML = `<div class="empty-state">등록된 수검자가 없습니다.<br>하단 <strong>[업데이트]</strong>에서 검진 엑셀을 올리거나<br><strong>[설정]</strong>에서 JSON 파일을 불러오세요.</div>`;
         return;
       }
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">조건에 맞는 수검자가 없습니다.</div>`;
+
+      const otherBannerHtml = otherYearCount > 0
+        ? `<div class="other-year-banner"><span>다른 연도에 일치하는 근로자 <strong>${otherYearCount}명</strong></span><button type="button" id="btnSearchSwitchAllYear" class="btn btn-outline btn-sm">전체연도로 보기</button></div>`
+        : "";
+
+      if (filteredItems.length === 0) {
+        appState.searchRenderedCount = 0;
+        updateSearchResultCountText(selYear, 0, 0, appState.db.patients.length);
+        listEl.innerHTML = `${otherBannerHtml}<div class="empty-state">${selYear === "ALL" ? "조건에 맞는 수검자가 없습니다." : `${escapeHtml(selYear)}년 조건에 맞는 수검자가 없습니다.`}</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(p => {
-        const age = getCurrentAge(p);
-        const latest = getRepresentativeExam(p);
-        const isPlainA = latest && latest.status === "단순정상A";
-        const isVerifiedA = latest && latest.status === "정상확인";
-        const isUnverifiedA = latest && (latest.status === "종합A_미확인" || latest.status === "정상회복");
-        const latestCodes = latest ? Array.from(new Set((latest.findings || []).flatMap(x => x.codes || []))) : [];
-        const isPartialA = isUnverifiedA && latestCodes.includes("A_PARTIAL");
-        const isHomonym = homonyms.has(p.name);
-        const isResigned = p.status === "퇴직";
-        const consults = (p.consults || []).slice().sort((a, b) => b.date.localeCompare(a.date));
-        const lastConsult = consults[0] ? `최근 상담: ${consults[0].date}` : "상담 기록 없음";
-
-        const isCvdOnlyExam = latest && latest.status === "뇌심관리";
-        const cvdBadgeHtml = isCvdHighRisk(p.cvd)
-          ? `<span class="badge badge-cvd-high">뇌심 ${escapeHtml(p.cvd.riskLevel || "고위험")}</span>` +
-            (isCvdOnlyExam && p.cvd.workFitness && /조건부|중지|불가|휴직|전환/.test(p.cvd.workFitness)
-              ? `<span class="badge badge-cvd-fit">${escapeHtml(p.cvd.workFitness)}</span>`
-              : "")
-          : "";
-        const previewCls = isVerifiedA ? "a-verified" : isPlainA ? "a-plain" : isUnverifiedA ? "a-unverified" : "";
-        const badgesHtml = isCvdOnlyExam
-          ? (cvdBadgeHtml || (p.cvd && p.cvd.riskLevel
-              ? `<span class="badge badge-neutral">뇌심 ${escapeHtml(p.cvd.riskLevel)}</span>`
-              : renderCodeBadge("CVD")))
-          : ((isPlainA
-              ? renderCodeBadge("A_PLAIN")
-              : isVerifiedA
-                ? renderCodeBadge("A_VERIFIED")
-                : isUnverifiedA
-                  ? renderCodeBadge(isPartialA ? "A_PARTIAL" : "A_UNVERIFIED")
-                  : latestCodes.map(renderCodeBadge).join("")) + cvdBadgeHtml);
-
-        return `
-          <div class="patient-card ${isResigned ? "resigned" : ""}" data-id="${escapeHtml(p.id)}">
-            <div class="card-top">
-              <div>
-                <div class="patient-name-row">
-                  <span class="patient-name">${escapeHtml(p.name)}</span>
-                  <span class="badge ${isResigned ? "badge-resigned" : "badge-active"}">${isResigned ? "퇴직" : "재직"}</span>
-                  ${isHomonym ? `<span class="badge badge-homonym">동명이인 주의</span>` : ""}
-                </div>
-                <div class="patient-sub">${escapeHtml(p.dept)}${p.position ? " " + escapeHtml(p.position) : ""} · ${escapeHtml(p.gender)} · ${age}세${p.birthDate ? ` (${escapeHtml(p.birthDate)})` : ""}${p.empNo ? ` · 사번 ${escapeHtml(p.empNo)}` : ""}</div>
-              </div>
-              <div class="badge-group">${badgesHtml}</div>
-            </div>
-            <div class="card-findings-preview ${previewCls}">
-              ${latest ? (latest.findings || []).slice(0, 2).map(x => `<div>• ${escapeHtml(x.finding)}</div>`).join("") : ""}
-              ${latest && latest.findings.length > 2 ? `<div style="font-size:12px;color:#64748b;">외 ${latest.findings.length - 2}건 더보기...</div>` : ""}
-            </div>
-            <div class="card-footer-meta"><span>${latest ? `[${formatExamDateLabel(latest)} · ${latest.examType}]` : ""}</span><span>${lastConsult}</span></div>
-          </div>
-        `;
-      }).join("");
-
-      listEl.querySelectorAll(".patient-card").forEach(card => {
-        card.addEventListener("click", () => openPatientDetail(card.getAttribute("data-id")));
-      });
+      const initialCount = Math.min(SEARCH_PAGE_SIZE, filteredItems.length);
+      appState.searchRenderedCount = initialCount;
+      updateSearchResultCountText(selYear, initialCount, filteredItems.length, appState.db.patients.length);
+      const cardsHtml = filteredItems.slice(0, initialCount).map(it => buildPatientCardHtml(it, homonyms)).join("");
+      const moreHtml = buildSearchLoadMoreHtml(initialCount, filteredItems.length);
+      listEl.innerHTML = otherBannerHtml + cardsHtml + moreHtml;
     }
 
     /* ========== [탭 2] 명단추출 (필터·다중정렬·체크박스·CSV) ========== */
@@ -3530,14 +4206,16 @@
         if (selTarget === "EXAM_ONLY" && isPatientCvdOnly(p)) return;
         if (selTarget === "CVD_HIGH" && !isCvdHighRisk(p.cvd)) return;
 
+        const isActiveCvdOnly = isPatientCvdOnly(p) && isCvdHighRisk(p.cvd) && selTarget !== "EXAM_ONLY";
+        const cvdYear = getPatientCvdYear(p);
+        const matchesCvdYear = (isActiveCvdOnly || (isPatientCvdOnly(p) && selTarget !== "EXAM_ONLY" && selGrade === "ALL")) && (selYear === "ALL" || (cvdYear && cvdYear === selYear));
         const yearExams = selYear === "ALL"
           ? getSortedExamsDesc(p)
           : getSortedExamsDesc(p).filter(ex => String(ex.year) === selYear);
-        if (selYear !== "ALL" && yearExams.length === 0) return;
+        if (selYear !== "ALL" && yearExams.length === 0 && !matchesCvdYear) return;
 
         const repExam = getRepresentativeExam(p, yearExams) || getRepresentativeExam(p);
         const repSev = getExamSeverity(repExam);
-        const isActiveCvdOnly = isPatientCvdOnly(p) && isCvdHighRisk(p.cvd) && selTarget !== "EXAM_ONLY";
         if (selGrade === "D") {
           if (repSev < 60) return;
         } else if (selGrade === "C") {
@@ -3587,11 +4265,13 @@
     }
 
     function getRosterDeptModalTabs(groups) {
-      const tabs = DEPT_PARENT_GROUPS.map(grp => ({ key: grp, label: grp }));
+      const tabs = [
+        { key: DEPT_GROUP_ALL, label: "전체" },
+        ...DEPT_PARENT_GROUPS.map(grp => ({ key: grp, label: grp }))
+      ];
       if (groups.some(g => g.parentGroup === DEPT_GROUP_OTHER)) {
         tabs.push({ key: DEPT_GROUP_OTHER, label: "기타" });
       }
-      tabs.push({ key: DEPT_GROUP_ALL, label: "전체" });
       return tabs;
     }
 
@@ -3631,7 +4311,7 @@
 
       tabsEl.querySelectorAll(".dept-group-tab").forEach(btn => {
         btn.addEventListener("click", () => {
-          appState.rosterDeptActiveTab = btn.getAttribute("data-group-tab") || DEPT_PARENT_GROUPS[0];
+          appState.rosterDeptActiveTab = btn.getAttribute("data-group-tab") || DEPT_GROUP_ALL;
           renderRosterDeptChecklist();
         });
       });
@@ -3650,7 +4330,7 @@
       }
       const chosen = list.filter(g => sel.has(g.key));
       if (chosen.length === 0 || chosen.length >= list.length) {
-        if (chosen.length >= list.length) appState.rosterSelectedDepts = null;
+        if (list.length > 0) appState.rosterSelectedDepts = null;
         labelEl.textContent = "전체 부서";
         btn.classList.remove("has-filter");
         return;
@@ -3676,41 +4356,30 @@
       const list = Array.isArray(groups) ? groups : getNormalizedDeptGroupsForRoster();
       const draft = appState.rosterDeptModalDraft;
       const selectedCount = list.filter(g => draft.has(g.key)).length;
+      const activeTab = appState.rosterDeptActiveTab || DEPT_GROUP_ALL;
+      const q = (document.getElementById("rosterDeptSearchInput")?.value || "").trim();
+      const visList = getRosterDeptVisibleItems(list, activeTab, q);
+      const visSel = visList.filter(g => draft.has(g.key)).length;
+
       const countEl = document.getElementById("rosterDeptModalCount");
       const applyBtn = document.getElementById("btnApplyRosterDeptModal");
+      const btnAllSel = document.getElementById("btnRosterDeptSelectAll");
+      const btnAllClr = document.getElementById("btnRosterDeptClearAll");
+      const btnEditToggle = document.getElementById("btnToggleDeptGroupEdit");
       if (countEl) countEl.textContent = `총 선택 ${selectedCount} / ${list.length}개`;
+      if (btnAllSel) btnAllSel.disabled = (visList.length === 0 || visSel >= visList.length);
+      if (btnAllClr) btnAllClr.disabled = (visList.length === 0 || visSel === 0);
+      if (btnEditToggle) {
+        const isEdit = Boolean(appState.rosterDeptGroupEditMode);
+        btnEditToggle.textContent = isEdit ? "편집 완료" : "그룹 편집";
+        btnEditToggle.classList.toggle("btn-primary", isEdit);
+        btnEditToggle.classList.toggle("btn-outline", !isEdit);
+      }
       if (applyBtn) {
         if (selectedCount === 0 || selectedCount >= list.length) {
           applyBtn.textContent = "전체 부서 적용";
         } else {
           applyBtn.textContent = `${selectedCount}개 부서 적용`;
-        }
-      }
-
-      const activeTab = appState.rosterDeptActiveTab || DEPT_PARENT_GROUPS[0];
-      const q = (document.getElementById("rosterDeptSearchInput")?.value || "").trim();
-      const actionBarEl = document.getElementById("rosterDeptGroupActionBar");
-      const btnGrpSel = document.getElementById("btnRosterDeptGroupSelectAll");
-      const btnGrpClr = document.getElementById("btnRosterDeptGroupClearAll");
-      const grpCountEl = document.getElementById("rosterDeptGroupCount");
-
-      if (actionBarEl) {
-        if (activeTab === DEPT_GROUP_ALL && !q) {
-          actionBarEl.classList.add("hidden");
-        } else {
-          actionBarEl.classList.remove("hidden");
-          const visList = getRosterDeptVisibleItems(list, activeTab, q);
-          const visSel = visList.filter(g => draft.has(g.key)).length;
-          if (q) {
-            if (btnGrpSel) btnGrpSel.textContent = "검색결과 전체선택";
-            if (btnGrpClr) btnGrpClr.textContent = "검색결과 전체해제";
-            if (grpCountEl) grpCountEl.textContent = `현재 표시 선택 ${visSel} / ${visList.length}개`;
-          } else {
-            const grpLabel = getDeptGroupTabLabel(activeTab);
-            if (btnGrpSel) btnGrpSel.textContent = `${grpLabel} 전체선택`;
-            if (btnGrpClr) btnGrpClr.textContent = `${grpLabel} 전체해제`;
-            if (grpCountEl) grpCountEl.textContent = `${grpLabel} 선택 ${visSel} / ${visList.length}개`;
-          }
         }
       }
     }
@@ -3723,20 +4392,16 @@
 
       const selConsult = (document.getElementById("rosterConsultSelect") && document.getElementById("rosterConsultSelect").value) || "ALL";
       const q = (document.getElementById("rosterDeptSearchInput") ? document.getElementById("rosterDeptSearchInput").value : "").trim();
-      const activeTab = appState.rosterDeptActiveTab || DEPT_PARENT_GROUPS[0];
+      const activeTab = appState.rosterDeptActiveTab || DEPT_GROUP_ALL;
       const visible = getRosterDeptVisibleItems(groups, activeTab, q);
 
-      const hintEl = document.getElementById("rosterDeptGroupHint");
-      if (hintEl) {
-        const anyMapped = groups.some(g => DEPT_PARENT_GROUPS.includes(g.parentGroup));
-        if (groups.length > 0 && (!anyMapped || activeTab === DEPT_GROUP_OTHER)) {
-          hintEl.textContent = !anyMapped
-            ? "💡 데이터 연동 탭에서 파일명에 부품지원·시설부서·안전점검이 포함된 뇌심혈관 엑셀을 연동하면 부서가 3개 그룹 탭으로 자동 분류됩니다."
-            : "💡 뇌심혈관 엑셀(부품지원·시설부서·안전점검)에 포함되지 않은 미분류 부서입니다.";
-          hintEl.classList.remove("hidden");
-        } else {
-          hintEl.classList.add("hidden");
-        }
+      const anyMapped = groups.some(g => DEPT_PARENT_GROUPS.includes(g.parentGroup));
+      let hintHtml = "";
+      if (groups.length > 0 && (!anyMapped || activeTab === DEPT_GROUP_OTHER)) {
+        const hintMsg = !anyMapped
+          ? "💡 데이터 연동 탭에서 파일명에 시설부서·안전점검·부품지원이 포함된 뇌심혈관 엑셀을 연동하면 부서가 3개 그룹 탭으로 자동 분류됩니다."
+          : "💡 뇌심혈관 엑셀(시설부서·안전점검·부품지원)에 포함되지 않은 미분류 부서입니다.";
+        hintHtml = `<div class="dept-group-hint">${hintMsg}</div>`;
       }
 
       if (groups.length === 0) {
@@ -3747,7 +4412,7 @@
       if (visible.length === 0 && q) {
         const allMatches = getRosterDeptVisibleItems(groups, DEPT_GROUP_ALL, q);
         if (allMatches.length > 0 && activeTab !== DEPT_GROUP_ALL) {
-          box.innerHTML = `
+          box.innerHTML = `${hintHtml}
             <div class="empty-state" style="padding:24px 12px;">
               현재 그룹에 일치하는 부서가 없습니다.<br>
               <button type="button" id="btnSwitchDeptTabAll" class="btn btn-outline btn-sm" style="margin-top:8px;">전체 탭에서 ${allMatches.length}개 보기</button>
@@ -3758,20 +4423,21 @@
             renderRosterDeptChecklist();
           });
         } else {
-          box.innerHTML = `<div class="empty-state" style="padding:24px 12px;">검색어와 일치하는 부서가 없습니다.</div>`;
+          box.innerHTML = `${hintHtml}<div class="empty-state" style="padding:24px 12px;">검색어와 일치하는 부서가 없습니다.</div>`;
         }
         updateRosterDeptModalCounters(groups);
         return;
       }
       if (visible.length === 0) {
-        box.innerHTML = `<div class="empty-state" style="padding:24px 12px;">이 그룹에 배정된 부서가 없습니다.<br><span style="font-size:12px;">(뇌심혈관 엑셀 연동 시 자동 분류)</span></div>`;
+        box.innerHTML = `${hintHtml}<div class="empty-state" style="padding:24px 12px;">이 그룹에 배정된 부서가 없습니다.<br><span style="font-size:12px;">(뇌심혈관 엑셀 연동 시 자동 분류)</span></div>`;
         updateRosterDeptModalCounters(groups);
         return;
       }
 
       const draft = appState.rosterDeptModalDraft;
       const showGroupTag = activeTab === DEPT_GROUP_ALL;
-      box.innerHTML = visible.map(g => {
+      const isEditMode = Boolean(appState.rosterDeptGroupEditMode);
+      box.innerHTML = hintHtml + visible.map(g => {
         const checked = draft.has(g.key);
         let badgeHtml = "";
         if (g.matchedCount === 0 && g.unconsultedCount === 0) {
@@ -3785,9 +4451,24 @@
         } else {
           badgeHtml = `<span class="dept-count-badge">미상담 0 / ${g.matchedCount}명</span>`;
         }
-        const tagHtml = showGroupTag
+        const tagHtml = showGroupTag && !isEditMode
           ? `<span class="dept-group-tag">${escapeHtml(getDeptGroupTabLabel(g.parentGroup))}</span>`
           : "";
+        if (isEditMode) {
+          const groupOpts = [...DEPT_PARENT_GROUPS, DEPT_GROUP_OTHER]
+            .map(optKey => `<option value="${escapeHtml(optKey)}" ${g.parentGroup === optKey ? "selected" : ""}>${escapeHtml(getDeptGroupTabLabel(optKey))}</option>`)
+            .join("");
+          return `
+            <div class="dept-check-row ${checked ? "checked" : ""}" data-dept-key="${escapeHtml(g.key)}">
+              <label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;">
+                <input type="checkbox" class="roster-checkbox dept-row-check" value="${escapeHtml(g.key)}" ${checked ? "checked" : ""}>
+                <span class="dept-check-name">${escapeHtml(g.label)}</span>
+              </label>
+              <select class="dept-group-inline-select" data-dept-key="${escapeHtml(g.key)}" aria-label="상위 그룹 변경">${groupOpts}</select>
+              ${badgeHtml}
+            </div>
+          `;
+        }
         return `
           <label class="dept-check-row ${checked ? "checked" : ""}" data-dept-key="${escapeHtml(g.key)}">
             <input type="checkbox" class="roster-checkbox dept-row-check" value="${escapeHtml(g.key)}" ${checked ? "checked" : ""}>
@@ -3809,19 +4490,53 @@
         });
       });
 
+      if (isEditMode) {
+        box.querySelectorAll(".dept-group-inline-select").forEach(sel => {
+          sel.addEventListener("change", () => {
+            const key = sel.getAttribute("data-dept-key");
+            const nextGrp = sel.value;
+            if (!key) return;
+            const deptGroupMap = ensureDbDeptGroupMap(appState.db);
+            if (DEPT_PARENT_GROUPS.includes(nextGrp)) {
+              deptGroupMap[key] = nextGrp;
+              appState.db.patients.forEach(p => {
+                if (normalizeDept(p.dept) === key) p.deptGroup = nextGrp;
+              });
+            } else {
+              delete deptGroupMap[key];
+              appState.db.patients.forEach(p => {
+                if (normalizeDept(p.dept) === key) p.deptGroup = "";
+              });
+            }
+            markDirtyAndPersist();
+            updateRosterDeptButtonLabel();
+            renderRosterDeptChecklist();
+          });
+        });
+      }
+
       updateRosterDeptModalCounters(groups);
     }
 
     function openRosterDeptModal() {
       const groups = getNormalizedDeptGroupsForRoster();
+      appState.rosterDeptGroupEditMode = false;
       if (appState.rosterSelectedDepts === null) {
         appState.rosterDeptModalDraft = new Set(groups.map(g => g.key));
       } else {
         const validKeys = new Set(groups.map(g => g.key));
         appState.rosterDeptModalDraft = new Set(Array.from(appState.rosterSelectedDepts).filter(k => validKeys.has(k)));
       }
-      const populatedCanonical = DEPT_PARENT_GROUPS.find(grp => groups.some(g => g.parentGroup === grp));
-      appState.rosterDeptActiveTab = populatedCanonical || DEPT_GROUP_ALL;
+      let initialTab = DEPT_GROUP_ALL;
+      if (appState.rosterSelectedDepts !== null) {
+        const selectedGroups = Array.from(new Set(
+          groups.filter(g => appState.rosterDeptModalDraft.has(g.key)).map(g => g.parentGroup)
+        ));
+        if (selectedGroups.length === 1) {
+          initialTab = selectedGroups[0];
+        }
+      }
+      appState.rosterDeptActiveTab = initialTab;
       const searchEl = document.getElementById("rosterDeptSearchInput");
       const clearEl = document.getElementById("btnClearRosterDeptSearch");
       if (searchEl) searchEl.value = "";
@@ -3831,6 +4546,7 @@
     }
 
     function closeRosterDeptModal() {
+      appState.rosterDeptGroupEditMode = false;
       document.getElementById("rosterDeptModal").classList.add("hidden");
     }
 
@@ -3856,7 +4572,14 @@
       const yearSel = document.getElementById("rosterYearSelect");
 
       const years = Array.from(new Set(
-        appState.db.patients.flatMap(p => (p.exams || []).map(ex => String(ex.year)))
+        appState.db.patients.flatMap(p => {
+          const examYears = getSortedExamsDesc(p).map(ex => String(ex.year));
+          if (isPatientCvdOnly(p)) {
+            const cy = getPatientCvdYear(p);
+            if (cy) examYears.push(cy);
+          }
+          return examYears;
+        })
       )).filter(Boolean).sort((a, b) => Number(b) - Number(a));
 
       const prevYear = yearSel.value || appState.rosterSavedYear;
@@ -3944,15 +4667,17 @@
         if (selTarget === "EXAM_ONLY" && isPatientCvdOnly(p)) return;
         if (selTarget === "CVD_HIGH" && !isCvdHighRisk(p.cvd)) return;
 
-        // 특정 연도 선택 시: 해당 연도 검진 기록이 없는 사람은 휴직/상담불가로 제외
+        // 특정 연도 선택 시: 해당 연도 검진 기록이 없는 사람은 휴직/상담불가로 제외 (뇌심전용 대상자는 평가연도로 포함)
+        const isActiveCvdOnly = isPatientCvdOnly(p) && isCvdHighRisk(p.cvd) && selTarget !== "EXAM_ONLY";
+        const cvdYear = getPatientCvdYear(p);
+        const matchesCvdYear = (isActiveCvdOnly || (isPatientCvdOnly(p) && selTarget !== "EXAM_ONLY" && selGrade === "ALL")) && (selYear === "ALL" || (cvdYear && cvdYear === selYear));
         const yearExams = selYear === "ALL"
           ? getSortedExamsDesc(p)
           : getSortedExamsDesc(p).filter(ex => String(ex.year) === selYear);
-        if (selYear !== "ALL" && yearExams.length === 0) return;
+        if (selYear !== "ALL" && yearExams.length === 0 && !matchesCvdYear) return;
 
         const repExam = getRepresentativeExam(p, yearExams) || getRepresentativeExam(p);
         const repSev = getExamSeverity(repExam);
-        const isActiveCvdOnly = isPatientCvdOnly(p) && isCvdHighRisk(p.cvd) && selTarget !== "EXAM_ONLY";
         if (selGrade === "D") {
           if (repSev < 60) return;
         } else if (selGrade === "C") {
@@ -3978,8 +4703,8 @@
           consults: targetConsults,
           lastConsultDate: targetConsults[0] ? targetConsults[0].date : "",
           latestExam,
-          latestExamSortKey: latestExam ? getExamSortKey(latestExam) : "",
-          riskRank: getExamRiskRank(latestExam)
+          latestExamSortKey: latestExam ? getExamSortKey(latestExam) : (p.cvd && p.cvd.examDate ? p.cvd.examDate : (cvdYear ? `${cvdYear}-00-00` : "")),
+          riskRank: latestExam ? getExamRiskRank(latestExam) : (isCvdHighRisk(p.cvd) ? 4 : 8)
         });
       });
 
@@ -4005,28 +4730,29 @@
         const isResigned = p.status === "퇴직";
         const age = getCurrentAge(p);
         const birthText = getBirthDisplay(p);
-        const isCvdExam = r.latestExam && r.latestExam.status === "뇌심관리";
+        const isCvdOnlyRow = !r.latestExam && isPatientCvdOnly(p);
         const examCodes = r.latestExam
-          ? (isCvdExam
-              ? ""
-              : r.latestExam.status === "단순정상A"
-                ? renderCodeBadge("A_PLAIN")
-                : r.latestExam.status === "정상확인"
-                  ? renderCodeBadge("A_VERIFIED")
-                  : (r.latestExam.status === "종합A_미확인" || r.latestExam.status === "정상회복")
-                    ? renderCodeBadge(
-                        (r.latestExam.findings || []).some(f => (f.codes || []).includes("A_PARTIAL"))
-                          ? "A_PARTIAL"
-                          : "A_UNVERIFIED"
-                      )
-                    : Array.from(new Set((r.latestExam.findings || []).flatMap(f => f.codes || []))).map(renderCodeBadge).join(""))
+          ? (r.latestExam.status === "단순정상A"
+              ? renderCodeBadge("A_PLAIN")
+              : r.latestExam.status === "정상확인"
+                ? renderCodeBadge("A_VERIFIED")
+                : (r.latestExam.status === "종합A_미확인" || r.latestExam.status === "정상회복")
+                  ? renderCodeBadge(
+                      (r.latestExam.findings || []).some(f => (f.codes || []).includes("A_PARTIAL"))
+                        ? "A_PARTIAL"
+                        : "A_UNVERIFIED"
+                    )
+                  : Array.from(new Set((r.latestExam.findings || []).flatMap(f => f.codes || []))).map(renderCodeBadge).join(""))
           : "";
-        const rosterCvdBadge = isCvdHighRisk(p.cvd)
-          ? `<span class="badge badge-cvd-high">뇌심 ${escapeHtml(p.cvd.riskLevel || "고위험")}</span>`
-          : (isCvdExam
-              ? (p.cvd && p.cvd.riskLevel
-                  ? `<span class="badge badge-neutral">뇌심 ${escapeHtml(p.cvd.riskLevel)}</span>`
-                  : renderCodeBadge("CVD"))
+        const hasValidCvdRisk = Boolean(p.cvd && getCvdRiskRank(p.cvd.riskLevel) > 0);
+        const rosterCvdBadge = isCvdHighRisk(p.cvd) && hasValidCvdRisk
+          ? `<span class="badge badge-cvd-high">${escapeHtml(p.cvd.riskLevel)}</span>`
+          : (isCvdOnlyRow
+              ? (hasValidCvdRisk
+                  ? `<span class="badge badge-neutral">${escapeHtml(p.cvd.riskLevel)}</span>`
+                  : (p.cvd && p.cvd.workFitness
+                      ? `<span class="badge badge-neutral">${escapeHtml(p.cvd.workFitness)}</span>`
+                      : ""))
               : "");
 
         return `
@@ -4044,7 +4770,7 @@
               <div class="roster-item-meta">
                 ${examCodes}
                 ${rosterCvdBadge}
-                <span>${r.lastConsultDate ? `최근상담: ${escapeHtml(r.lastConsultDate)}` : (r.latestExam ? `검진: ${escapeHtml(formatExamDateLabel(r.latestExam))}` : "")}</span>
+                <span>${r.lastConsultDate ? `최근상담: ${escapeHtml(r.lastConsultDate)}` : (r.latestExam ? `검진: ${escapeHtml(formatExamDateLabel(r.latestExam))}` : (p.cvd && p.cvd.examDate ? `뇌심평가: ${escapeHtml(p.cvd.examDate)}` : ""))}</span>
               </div>
             </div>
             <button type="button" class="btn btn-outline btn-sm btn-roster-detail" data-id="${escapeHtml(p.id)}">차트</button>
@@ -4181,12 +4907,14 @@
     /* ========== 수검자 상세 뷰 ========== */
     function openPatientDetail(patientId) {
       appState.selectedPatientId = patientId;
+      const p = appState.db.patients.find(x => x.id === patientId);
+      const hasRealExams = p ? getSortedExamsDesc(p).length > 0 : false;
       document.getElementById("mainHeader").classList.add("hidden");
       document.getElementById("bottomNav").classList.add("hidden");
       ["viewSearch", "viewRoster", "viewSync", "viewStats", "viewDb"].forEach(id => document.getElementById(id).classList.add("hidden"));
       document.getElementById("viewDetail").classList.remove("hidden");
       setTrendsExpanded(false);
-      setExamsExpanded(true);
+      setExamsExpanded(hasRealExams);
       resetConsultForm(); renderPatientDetail(); window.scrollTo(0, 0);
     }
     function closePatientDetail() {
@@ -4497,16 +5225,6 @@
       if (!tests || tests.length === 0) {
         return `<div class="test-empty-note">• (세부 수치 미기재)</div>`;
       }
-      if (examStatus === "뇌심관리") {
-        return tests.map(t => {
-          const line = String(t || "").trim();
-          const cIdx = line.indexOf(":");
-          if (cIdx === -1) return `<div class="finding-test-row"><span class="test-val-desc">• ${escapeHtml(line)}</span></div>`;
-          const lbl = line.slice(0, cIdx).trim();
-          const val = line.slice(cIdx + 1).trim();
-          return `<div class="finding-test-row"><span class="test-item-label">• ${escapeHtml(lbl)}:</span> <span class="test-val-desc">${escapeHtml(val)}</span></div>`;
-        }).join("");
-      }
 
       const abnormalList = tests
         .map(t => parseAndEvaluateTestLine(t, gender))
@@ -4549,31 +5267,54 @@
       hrStripEl.innerHTML = hrChips.join("");
       hrStripEl.classList.toggle("hidden", hrChips.length === 0);
 
+      const examsSorted = getSortedExamsDesc(p);
       const cvdBox = document.getElementById("detailCvdBox");
       if (cvdBox) {
         const c = p.cvd;
         const hasCvd = c && (c.riskLevel || c.workFitness || c.factors || c.bpEval || c.bpStrategy || c.lipidStrategy || c.smoking || c.exercise || c.familyHistory);
         if (hasCvd) {
           const high = isCvdHighRisk(c);
-          cvdBox.className = `cvd-summary-card${high ? "" : " cvd-normal"}`;
           const metaParts = [];
-          if (c.factors) metaParts.push(`<span><strong>발병인자:</strong> ${escapeHtml(c.factors)}${c.factorCount ? ` (${escapeHtml(c.factorCount)}개)` : ""}</span>`);
-          if (c.bpEval || c.bpStrategy) metaParts.push(`<span><strong>혈압:</strong> ${escapeHtml([c.bpEval, c.bpStrategy].filter(Boolean).join(" / "))}</span>`);
-          if (c.lipidStrategy) metaParts.push(`<span><strong>지질:</strong> ${escapeHtml(c.lipidStrategy)}</span>`);
+          if (c.factors) metaParts.push(`<div><strong>발병인자:</strong> ${escapeHtml(c.factors)}${c.factorCount ? ` (${escapeHtml(c.factorCount)}개)` : ""}</div>`);
+          if (c.bpEval || c.bpStrategy) metaParts.push(`<div><strong>혈압:</strong> ${escapeHtml([c.bpEval, c.bpStrategy].filter(Boolean).join(" / "))}</div>`);
+          if (c.lipidStrategy) metaParts.push(`<div><strong>지질:</strong> ${escapeHtml(c.lipidStrategy)}</div>`);
           if (c.smoking || c.exercise || c.familyHistory) {
-            metaParts.push(`<span><strong>생활·가족력:</strong> 흡연(${escapeHtml(c.smoking || "-")}) · 운동(${escapeHtml(c.exercise || "-")})${c.familyHistory ? ` · 가족력(${escapeHtml(c.familyHistory)})` : ""}</span>`);
+            metaParts.push(`<div><strong>생활·가족력:</strong> 흡연(${escapeHtml(c.smoking || "-")}) · 운동(${escapeHtml(c.exercise || "-")})${c.familyHistory ? ` · 가족력(${escapeHtml(c.familyHistory)})` : ""}</div>`);
           }
+          const hasDetailBody = metaParts.length > 0;
+          const autoExpandCvd = hasDetailBody && examsSorted.length === 0;
+          const bodyParts = hasDetailBody
+            ? (c.examDate ? [`<div><strong>평가일:</strong> ${escapeHtml(c.examDate)}</div>`, ...metaParts] : metaParts)
+            : [];
+          cvdBox.className = `cvd-summary-card${high ? "" : " cvd-normal"}`;
           cvdBox.innerHTML = `
-            <div class="cvd-summary-head">
-              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                <strong style="color:var(--primary);">뇌심혈관 평가</strong>
+            <button type="button" class="cvd-summary-toggle" aria-expanded="${autoExpandCvd ? "true" : "false"}"${hasDetailBody ? "" : " disabled"}>
+              <span class="cvd-summary-title-row">
+                ${hasDetailBody ? `<span class="cvd-toggle-arrow" style="color:var(--primary);font-size:12px;flex-shrink:0;">${autoExpandCvd ? "▾" : "▸"}</span>` : ""}
+                <strong style="color:var(--primary);white-space:nowrap;">뇌심혈관 평가</strong>
                 ${c.riskLevel ? `<span class="badge ${high ? "badge-cvd-high" : "badge-neutral"}">${escapeHtml(c.riskLevel)}</span>` : ""}
-                ${c.workFitness ? `<span class="badge ${/조건부|중지|불가/.test(c.workFitness) ? "badge-cvd-fit" : "badge-neutral"}">${escapeHtml(c.workFitness)}</span>` : ""}
-              </div>
-              ${c.examDate ? `<span style="font-size:11px;color:var(--text-muted);">${escapeHtml(c.examDate)}</span>` : ""}
-            </div>
-            <div class="cvd-summary-grid">${metaParts.join("")}</div>
+                ${c.workFitness ? `<span class="badge ${/조건부|중지|불가|휴직|전환/.test(c.workFitness) ? "badge-cvd-fit" : "badge-neutral"}">${escapeHtml(c.workFitness)}</span>` : ""}
+              </span>
+              <span class="cvd-summary-right">
+                ${c.examDate ? `<span class="cvd-summary-date">${escapeHtml(c.examDate)}</span>` : ""}
+                <span class="cvd-toggle-label">${hasDetailBody ? (autoExpandCvd ? "접기" : "펼치기") : "세부내용 없음"}</span>
+              </span>
+            </button>
+            ${hasDetailBody ? `<div class="cvd-summary-body${autoExpandCvd ? "" : " hidden"}">${bodyParts.join("")}</div>` : ""}
           `;
+          if (hasDetailBody) {
+            const btnCvdToggle = cvdBox.querySelector(".cvd-summary-toggle");
+            const bodyEl = cvdBox.querySelector(".cvd-summary-body");
+            const arrowEl = cvdBox.querySelector(".cvd-toggle-arrow");
+            const labelEl = cvdBox.querySelector(".cvd-toggle-label");
+            btnCvdToggle.addEventListener("click", () => {
+              const isOpen = bodyEl.classList.contains("hidden");
+              bodyEl.classList.toggle("hidden", !isOpen);
+              btnCvdToggle.setAttribute("aria-expanded", isOpen ? "true" : "false");
+              if (arrowEl) arrowEl.textContent = isOpen ? "▾" : "▸";
+              if (labelEl) labelEl.textContent = isOpen ? "접기" : "펼치기";
+            });
+          }
           cvdBox.classList.remove("hidden");
         } else {
           cvdBox.innerHTML = "";
@@ -4583,7 +5324,6 @@
 
       renderItemTrends(p);
 
-      const examsSorted = getSortedExamsDesc(p);
       const trackedItems = getPatientTrackedItems(p);
       const examsBadge = document.getElementById("examsCountBadge");
       if (examsBadge) examsBadge.textContent = `${examsSorted.length}건`;
@@ -4624,25 +5364,27 @@
           }
           return `<div class="exam-block"><div class="exam-header"><span style="font-weight:700;">${dateTitle}</span>${renderCodeBadge(badgeCode)}</div>${bannerHtml}${measBoxHtml}</div>`;
         }
+        const renderFindingListHtml = (findings) => (findings || []).map(f => {
+          const rawFollowup = String(f.followup || "").trim();
+          const isLongFollowup = rawFollowup.length > 55 || rawFollowup.includes("\n");
+          const followupHtml = rawFollowup
+            ? (isLongFollowup
+                ? `<div class="finding-followup is-clampable clamped">${escapeHtml(rawFollowup)}</div><span class="followup-toggle-hint">전체 소견서 펼치기</span>`
+                : `<div class="finding-followup">${escapeHtml(rawFollowup)}</div>`)
+            : "";
+          return `
+            <div class="finding-item">
+              <div class="finding-head-row">${(f.codes || []).map(renderCodeBadge).join("")}<span class="finding-text">${escapeHtml(f.finding)}</span></div>
+              <div class="finding-tests">${renderFindingTestsHtml(f.tests, p.gender, ex.status)}</div>
+              ${followupHtml}
+            </div>
+          `;
+        }).join("");
+
         return `
           <div class="exam-block">
-            <div class="exam-header"><span style="font-weight:700;">${dateTitle}</span>${ex.status === "뇌심관리" ? renderCodeBadge("CVD") : `<span class="badge badge-neutral">유소견 ${(ex.findings || []).length}건</span>`}</div>
-            ${(ex.findings || []).map(f => {
-              const rawFollowup = String(f.followup || "").trim();
-              const isLongFollowup = rawFollowup.length > 55 || rawFollowup.includes("\n");
-              const followupHtml = rawFollowup
-                ? (isLongFollowup
-                    ? `<div class="finding-followup is-clampable clamped">${escapeHtml(rawFollowup)}</div><span class="followup-toggle-hint">전체 소견서 펼치기</span>`
-                    : `<div class="finding-followup">${escapeHtml(rawFollowup)}</div>`)
-                : "";
-              return `
-                <div class="finding-item">
-                  <div class="finding-head-row">${(f.codes || []).map(renderCodeBadge).join("")}<span class="finding-text">${escapeHtml(f.finding)}</span></div>
-                  <div class="finding-tests">${renderFindingTestsHtml(f.tests, p.gender, ex.status)}</div>
-                  ${followupHtml}
-                </div>
-              `;
-            }).join("")}
+            <div class="exam-header"><span style="font-weight:700;">${dateTitle}</span><span class="badge badge-neutral">유소견 ${(ex.findings || []).length}건</span></div>
+            ${renderFindingListHtml(ex.findings)}
           </div>
         `;
       };
@@ -4652,21 +5394,26 @@
       const latestYearExams = examsSorted.filter(ex => Number(ex.year) === latestExamYear);
       const olderExams = examsSorted.filter(ex => Number(ex.year) !== latestExamYear);
 
-      let examsHtml = latestYearExams.map(renderExamBlockHtml).join("");
-      if (olderExams.length > 0) {
-        const olderYearsText = Array.from(new Set(olderExams.map(ex => Number(ex.year) || 0)))
-          .filter(Boolean)
-          .sort((a, b) => b - a)
-          .join("·") + "년";
-        examsHtml += `
-          <button type="button" id="btnToggleOlderExams" class="older-exams-toggle" aria-expanded="false">
-            <span><span id="olderExamsArrow">▸</span> 과거 연도 검진 이력 (${olderExams.length}건 · ${escapeHtml(olderYearsText)})</span>
-            <span id="olderExamsLabel">펼치기</span>
-          </button>
-          <div id="detailOlderExamsWrap" class="hidden">
-            ${olderExams.map(renderExamBlockHtml).join("")}
-          </div>
-        `;
+      let examsHtml = "";
+      if (examsSorted.length === 0) {
+        examsHtml = `<div style="font-size:12.5px;color:#64748b;padding:10px 12px;background:#f8fafc;border:1px dashed var(--border);border-radius:10px;">등록된 사후관리 검진 이력이 없습니다.${hasCvdPayload(p.cvd) ? " (뇌심혈관 평가 정보만 등록됨)" : ""}</div>`;
+      } else {
+        examsHtml = latestYearExams.map(renderExamBlockHtml).join("");
+        if (olderExams.length > 0) {
+          const olderYearsText = Array.from(new Set(olderExams.map(ex => Number(ex.year) || 0)))
+            .filter(Boolean)
+            .sort((a, b) => b - a)
+            .join("·") + "년";
+          examsHtml += `
+            <button type="button" id="btnToggleOlderExams" class="older-exams-toggle" aria-expanded="false">
+              <span><span id="olderExamsArrow">▸</span> 과거 연도 검진 이력 (${olderExams.length}건 · ${escapeHtml(olderYearsText)})</span>
+              <span id="olderExamsLabel">펼치기</span>
+            </button>
+            <div id="detailOlderExamsWrap" class="hidden">
+              ${olderExams.map(renderExamBlockHtml).join("")}
+            </div>
+          `;
+        }
       }
       examsContainer.innerHTML = examsHtml;
 
@@ -4841,7 +5588,7 @@
       const el = document.getElementById("detailConsultList");
       const prevEl = document.getElementById("consultPrevPreview");
       const list = (p.consults || []).slice().sort((a, b) =>
-        (b.date || "").localeCompare(a.date || "") || (b.updatedAt || "").localeCompare(a.updatedAt || "")
+        (b.date || "").localeCompare(a.date || "") || (b.createdAt || b.updatedAt || "").localeCompare(a.createdAt || a.updatedAt || "")
       );
       if (prevEl) {
         const previewCount = getRecentConsultPreviewCount();
@@ -4879,7 +5626,7 @@
       if (list.length === 0) { el.innerHTML = `<div class="empty-state" style="padding:18px;">등록된 건강상담 기록이 없습니다.</div>`; return; }
       el.innerHTML = list.map(c => `
         <div class="consult-item">
-          <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-bottom:6px;"><strong>${escapeHtml(c.date)} · ${escapeHtml(c.author)}</strong><span>${formatDateTimeShort(c.updatedAt)}</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#64748b;margin-bottom:6px;"><strong>${escapeHtml(c.date)} · ${escapeHtml(c.author)}</strong><span>${formatDateTimeShort(c.createdAt || c.updatedAt)}</span></div>
           <div style="font-size:14px;white-space:pre-wrap;margin-bottom:8px;">${escapeHtml(c.content)}</div>
           <div style="display:flex;justify-content:flex-end;gap:6px;">
             <button class="btn btn-outline btn-sm btn-edit-c" data-cid="${escapeHtml(c.consultId)}">수정</button>
@@ -4933,7 +5680,10 @@
       const now = new Date().toISOString();
       if (editId) {
         const t = p.consults.find(x => x.consultId === editId);
-        if (t) { t.date = date; t.author = author; t.content = content; t.updatedAt = now; }
+        if (t) {
+          if (!t.createdAt) t.createdAt = t.updatedAt || now;
+          t.date = date; t.author = author; t.content = content; t.updatedAt = now;
+        }
         showToast("상담 기록이 수정되었습니다.");
       } else {
         p.consults.push({ consultId: `C_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, date, author, content, createdAt: now, updatedAt: now });
@@ -4945,7 +5695,7 @@
     function renderStatsTab() {
       const yearSel = document.getElementById("statsYearSelect");
       const typeSel = document.getElementById("statsTypeSelect");
-      const years = Array.from(new Set(appState.db.patients.flatMap(p => (p.exams || []).map(ex => String(ex.year))))).sort((a, b) => b - a);
+      const years = Array.from(new Set(appState.db.patients.flatMap(p => getSortedExamsDesc(p).map(ex => String(ex.year))))).sort((a, b) => b - a);
       const prevY = yearSel.value || years[0] || "ALL";
       yearSel.innerHTML = years.map(y => `<option value="${y}">${y}년</option>`).join("") + `<option value="ALL">전체 연도</option>`;
       yearSel.value = (prevY === "ALL" || years.includes(prevY)) ? prevY : (years[0] || "ALL");
@@ -4956,16 +5706,12 @@
       const findingCounts = {};
 
       appState.db.patients.forEach(p => {
-        const matchedExams = (p.exams || []).filter(ex => (selYear === "ALL" || String(ex.year) === selYear) && (selType === "ALL" || ex.examType === selType));
+        const matchedExams = getSortedExamsDesc(p).filter(ex => (selYear === "ALL" || String(ex.year) === selYear) && (selType === "ALL" || ex.examType === selType));
         if (matchedExams.length === 0) return;
         cntPatients++;
         matchedExams.forEach(ex => {
           if (isNormalExamStatus(ex.status)) {
             cntACheck++; codeCounts["종합A"]++; return;
-          }
-          if (ex.status === "뇌심관리") {
-            codeCounts["뇌심관리"] = (codeCounts["뇌심관리"] || 0) + 1;
-            return;
           }
           (ex.findings || []).forEach(f => {
             cntFindings++;
@@ -4993,9 +5739,7 @@
                   ? "#d97706"
                   : code.startsWith("U")
                     ? "#64748b"
-                    : code === "뇌심관리"
-                      ? "#be185d"
-                      : "#1d4ed8";
+                    : "#1d4ed8";
             return `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(code)}</span><span>${val}건</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div></div>`;
           }).join("");
 
@@ -5024,7 +5768,7 @@
         const lastC = consults[0] ? `[${consults[0].date} ${consults[0].author}] ${consults[0].content}` : "";
         const cvdRisk = (p.cvd && p.cvd.riskLevel) || "";
         const cvdFit = (p.cvd && p.cvd.workFitness) || "";
-        (p.exams || []).filter(ex => (selYear === "ALL" || String(ex.year) === selYear) && (selType === "ALL" || ex.examType === selType)).forEach(ex => {
+        getSortedExamsDesc(p).filter(ex => (selYear === "ALL" || String(ex.year) === selYear) && (selType === "ALL" || ex.examType === selType)).forEach(ex => {
           (ex.findings || []).forEach(f => {
             rows.push([ex.year, ex.examDate || "", ex.examType, p.status, p.dept, p.name, getBirthDisplay(p), p.empNo, p.hireDate || "", p.phone || "", getCurrentAge(p), cvdRisk, cvdFit, (f.codes || []).join("/"), (f.tests || []).join(" | "), f.finding, f.followup, consults.length, lastC].map(toCsvCell).join(","));
           });
@@ -5080,7 +5824,28 @@
 
     function renderDbTab() {
       const totalC = appState.db.patients.reduce((a, p) => a + (p.consults ? p.consults.length : 0), 0);
-      document.getElementById("dbStatusBox").innerHTML = `<div><strong>버전:</strong> ${formatVersion(appState.db.version)} ${appState.dirty ? "(미저장 변경사항 있음)" : "(최신 저장됨)"}</div><div><strong>최종 갱신:</strong> ${formatDateTimeShort(appState.db.updatedAt)}</div><div><strong>수검자:</strong> ${appState.db.patients.length}명 · <strong>누적 상담:</strong> ${totalC}건</div>`;
+      let dbBytes = 0;
+      try { dbBytes = new Blob([JSON.stringify(appState.db)]).size; } catch (e) {}
+      const engineLabel = appState.storageEngine === "indexeddb"
+        ? "IndexedDB 자동저장 활성 (대용량 지원)"
+        : appState.storageEngine === "localstorage"
+          ? "localStorage 대체모드 (최대 약 5MB)"
+          : appState.storageEngine === "error"
+            ? "자동저장 오류 (용량 초과)"
+            : "확인 중...";
+      let warnHtml = "";
+      if (appState.storageError) {
+        warnHtml = `<div class="storage-warn-banner">⚠ ${escapeHtml(appState.storageError)}</div>`;
+      } else if (appState.storageEngine === "localstorage" && dbBytes >= 3.5 * 1024 * 1024) {
+        warnHtml = `<div class="storage-warn-banner">⚠ localStorage 용량 한계(5MB)에 가까워졌습니다 (${formatByteSize(dbBytes)}). 주기적으로 암호화 JSON 백업을 권장합니다.</div>`;
+      }
+      document.getElementById("dbStatusBox").innerHTML =
+        `<div><strong>버전:</strong> ${formatVersion(appState.db.version)} ${appState.dirty ? "(미저장 변경사항 있음)" : "(최신 저장됨)"}</div>` +
+        `<div><strong>최종 갱신:</strong> ${formatDateTimeShort(appState.db.updatedAt)}</div>` +
+        `<div><strong>수검자:</strong> ${appState.db.patients.length}명 · <strong>누적 상담:</strong> ${totalC}건</div>` +
+        `<div><strong>자동저장소:</strong> ${escapeHtml(engineLabel)} · <strong>DB 크기:</strong> ${formatByteSize(dbBytes)}</div>` +
+        (appState.storageQuotaInfo ? `<div style="font-size:12px;color:#64748b;margin-top:2px;">${escapeHtml(appState.storageQuotaInfo)}</div>` : "") +
+        warnHtml;
       renderDbAuthorsSummary();
       renderSearchSettingsPanel();
       switchSettingsSubtab(appState.settingsSubTab);
@@ -5127,8 +5892,11 @@
         appState.db = dbObj; appState.dirty = false;
         ensureDbDeptGroupMap(appState.db);
         normalizeDbPhones(appState.db);
+        normalizeDbCvdExams(appState.db);
         reconcileDbNormalExams(appState.db);
         appState.rosterSelectedIds.clear();
+        appState.searchYear = "";
+        appState.searchYearPinned = false;
         saveToLocalStorage(); renderHeader(); renderPatientList(); renderRosterTab(); renderDbTab();
         showToast(`DB(${formatVersion(dbObj.version)}) 불러오기 완료`);
       } catch (err) { showToast("비밀번호가 틀렸거나 파일이 손상되었습니다."); }
@@ -5152,8 +5920,9 @@
           const incNewer = (inc.updatedAt || "") > (appState.db.updatedAt || "");
           if (inc.deptGroupMap && typeof inc.deptGroupMap === "object" && !Array.isArray(inc.deptGroupMap)) {
             for (const [k, v] of Object.entries(inc.deptGroupMap)) {
-              if (DEPT_PARENT_GROUPS.includes(v) && (!baseDeptGroupMap[k] || incNewer)) {
-                baseDeptGroupMap[k] = v;
+              const normK = normalizeDept(k);
+              if (normK && DEPT_PARENT_GROUPS.includes(v) && (!baseDeptGroupMap[normK] || incNewer)) {
+                baseDeptGroupMap[normK] = v;
               }
             }
           }
@@ -5171,10 +5940,16 @@
             }
             if (!baseP) {
               const cloned = JSON.parse(JSON.stringify(incP));
+              if (Array.isArray(cloned.exams)) {
+                cloned.exams = cloned.exams.filter(ex => !isCvdPseudoExam(ex));
+              }
+              if ((!cloned.exams || cloned.exams.length === 0) && getCvdRiskRank(cloned.cvd && cloned.cvd.riskLevel) === 0 && (!cloned.consults || cloned.consults.length === 0)) {
+                return;
+              }
               pMap.set(cloned.id, cloned);
               const ne = normalizeEmpNo(cloned.empNo);
               if (ne && !empToId.has(ne)) empToId.set(ne, cloned.id);
-              addedP++; addedEx += (incP.exams || []).length; addedC += (incP.consults || []).length;
+              addedP++; addedEx += (cloned.exams || []).length; addedC += (cloned.consults || []).length;
               return;
             }
             const baseNameInfo = splitNameSuffix(baseP.name);
@@ -5209,14 +5984,14 @@
 
             if (!incP.cvdOnly) baseP.cvdOnly = false;
             if (incP.cvd) {
-              const prevDate = (baseP.cvd && baseP.cvd.examDate) || "";
-              if (!baseP.cvd || (!prevDate && incP.cvd.examDate) || (incP.cvd.examDate && incP.cvd.examDate > prevDate)) {
-                baseP.cvd = JSON.parse(JSON.stringify(incP.cvd));
-              }
+              const merged = mergeCvdRecords(baseP.cvd, incP.cvd);
+              if (merged) baseP.cvd = merged;
             }
 
-            const exMap = new Map((baseP.exams || []).map(x => [x.examId, x]));
+            if (!Array.isArray(baseP.exams)) baseP.exams = [];
+            const exMap = new Map(baseP.exams.map(x => [x.examId, x]));
             (incP.exams || []).forEach(incEx => {
+              if (isCvdPseudoExam(incEx)) return;
               if (!exMap.has(incEx.examId)) {
                 baseP.exams.push(JSON.parse(JSON.stringify(incEx)));
                 addedEx++;
@@ -5234,7 +6009,8 @@
                 }
               }
             });
-            const cMap = new Map((baseP.consults || []).map(x => [x.consultId, x]));
+            if (!Array.isArray(baseP.consults)) baseP.consults = [];
+            const cMap = new Map(baseP.consults.map(x => [x.consultId, x]));
             (incP.consults || []).forEach(incC => {
               if (!cMap.has(incC.consultId)) { baseP.consults.push(JSON.parse(JSON.stringify(incC))); addedC++; }
               else { const existC = cMap.get(incC.consultId); if ((incC.updatedAt || "") > (existC.updatedAt || "")) { Object.assign(existC, incC); updatedC++; } }
@@ -5244,6 +6020,7 @@
       }
       appState.db.patients = Array.from(pMap.values());
       normalizeDbPhones(appState.db);
+      normalizeDbCvdExams(appState.db);
       reconcileDbNormalExams(appState.db);
       appState.db.version = maxV + 1;
       appState.db.updatedAt = new Date().toISOString();
@@ -5273,17 +6050,73 @@
       window.scrollTo(0, 0);
     }
 
-    function initApp() {
-      loadFromLocalStorage();
+    async function initApp() {
+      await loadPersistedDb();
       loadSearchFilters();
       loadRosterSettings();
       renderSearchSettingsPanel();
-      renderHeader(); renderPatientList(); renderRosterTab();
+      renderHeader();
+      renderPatientList();
+      renderRosterTab();
+      renderDbTab();
+
+      window.addEventListener("beforeunload", (e) => {
+        if (pendingIdbWrites > 0) {
+          e.preventDefault();
+          e.returnValue = "";
+        }
+      });
+
       document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab"))));
 
       const searchInput = document.getElementById("searchInput"), btnClear = document.getElementById("btnClearSearch");
-      searchInput.addEventListener("input", (e) => { appState.searchQuery = e.target.value; btnClear.classList.toggle("hidden", !appState.searchQuery); renderPatientList(); });
-      btnClear.addEventListener("click", () => { searchInput.value = ""; appState.searchQuery = ""; btnClear.classList.add("hidden"); renderPatientList(); });
+      let searchDebounceTimer = null;
+      searchInput.addEventListener("input", (e) => {
+        appState.searchQuery = e.target.value;
+        btnClear.classList.toggle("hidden", !appState.searchQuery);
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(renderPatientList, 150);
+      });
+      searchInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          clearTimeout(searchDebounceTimer);
+          appState.searchQuery = searchInput.value;
+          renderPatientList();
+        }
+      });
+      btnClear.addEventListener("click", () => {
+        clearTimeout(searchDebounceTimer);
+        searchInput.value = "";
+        appState.searchQuery = "";
+        btnClear.classList.add("hidden");
+        renderPatientList();
+      });
+
+      const searchYearSel = document.getElementById("searchYearSelect");
+      if (searchYearSel) {
+        searchYearSel.addEventListener("change", () => {
+          appState.searchYear = searchYearSel.value;
+          appState.searchYearPinned = true;
+          renderPatientList();
+        });
+      }
+
+      document.getElementById("patientList").addEventListener("click", (e) => {
+        if (e.target.closest("#btnSearchSwitchAllYear")) {
+          appState.searchYear = "ALL";
+          appState.searchYearPinned = true;
+          const ySel = document.getElementById("searchYearSelect");
+          if (ySel) ySel.value = "ALL";
+          renderPatientList();
+          return;
+        }
+        if (e.target.closest("#btnSearchLoadMore")) {
+          appendMoreSearchResults();
+          return;
+        }
+        const card = e.target.closest(".patient-card");
+        if (card) openPatientDetail(card.getAttribute("data-id"));
+      });
 
       document.querySelectorAll(".filter-pill").forEach(pill => {
         pill.addEventListener("click", () => {
@@ -5401,6 +6234,10 @@
       });
 
       document.getElementById("btnRosterDeptPicker").addEventListener("click", openRosterDeptModal);
+      document.getElementById("btnToggleDeptGroupEdit").addEventListener("click", () => {
+        appState.rosterDeptGroupEditMode = !appState.rosterDeptGroupEditMode;
+        renderRosterDeptChecklist();
+      });
       document.getElementById("btnCloseRosterDeptModal").addEventListener("click", closeRosterDeptModal);
       document.getElementById("btnCancelRosterDeptModal").addEventListener("click", closeRosterDeptModal);
       document.getElementById("btnApplyRosterDeptModal").addEventListener("click", applyRosterDeptModal);
@@ -5415,29 +6252,20 @@
         renderRosterDeptChecklist();
         inp.focus();
       });
-      document.getElementById("btnRosterDeptGroupSelectAll").addEventListener("click", () => {
+      document.getElementById("btnRosterDeptSelectAll").addEventListener("click", () => {
         const groups = getNormalizedDeptGroupsForRoster();
         const q = (document.getElementById("rosterDeptSearchInput").value || "").trim();
-        const activeTab = appState.rosterDeptActiveTab || DEPT_PARENT_GROUPS[0];
+        const activeTab = appState.rosterDeptActiveTab || DEPT_GROUP_ALL;
         const targets = getRosterDeptVisibleItems(groups, activeTab, q);
         targets.forEach(g => appState.rosterDeptModalDraft.add(g.key));
         renderRosterDeptChecklist();
       });
-      document.getElementById("btnRosterDeptGroupClearAll").addEventListener("click", () => {
+      document.getElementById("btnRosterDeptClearAll").addEventListener("click", () => {
         const groups = getNormalizedDeptGroupsForRoster();
         const q = (document.getElementById("rosterDeptSearchInput").value || "").trim();
-        const activeTab = appState.rosterDeptActiveTab || DEPT_PARENT_GROUPS[0];
+        const activeTab = appState.rosterDeptActiveTab || DEPT_GROUP_ALL;
         const targets = getRosterDeptVisibleItems(groups, activeTab, q);
         targets.forEach(g => appState.rosterDeptModalDraft.delete(g.key));
-        renderRosterDeptChecklist();
-      });
-      document.getElementById("btnRosterDeptSelectAll").addEventListener("click", () => {
-        const groups = getNormalizedDeptGroupsForRoster();
-        groups.forEach(g => appState.rosterDeptModalDraft.add(g.key));
-        renderRosterDeptChecklist();
-      });
-      document.getElementById("btnRosterDeptClearAll").addEventListener("click", () => {
-        appState.rosterDeptModalDraft.clear();
         renderRosterDeptChecklist();
       });
 
@@ -5543,6 +6371,8 @@
           appState.db = { version: 1, updatedAt: new Date().toISOString(), patients: [], deptGroupMap: {} };
           appState.dirty = false;
           appState.selectedPatientId = null;
+          appState.searchYear = "";
+          appState.searchYearPinned = false;
           appState.rosterSelectedIds.clear();
           saveToLocalStorage();
           renderHeader();
