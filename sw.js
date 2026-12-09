@@ -1,4 +1,4 @@
-const CACHE_NAME = "mini-emr-pwa-v27";
+const CACHE_NAME = "mini-emr-pwa-v33";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
@@ -9,9 +9,29 @@ const ASSETS_TO_CACHE = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS_TO_CACHE))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        ASSETS_TO_CACHE.map((asset) => {
+          if (!asset.startsWith("./")) {
+            return cache.add(asset).catch((err) => {
+              console.warn("Optional external asset cache failed:", asset, err);
+            });
+          }
+          return fetch(new Request(asset, { cache: "reload" })).then((res) => {
+            if (!res || !res.ok) throw new Error("Failed to fetch " + asset);
+            return cache.put(asset, res);
+          });
+        })
+      )
+    )
   );
   self.skipWaiting();
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener("activate", (event) => {
@@ -27,6 +47,7 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
   if (url.origin === self.location.origin) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
@@ -34,7 +55,7 @@ self.addEventListener("fetch", (event) => {
         || (req.mode === "navigate" ? await cache.match("./index.html") : null);
       const networkPromise = fetch(req).then((res) => {
         if (res && res.ok) {
-          cache.put(req, res.clone());
+          cache.put(req, res.clone()).catch(() => {});
           return res;
         }
         throw new Error("bad status");
@@ -53,6 +74,19 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   event.respondWith(
-    caches.match(req).then((cached) => cached || fetch(req))
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(new Request(req.url, { mode: "cors" }))
+          .then((res) => {
+            if (res && res.ok) {
+              cache.put(req, res.clone()).catch(() => {});
+              return res;
+            }
+            return fetch(req);
+          })
+          .catch(() => fetch(req));
+      })
+    )
   );
 });

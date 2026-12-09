@@ -44,6 +44,11 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    html {
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+
     html, body {
       margin: 0; padding: 0;
       background-color: #cbd5e1; color: var(--text-main);
@@ -71,7 +76,7 @@
     .header-title { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
     .header-sub { font-size: 11px; color: rgba(255, 255, 255, 0.88); display: flex; align-items: center; gap: 6px; margin-top: 2px; flex-wrap: wrap; }
     .dirty-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background-color: #fbbf24; }
-    .hr-session-pill { font-size: 10px; font-weight: 700; background: rgba(16, 185, 129, 0.25); border: 1px solid rgba(167, 243, 208, 0.5); color: #d1fae5; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .hr-session-pill { font-size: 10px; font-weight: 700; background: rgba(16, 185, 129, 0.25); border: 1px solid rgba(167, 243, 208, 0.5); color: #d1fae5; padding: 2px 7px; border-radius: 999px; white-space: nowrap; cursor: pointer; }
 
     .main-content { flex: 1; padding: 14px 14px 86px; }
 
@@ -130,6 +135,7 @@
     .info-box { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; font-size: 13px; margin-bottom: 12px; }
     .info-box-success { background: var(--success-bg); border: 1px solid var(--success-border); color: #065f46; }
     .info-box-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: #92400e; }
+    .info-box-danger { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); }
 
     .search-bar-row { display: flex; align-items: stretch; gap: 6px; margin-bottom: 10px; }
     .search-bar-row .search-box { flex: 1; min-width: 0; margin-bottom: 0; }
@@ -377,6 +383,19 @@
     .author-select-label input[type="radio"] { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
     .a-measurements-box { margin-top: 8px; padding: 9px 10px; background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12.5px; color: #334155; }
     .a-measurements-title { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .pwa-update-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 14px 0; padding: 10px 12px; background: var(--info-bg); border: 1px solid var(--info-border); border-radius: var(--radius-md); color: var(--info-text); font-size: 12.5px; box-shadow: var(--shadow-sm); }
+    .pwa-update-text { flex: 1; min-width: 0; line-height: 1.4; }
+    .pwa-update-text strong { display: block; font-size: 13px; margin-bottom: 1px; }
+    .pwa-update-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .merge-option-row { display: flex; align-items: flex-start; gap: 8px; padding: 9px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-subtle); font-size: 12.5px; color: #334155; cursor: pointer; margin-bottom: 10px; }
+    .merge-option-row input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--primary); flex-shrink: 0; }
+    .merge-file-list { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(15, 23, 42, 0.12); display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    .merge-file-row { line-height: 1.45; word-break: break-all; }
+    .merge-file-row.is-fail { color: var(--danger-text); font-weight: 700; }
+    .pwd-input-wrap { position: relative; }
+    .pwd-input-wrap .form-control { padding-right: 54px; }
+    .pwd-toggle-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 1px solid var(--border); background: var(--bg-subtle); color: var(--text-muted); border-radius: var(--radius-sm); padding: 4px 8px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .consult-form-card.is-editing { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
   </style>
 </head>
 <body>
@@ -386,8 +405,19 @@
         <div class="header-title">모바일 미니 EMR v4</div>
         <div class="header-sub" id="headerVersionInfo">v01 · 오프라인 준비완료</div>
       </div>
-      <div id="hrSessionBadge" class="hr-session-pill hidden">인사연동 ON</div>
+      <div id="hrSessionBadge" class="hr-session-pill hidden" title="터치하여 인사연동 메모리 캐시 비우기">인사연동 ON</div>
     </header>
+
+    <div id="pwaUpdateBanner" class="pwa-update-banner hidden" role="status" aria-live="polite">
+      <div class="pwa-update-text">
+        <strong>새 버전 업데이트 준비 완료</strong>
+        <span>캐시 삭제 없이 새로고침하면 바로 적용됩니다.</span>
+      </div>
+      <div class="pwa-update-actions">
+        <button type="button" id="btnPwaReload" class="btn btn-primary btn-sm">새로고침</button>
+        <button type="button" id="btnPwaDismiss" class="btn btn-outline btn-sm">닫기</button>
+      </div>
+    </div>
 
     <!-- [탭 1] 수검자 검색 -->
     <main id="viewSearch" class="main-content">
@@ -407,6 +437,7 @@
         <button class="filter-pill" data-filter="RESIGNED">퇴직</button>
         <button class="filter-pill" data-filter="D">D</button>
         <button class="filter-pill" data-filter="C">C</button>
+        <button class="filter-pill" data-filter="R">R</button>
         <button class="filter-pill" data-filter="U">U</button>
         <button class="filter-pill" data-filter="A_CHECK">A</button>
       </div>
@@ -438,7 +469,8 @@
             <label class="form-label" for="rosterGradeSelect">분류코드</label>
             <select id="rosterGradeSelect" class="form-control">
               <option value="A_VERIFIED">정상확인 A 이상</option>
-              <option value="C" selected>C 이상</option>
+              <option value="R">R 이상 (D·C·R)</option>
+              <option value="C" selected>C 이상 (D·C)</option>
               <option value="D">D 이상</option>
               <option value="ALL">전체</option>
             </select>
@@ -553,11 +585,11 @@
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label" for="overrideExamYear">검진연도 (자동감지 우선)</label>
+            <label class="form-label" for="overrideExamYear">검진연도 수동 지정 (미입력 시 자동감지)</label>
             <input type="number" id="overrideExamYear" class="form-control" placeholder="자동감지">
           </div>
           <div class="form-group">
-            <label class="form-label" for="overrideExamType">검진구분 (자동감지 우선)</label>
+            <label class="form-label" for="overrideExamType">검진구분 수동 지정 (미입력 시 자동감지)</label>
             <select id="overrideExamType" class="form-control">
               <option value="AUTO">자동감지</option>
               <option value="배치전">배치전</option>
@@ -640,6 +672,14 @@
             </select>
           </div>
         </div>
+        <div class="form-group">
+          <label class="form-label" for="statsStatusSelect">재직 상태</label>
+          <select id="statsStatusSelect" class="form-control">
+            <option value="ALL">전체 (재직+퇴직)</option>
+            <option value="ACTIVE">재직자만</option>
+            <option value="RESIGNED">퇴직자만</option>
+          </select>
+        </div>
         <button id="btnExportAllCsv" class="btn btn-success btn-full">연도별 전체 검진·상담 통합 CSV 다운로드</button>
       </div>
 
@@ -695,30 +735,53 @@
           </div>
           <div class="form-group">
             <label class="form-label" for="dbPasswordInput">DB 암호화 비밀번호 (필수 · AES-256-GCM 암호화)</label>
-            <input type="password" id="dbPasswordInput" class="form-control" placeholder="비밀번호를 입력하세요 (공란 저장 불가)">
+            <div class="pwd-input-wrap">
+              <input type="password" id="dbPasswordInput" class="form-control" placeholder="비밀번호를 입력하세요 (공란 저장 불가)">
+              <button type="button" id="btnToggleDbPwd" class="pwd-toggle-btn">보기</button>
+            </div>
           </div>
-          <button id="btnSaveDbJson" class="btn btn-primary btn-full">암호화 DB 저장 (.json 다운로드)</button>
+          <div class="form-group">
+            <label class="form-label" for="dbPasswordConfirmInput">비밀번호 확인 (오타 방지용 재입력)</label>
+            <div class="pwd-input-wrap">
+              <input type="password" id="dbPasswordConfirmInput" class="form-control" placeholder="비밀번호를 한 번 더 입력하세요">
+              <button type="button" id="btnToggleDbPwdConfirm" class="pwd-toggle-btn">보기</button>
+            </div>
+          </div>
+          <button id="btnSaveDbJson" class="btn btn-primary btn-full">전체 DB 암호화 저장 (.json 다운로드)</button>
+          <button type="button" id="btnSaveConsultDelta" class="btn btn-outline btn-full" style="margin-top:8px;font-size:13px;">상담 차팅만 경량 저장 (.json · 동료→대표 전달용)</button>
+          <div style="font-size:11.5px;color:#64748b;margin-top:7px;line-height:1.45;">
+            • <strong>전체 DB 저장:</strong> 대표가 통합본을 동료에게 배포하거나 전체 백업할 때 사용<br>
+            • <strong>상담만 경량 저장:</strong> 동료가 상담 차팅만 대표에게 보낼 때 사용 (수 KB 경량 · 대표 마스터 인사·검진 데이터와 충돌 없음)
+          </div>
         </div>
 
         <div class="card-box">
           <div class="section-title" style="margin-top:0;">불러오기 및 3인 협업 다중 병합</div>
+          <label class="merge-option-row" for="chkMergeConsultOnly">
+            <input type="checkbox" id="chkMergeConsultOnly">
+            <span>
+              <strong>상담 기록만 안전 병합</strong> (대표 기기 권장)<br>
+              <span style="font-size:11.5px;color:#64748b;">동료의 상담 추가·수정·삭제만 반영하고 내 기기의 인사·검진·조직도는 그대로 유지합니다.</span>
+            </span>
+          </label>
           <div style="display:flex;flex-direction:column;gap:10px;">
             <label class="btn btn-outline btn-full" style="cursor:pointer;">
               DB 불러오기 (.json 열기 · 암호화 자동감지)
-              <input type="file" id="inputLoadDb" accept=".json" class="hidden">
+              <input type="file" id="inputLoadDb" accept=".json,application/json,text/plain,application/octet-stream" class="hidden">
             </label>
             <label class="btn btn-success btn-full" style="cursor:pointer;">
               3인 다중 DB 병합 (복수 .json 선택)
-              <input type="file" id="inputMergeDb" accept=".json" multiple class="hidden">
+              <input type="file" id="inputMergeDb" accept=".json,application/json,text/plain,application/octet-stream" multiple class="hidden">
             </label>
           </div>
           <div id="mergeReportBox" class="info-box info-box-success hidden" style="margin-top:12px;margin-bottom:0;"></div>
+          <button type="button" id="btnUndoPreMerge" class="btn btn-danger-outline btn-full hidden" style="margin-top:10px;font-size:13px;"></button>
         </div>
 
         <div class="card-box" style="border-color: var(--danger-border);">
           <div class="section-title" style="margin-top:0;color:var(--danger-text);">데이터 초기화 (테스트 자료 비우기)</div>
           <div style="font-size:12.5px;color:#64748b;margin-bottom:10px;">
-            현재 기기(브라우저)에 저장된 수검자·검진·상담 데이터를 삭제하고 빈 상태(v01)로 되돌립니다. (설정해 둔 부서 계층은 유지됩니다)
+            현재 기기(브라우저)에 저장된 수검자·검진·상담 데이터를 삭제하고 빈 상태(v01)로 되돌립니다. (설정해 둔 부서 계층 및 보건관리자 명단은 유지됩니다)
           </div>
           <button id="btnResetAllDb" class="btn btn-danger-outline btn-full">수검자 DB 초기화 (0명으로 비우기)</button>
         </div>
@@ -818,7 +881,7 @@
           <button id="btnExportPatientCsv" class="btn btn-outline btn-sm">개인 상담 CSV</button>
         </div>
 
-        <div class="card-box">
+        <div id="consultFormCard" class="card-box consult-form-card">
           <input type="hidden" id="editingConsultId" value="">
           <div id="consultPrevPreview" class="consult-prev-preview hidden"></div>
           <div class="form-row">
@@ -882,7 +945,10 @@
       </div>
       <p id="pwdModalDesc" style="margin:0 0 12px;font-size:13.5px;color:#475569;"></p>
       <div class="form-group">
-        <input type="password" id="pwdModalInput" class="form-control" placeholder="DB 비밀번호 입력">
+        <div class="pwd-input-wrap">
+          <input type="password" id="pwdModalInput" class="form-control" placeholder="DB 비밀번호 입력">
+          <button type="button" id="btnTogglePwdModal" class="pwd-toggle-btn">보기</button>
+        </div>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
         <button id="btnPwdCancel" class="btn btn-outline btn-sm">취소</button>
@@ -910,6 +976,18 @@
     </div>
   </div>
 
+  <div id="dbLoadGuardModal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-width:420px;">
+      <div class="modal-header"><div id="dbLoadGuardTitle" class="modal-title">미반영 변경사항 보호 안내</div></div>
+      <div id="dbLoadGuardDesc" style="margin:0 0 14px;font-size:13.5px;line-height:1.5;color:#334155;"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" id="btnLoadGuardMerge" class="btn btn-success btn-full">안전하게 병합해서 받기 (권장)</button>
+        <button type="button" id="btnLoadGuardOverwrite" class="btn btn-danger-outline btn-full">로컬 변경 버리고 덮어쓰기</button>
+        <button type="button" id="btnLoadGuardCancel" class="btn btn-outline btn-full">취소</button>
+      </div>
+    </div>
+  </div>
+
   <div id="authorsModal" class="modal-backdrop hidden">
     <div class="modal-sheet" style="max-width:420px;">
       <div class="modal-header">
@@ -917,7 +995,7 @@
         <button type="button" id="btnCloseAuthorsModal" class="btn-close">✕</button>
       </div>
       <p style="margin:0 0 12px;font-size:12.5px;color:#475569;">
-        이 브라우저에 저장되어 <code>config.js</code> 기본 명단보다 우선 적용됩니다. 아래 목록에서 기본 상담자를 직접 선택하거나 명단을 추가·삭제할 수 있습니다.
+        등록한 보건관리자 명단은 암호화 DB(.json)에 함께 저장되어 불러오기·3인 병합 시 자동 공유됩니다. 기본 상담자 선택은 이 기기에만 저장됩니다.
       </p>
       <div id="authorsManageList" class="author-manage-list"></div>
       <div class="form-row" style="margin-bottom:14px;">
@@ -1063,19 +1141,24 @@
     const STORAGE_KEY = "MINI_EMR_PRO_DB_V3";
     const IDB_DB_NAME = "MINI_EMR_IDB_V1";
     const IDB_STORE_NAME = "kv";
+    const PRE_MERGE_BACKUP_KEY = "MINI_EMR_PRE_MERGE_BACKUP_V1";
+    const MERGE_CONSULT_ONLY_KEY = "MINI_EMR_MERGE_CONSULT_ONLY";
     const SEARCH_PAGE_SIZE = 50;
     const AUTHOR_KEY = "MINI_EMR_LAST_AUTHOR";
     const AUTHORS_LIST_KEY = "MINI_EMR_AUTHORS_LIST";
     const CVD_REGISTER_OPT_KEY = "MINI_EMR_CVD_REGISTER_OPT";
     const SEARCH_FILTERS_KEY = "MINI_EMR_SEARCH_FILTERS";
+    const SEARCH_FILTERS_R_MIGRATED_KEY = "MINI_EMR_SEARCH_FILTERS_R_MIGRATED";
     const CVD_MIN_LEVEL_KEY = "MINI_EMR_CVD_MIN_LEVEL";
     const CVD_INCLUDE_FIT_KEY = "MINI_EMR_CVD_INCLUDE_FIT";
     const RECENT_CONSULT_COUNT_KEY = "MINI_EMR_RECENT_CONSULT_COUNT";
     const ROSTER_SETTINGS_KEY = "MINI_EMR_ROSTER_SETTINGS";
+    const NEEDS_EXPORT_STATE_KEY = "MINI_EMR_NEEDS_EXPORT_V1";
     const DEPT_GROUP_OTHER = "__OTHER__";
     const DEPT_GROUP_ALL = "__ALL__";
-    const ALL_SEARCH_FILTER_KEYS = ["EXAM_ONLY", "CVD_HIGH", "ACTIVE", "RESIGNED", "D", "C", "U", "A_CHECK"];
-    const GRADE_SEARCH_FILTER_KEYS = ["D", "C", "U", "A_CHECK"];
+    const DEPT_KEY_EMPTY = "__EMPTY_DEPT__";
+    const ALL_SEARCH_FILTER_KEYS = ["EXAM_ONLY", "CVD_HIGH", "ACTIVE", "RESIGNED", "D", "C", "R", "U", "A_CHECK"];
+    const GRADE_SEARCH_FILTER_KEYS = ["D", "C", "R", "U", "A_CHECK"];
     const VALID_SEARCH_FILTERS = new Set(ALL_SEARCH_FILTER_KEYS);
     const SEARCH_FILTER_LABELS = {
       EXAM_ONLY: "사후",
@@ -1084,14 +1167,16 @@
       RESIGNED: "퇴직",
       D: "D",
       C: "C",
+      R: "R",
       U: "U",
       A_CHECK: "A"
     };
 
     let appState = {
-      db: { version: 1, updatedAt: new Date().toISOString(), patients: [], deptGroups: [], deptRules: {}, deptGroupMap: {}, deptConfigUpdatedAt: "" },
+      db: { version: 1, updatedAt: new Date().toISOString(), patients: [], deptGroups: [], deptRules: {}, deptGroupMap: {}, deptConfigUpdatedAt: "", deptRulesUpdatedAt: "", authors: [], authorsUpdatedAt: "", cvdMinLevel: "", cvdIncludeWorkFit: null, cvdConfigUpdatedAt: "", deletedConsults: {}, lastExportedBy: "" },
       hrSessionCache: [],
       dirty: false,
+      versionPreBumped: false,
       activeTab: "search",
       settingsSubTab: "db",
       searchQuery: "",
@@ -1103,6 +1188,8 @@
       storageEngine: "checking",
       storageError: "",
       storageQuotaInfo: "",
+      storagePersisted: null,
+      preMergeBackupMeta: null,
       activeFilters: new Set(),
       selectedPatientId: null,
       detailHistoryPushed: false,
@@ -1287,7 +1374,23 @@
       }
 
       dbObj.deptConfigUpdatedAt = typeof dbObj.deptConfigUpdatedAt === "string" ? dbObj.deptConfigUpdatedAt : "";
+      dbObj.deptRulesUpdatedAt = typeof dbObj.deptRulesUpdatedAt === "string" ? dbObj.deptRulesUpdatedAt : "";
       return { deptGroups: dbObj.deptGroups, deptRules: dbObj.deptRules, deptGroupMap: dbObj.deptGroupMap };
+    }
+
+    function ensureDbDeletedConsults(dbObj = appState.db) {
+      if (!dbObj || typeof dbObj !== "object") return {};
+      const raw = dbObj.deletedConsults;
+      const cleaned = {};
+      if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+        for (const [cid, ts] of Object.entries(raw)) {
+          const idStr = String(cid || "").trim();
+          const tsStr = typeof ts === "string" ? ts.trim() : "";
+          if (idStr && tsStr) cleaned[idStr] = tsStr;
+        }
+      }
+      dbObj.deletedConsults = cleaned;
+      return dbObj.deletedConsults;
     }
 
     function getActiveDeptGroups(dbObj = appState.db) {
@@ -1505,7 +1608,12 @@
     function normalizeEmpNo(val) {
       const s = String(val || "").trim();
       if (!s) return "";
-      if (/^\d+$/.test(s)) return s.replace(/^0+/, "") || "0";
+      if (/^[-–—_.\/]+$/.test(s)) return "";
+      if (/^(없음|미부여|미정|해당없음|공란|null|none|n\/a|na)$/i.test(s)) return "";
+      if (/^\d+$/.test(s)) {
+        const stripped = s.replace(/^0+/, "");
+        return stripped || "";
+      }
       return s;
     }
 
@@ -1554,33 +1662,66 @@
       return nameCho.includes(q);
     }
 
+    function normalizeAuthorsList(list) {
+      if (!Array.isArray(list)) return [];
+      return Array.from(new Set(list.map(s => String(s || "").trim()).filter(Boolean)));
+    }
+
+    function ensureDbAuthors(dbObj = appState.db) {
+      if (!dbObj || typeof dbObj !== "object") return [];
+      dbObj.authors = normalizeAuthorsList(dbObj.authors);
+      dbObj.authorsUpdatedAt = typeof dbObj.authorsUpdatedAt === "string" ? dbObj.authorsUpdatedAt : "";
+      return dbObj.authors;
+    }
+
+    function getLocalStorageAuthors() {
+      try {
+        const raw = localStorage.getItem(AUTHORS_LIST_KEY);
+        if (raw) return normalizeAuthorsList(JSON.parse(raw));
+      } catch (e) {}
+      return [];
+    }
+
+    function syncLegacyAuthorsToDb(dbObj = appState.db) {
+      if (!dbObj || typeof dbObj !== "object") return false;
+      ensureDbAuthors(dbObj);
+      if (dbObj.authors.length === 0 && !dbObj.authorsUpdatedAt) {
+        const legacy = getLocalStorageAuthors();
+        if (legacy.length > 0) {
+          dbObj.authors = legacy;
+          dbObj.authorsUpdatedAt = new Date().toISOString();
+          return true;
+        }
+      }
+      return false;
+    }
+
     function getDefaultAuthors() {
       const fallback = ["보건관리자 A", "보건관리자 B", "보건관리자 C"];
       const cfg = window.MINI_EMR_CONFIG && Array.isArray(window.MINI_EMR_CONFIG.defaultAuthors)
         ? window.MINI_EMR_CONFIG.defaultAuthors
         : fallback;
-      const cleaned = Array.from(new Set(cfg.map(s => String(s || "").trim()).filter(Boolean)));
+      const cleaned = normalizeAuthorsList(cfg);
       return cleaned.length > 0 ? cleaned : fallback;
     }
 
     function getConfiguredAuthors() {
-      try {
-        const raw = localStorage.getItem(AUTHORS_LIST_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            const cleaned = Array.from(new Set(parsed.map(s => String(s || "").trim()).filter(Boolean)));
-            if (cleaned.length > 0) return cleaned;
-          }
-        }
-      } catch (e) {}
+      const dbAuthors = ensureDbAuthors(appState.db);
+      if (dbAuthors.length > 0) return dbAuthors.slice();
+      if (!appState.db.authorsUpdatedAt) {
+        const legacy = getLocalStorageAuthors();
+        if (legacy.length > 0) return legacy;
+      }
       return getDefaultAuthors();
     }
 
     function saveConfiguredAuthors(list) {
-      const cleaned = Array.from(new Set((list || []).map(s => String(s || "").trim()).filter(Boolean)));
+      const cleaned = normalizeAuthorsList(list);
       if (cleaned.length === 0) return false;
+      appState.db.authors = cleaned;
+      appState.db.authorsUpdatedAt = new Date().toISOString();
       try { localStorage.setItem(AUTHORS_LIST_KEY, JSON.stringify(cleaned)); } catch (e) {}
+      markDirtyAndPersist();
       renderAuthorSelect();
       renderDbAuthorsSummary();
       return true;
@@ -1598,7 +1739,7 @@
       const val = String(name || "").trim();
       if (!val) return;
       try { localStorage.setItem(AUTHOR_KEY, val); } catch (e) {}
-      renderAuthorSelect(val);
+      renderAuthorSelect(document.getElementById("editingConsultId")?.value ? "" : val);
       renderDbAuthorsSummary();
     }
 
@@ -1606,7 +1747,10 @@
       const sel = document.getElementById("consultAuthor");
       if (!sel) return;
       const authors = getConfiguredAuthors();
-      const target = String(preferredValue || getActiveDefaultAuthor() || "").trim();
+      const editingPreserved = (!preferredValue && document.getElementById("editingConsultId")?.value)
+        ? (sel.value || "")
+        : "";
+      const target = String(preferredValue || editingPreserved || getActiveDefaultAuthor() || "").trim();
       const options = authors.slice();
       if (target && !options.includes(target)) options.push(target);
       sel.innerHTML = options.map(a => `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`).join("");
@@ -1618,7 +1762,8 @@
       if (!box) return;
       const authors = getConfiguredAuthors();
       const activeDefault = getActiveDefaultAuthor() || "-";
-      box.innerHTML = `<div><strong>등록된 상담자 (${authors.length}명):</strong> ${authors.map(a => escapeHtml(a)).join(", ")}</div><div style="margin-top:4px;color:#475569;"><strong>현재 기본 선택:</strong> ${escapeHtml(activeDefault)}</div>`;
+      const inDbLabel = ensureDbAuthors(appState.db).length > 0 ? " · 암호화 DB 포함" : "";
+      box.innerHTML = `<div><strong>등록된 상담자 (${authors.length}명${inDbLabel}):</strong> ${authors.map(a => escapeHtml(a)).join(", ")}</div><div style="margin-top:4px;color:#475569;"><strong>현재 기본 선택 (이 기기):</strong> ${escapeHtml(activeDefault)}</div>`;
     }
 
     function renderAuthorsModalList() {
@@ -1697,8 +1842,8 @@
       const m = s.match(/^([^\(]+?)\s*\(([^\)]+)\)\s*$/);
       let valPart = s, refPart = "";
       if (m) { valPart = m[1].trim(); refPart = m[2].trim(); }
-      const numMatch = valPart.match(/^-?\d+(\.\d+)?$/);
-      const numValue = numMatch ? parseFloat(valPart) : null;
+      const numMatch = valPart.match(/^(-?\d+(?:,\d{3})*(?:\.\d+)?)(?:\s*[a-zA-Z%μµ㎍㎎㎖㎕㎡²³°]+(?:\/[a-zA-Z0-9.%μµ㎍㎎㎖㎕㎡²³]+)*)?$/);
+      const numValue = numMatch ? parseFloat(numMatch[1].replace(/,/g, "")) : null;
       return { value: valPart, numValue, ref: refPart };
     }
 
@@ -1851,8 +1996,9 @@
           changed = true;
         }
         const hasValidCvdRisk = Boolean(p.cvd && getCvdRiskRank(p.cvd.riskLevel) > 0);
+        const hasRestrictedWorkFit = Boolean(p.cvd && isCvdWorkFitRestricted(p.cvd));
         const hasConsults = Array.isArray(p.consults) && p.consults.length > 0;
-        if (!hasRealExams && !hasValidCvdRisk && !hasConsults) {
+        if (!hasRealExams && !hasValidCvdRisk && !hasRestrictedWorkFit && !hasConsults) {
           changed = true;
           continue;
         }
@@ -1984,6 +2130,159 @@
       });
     }
 
+    async function idbDelete(key) {
+      const db = await openEmrIdb();
+      return new Promise((resolve, reject) => {
+        try {
+          const tx = db.transaction(IDB_STORE_NAME, "readwrite");
+          const store = tx.objectStore(IDB_STORE_NAME);
+          const req = store.delete(key);
+          tx.oncomplete = () => { try { db.close(); } catch (e) {} resolve(); };
+          tx.onerror = () => { try { db.close(); } catch (e) {} reject(tx.error || req.error || new Error("IndexedDB delete error")); };
+          tx.onabort = () => { try { db.close(); } catch (e) {} reject(tx.error || new Error("IndexedDB tx abort")); };
+        } catch (e) {
+          try { db.close(); } catch (err) {}
+          reject(e);
+        }
+      });
+    }
+
+    function countDbConsults(dbObj) {
+      if (!dbObj || !Array.isArray(dbObj.patients)) return 0;
+      return dbObj.patients.reduce((acc, p) => acc + (Array.isArray(p && p.consults) ? p.consults.length : 0), 0);
+    }
+
+    function renderUndoBackupButton() {
+      const btn = document.getElementById("btnUndoPreMerge");
+      if (!btn) return;
+      const meta = appState.preMergeBackupMeta;
+      if (!meta || !meta.savedAt) {
+        btn.classList.add("hidden");
+        btn.textContent = "";
+        return;
+      }
+      btn.textContent = `직전 ${meta.reason || "병합"} 되돌리기 (${formatVersion(meta.version)} · ${formatDateTimeShort(meta.savedAt)} · 상담 ${meta.consultCount}건)`;
+      btn.classList.remove("hidden");
+    }
+
+    async function savePreMergeBackup(reasonLabel = "병합") {
+      try {
+        const clonedDb = typeof structuredClone === "function"
+          ? structuredClone(appState.db)
+          : JSON.parse(JSON.stringify(appState.db));
+        const meta = {
+          savedAt: new Date().toISOString(),
+          version: appState.db.version || 1,
+          patientCount: Array.isArray(appState.db.patients) ? appState.db.patients.length : 0,
+          consultCount: countDbConsults(appState.db),
+          reason: reasonLabel,
+          dirty: Boolean(appState.dirty),
+          versionPreBumped: Boolean(appState.versionPreBumped)
+        };
+        await idbSet(PRE_MERGE_BACKUP_KEY, Object.assign({}, meta, { db: clonedDb }));
+        appState.preMergeBackupMeta = meta;
+        renderUndoBackupButton();
+      } catch (e) {}
+    }
+
+    async function loadPreMergeBackupMeta() {
+      try {
+        const rec = await idbGet(PRE_MERGE_BACKUP_KEY);
+        if (rec && rec.db && Array.isArray(rec.db.patients)) {
+          appState.preMergeBackupMeta = {
+            savedAt: rec.savedAt || "",
+            version: rec.version || 1,
+            patientCount: rec.patientCount || rec.db.patients.length,
+            consultCount: typeof rec.consultCount === "number" ? rec.consultCount : countDbConsults(rec.db),
+            reason: rec.reason || "병합"
+          };
+        } else {
+          appState.preMergeBackupMeta = null;
+        }
+      } catch (e) {
+        appState.preMergeBackupMeta = null;
+      }
+    }
+
+    function saveNeedsExportState() {
+      try {
+        localStorage.setItem(NEEDS_EXPORT_STATE_KEY, JSON.stringify({
+          dirty: Boolean(appState.dirty),
+          versionPreBumped: Boolean(appState.versionPreBumped)
+        }));
+      } catch (e) {}
+    }
+
+    function loadNeedsExportState() {
+      try {
+        const raw = localStorage.getItem(NEEDS_EXPORT_STATE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          appState.dirty = Boolean(parsed.dirty);
+          appState.versionPreBumped = Boolean(parsed.versionPreBumped);
+        }
+      } catch (e) {}
+    }
+
+    function restorePreMergeBackup() {
+      const meta = appState.preMergeBackupMeta;
+      if (!meta) {
+        showToast("되돌릴 직전 백업이 없습니다.");
+        return;
+      }
+      openConfirm(
+        `직전 ${meta.reason || "병합"} 이전 상태(${formatVersion(meta.version)} · 수검자 ${meta.patientCount}명 · 상담 ${meta.consultCount}건)로 되돌리시겠습니까?`,
+        async () => {
+          try {
+            try { await idbWriteQueue; } catch (e) {}
+            const rec = await idbGet(PRE_MERGE_BACKUP_KEY);
+            if (!rec || !rec.db || !Array.isArray(rec.db.patients)) {
+              showToast("저장된 백업 데이터를 찾을 수 없습니다.");
+              appState.preMergeBackupMeta = null;
+              renderUndoBackupButton();
+              return;
+            }
+            appState.db = rec.db;
+            appState.dirty = Boolean(rec.dirty);
+            appState.versionPreBumped = Boolean(rec.versionPreBumped);
+            saveNeedsExportState();
+            ensureDbDeptHierarchy(appState.db);
+            ensureDbAuthors(appState.db);
+            ensureDbCvdConfig(appState.db);
+            syncDbCvdConfigToLocalStorage(appState.db);
+            ensureDbDeletedConsults(appState.db);
+            if (appState.db.authors.length > 0) {
+              try { localStorage.setItem(AUTHORS_LIST_KEY, JSON.stringify(appState.db.authors)); } catch (e) {}
+            } else if (appState.db.authorsUpdatedAt) {
+              try { localStorage.removeItem(AUTHORS_LIST_KEY); } catch (e) {}
+            }
+            normalizeDbPhones(appState.db);
+            normalizeDbCvdExams(appState.db);
+            reconcileDbNormalExams(appState.db);
+            appState.rosterSelectedIds.clear();
+            appState.searchYear = "";
+            appState.searchYearPinned = false;
+            try { await idbDelete(PRE_MERGE_BACKUP_KEY); } catch (e) {}
+            appState.preMergeBackupMeta = null;
+            saveToLocalStorage();
+            renderHeader();
+            renderAuthorSelect();
+            renderPatientList();
+            renderRosterTab();
+            renderStatsTab();
+            renderDbTab();
+            const box = document.getElementById("mergeReportBox");
+            if (box) box.classList.add("hidden");
+            showToast(`직전 ${meta.reason || "병합"} 이전 상태(${formatVersion(appState.db.version)})로 복구되었습니다.`);
+          } catch (err) {
+            showToast("백업 복구 중 오류가 발생했습니다.");
+          }
+        },
+        { okText: "되돌리기", okClass: "btn btn-danger-outline btn-sm" }
+      );
+    }
+
     let idbWriteQueue = Promise.resolve();
     let pendingIdbWrites = 0;
     let storageWarnShown = false;
@@ -2083,16 +2382,45 @@
 
       if (chosen) {
         appState.db = chosen;
+        loadNeedsExportState();
         ensureDbDeptHierarchy(appState.db);
+        ensureDbDeletedConsults(appState.db);
+        ensureDbCvdConfig(appState.db);
+        syncDbCvdConfigToLocalStorage(appState.db);
+        const authorsMigrated = syncLegacyAuthorsToDb(appState.db);
+        if (appState.db.authors.length > 0) {
+          try { localStorage.setItem(AUTHORS_LIST_KEY, JSON.stringify(appState.db.authors)); } catch (e) {}
+        }
         const phoneChanged = normalizeDbPhones(appState.db);
         const cvdChanged = normalizeDbCvdExams(appState.db);
         const examChanged = reconcileDbNormalExams(appState.db);
-        if (shouldMigrateToIdb || phoneChanged || cvdChanged || examChanged) {
+        if (shouldMigrateToIdb || phoneChanged || cvdChanged || examChanged || authorsMigrated) {
+          saveToLocalStorage();
+        }
+      } else {
+        ensureDbDeletedConsults(appState.db);
+        ensureDbCvdConfig(appState.db);
+        if (syncLegacyAuthorsToDb(appState.db)) {
           saveToLocalStorage();
         }
       }
+      loadPreMergeBackupMeta().then(() => {
+        if (appState.activeTab === "db") renderUndoBackupButton();
+      }).catch(() => {});
       renderAuthorSelect();
 
+      if (navigator.storage && typeof navigator.storage.persist === "function") {
+        (typeof navigator.storage.persisted === "function"
+          ? navigator.storage.persisted().catch(() => false)
+          : Promise.resolve(false)
+        ).then((already) => {
+          if (already) return true;
+          return navigator.storage.persist().catch(() => false);
+        }).then((persisted) => {
+          appState.storagePersisted = Boolean(persisted);
+          if (appState.activeTab === "db") renderDbTab();
+        }).catch(() => {});
+      }
       if (navigator.storage && typeof navigator.storage.estimate === "function") {
         navigator.storage.estimate().then(est => {
           if (est && typeof est.usage === "number" && typeof est.quota === "number") {
@@ -2105,6 +2433,7 @@
 
     function markDirtyAndPersist() {
       appState.dirty = true;
+      saveNeedsExportState();
       appState.db.updatedAt = new Date().toISOString();
       saveToLocalStorage();
       renderHeader();
@@ -2464,8 +2793,11 @@
       return new Promise((resolve) => {
         const modal = document.getElementById("passwordModal");
         const input = document.getElementById("pwdModalInput");
+        const toggleBtn = document.getElementById("btnTogglePwdModal");
         document.getElementById("pwdModalDesc").textContent = desc;
         input.value = "";
+        input.type = "password";
+        if (toggleBtn) toggleBtn.textContent = "보기";
         modal.classList.remove("hidden");
         input.focus();
         const cleanup = (val) => {
@@ -2529,9 +2861,43 @@
       return "일반";
     }
 
+    function getMeasPhaseKey(m) {
+      const pn = getPhaseOrder(m && m.phase);
+      return `${(m && m.item) || ""}__${pn > 0 ? pn : ((m && m.phase) || "")}`;
+    }
+
+    function findMatchingExamIndex(exams, candidateExam) {
+      if (!Array.isArray(exams) || !candidateExam) return -1;
+      const exactIdx = exams.findIndex(ex => ex && ex.examId === candidateExam.examId);
+      if (exactIdx !== -1) return exactIdx;
+      const cYear = Number(candidateExam.year) || 0;
+      const cType = candidateExam.examType || "";
+      const cDate = candidateExam.examDate || "";
+      if (cDate) {
+        const sameDateIdx = exams.findIndex(ex =>
+          ex && !isCvdPseudoExam(ex) && Number(ex.year) === cYear && ex.examType === cType && ex.examDate === cDate
+        );
+        if (sameDateIdx !== -1) return sameDateIdx;
+        const undatedCands = [];
+        exams.forEach((ex, idx) => {
+          if (ex && !isCvdPseudoExam(ex) && Number(ex.year) === cYear && ex.examType === cType && !ex.examDate) {
+            undatedCands.push(idx);
+          }
+        });
+        if (undatedCands.length === 1) return undatedCands[0];
+      } else {
+        const undatedIdx = exams.findIndex(ex =>
+          ex && !isCvdPseudoExam(ex) && Number(ex.year) === cYear && ex.examType === cType && !ex.examDate
+        );
+        if (undatedIdx !== -1) return undatedIdx;
+      }
+      return -1;
+    }
+
     async function handleExamExcelUpload(file) {
       if (typeof XLSX === "undefined") { showToast("SheetJS 라이브러리가 없어 엑셀을 읽을 수 없습니다."); return; }
       const reportEl = document.getElementById("examImportReport");
+      const examSyncNow = new Date().toISOString();
       try {
         const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
         let rows = [];
@@ -2570,6 +2936,10 @@
           return;
         }
 
+        if (appState.db.patients.length > 0) {
+          await savePreMergeBackup("검진연동");
+        }
+
         const detectedType = detectExamTypeFromText((rows[0] || []).join(" ") + " " + file.name);
         let detectedYear = 0;
 
@@ -2605,16 +2975,21 @@
           else detectedYear = new Date().getFullYear();
         }
 
-        const overrideYear = Number(document.getElementById("overrideExamYear").value);
-        const overrideType = document.getElementById("overrideExamType").value;
-        const overrideDate = document.getElementById("overrideExamDate").value;
-        const examYear = overrideYear > 2000 ? overrideYear : detectedYear;
+        const overrideYearEl = document.getElementById("overrideExamYear");
+        const overrideTypeEl = document.getElementById("overrideExamType");
+        const overrideDateEl = document.getElementById("overrideExamDate");
+        const overrideYear = Number(overrideYearEl ? overrideYearEl.value : 0);
+        const overrideType = overrideTypeEl ? overrideTypeEl.value : "AUTO";
+        const overrideDate = overrideDateEl ? overrideDateEl.value : "";
+        const hasOverrideYear = overrideYear > 2000;
+        const hasAnyOverride = hasOverrideYear || overrideType !== "AUTO" || Boolean(overrideDate);
+        const examYear = hasOverrideYear ? overrideYear : detectedYear;
         const examType = overrideType !== "AUTO" ? overrideType : detectedType;
 
         const isSeparateResultCol = (colResult !== -1);
         const parsedPeople = new Map();
 
-        let curPersonKey = "", curName = "", curDept = "", curEmp = "", curGender = "", curAge = 0, curExamDate = overrideDate || "";
+        let curPersonKey = "", curBasePersonKey = "", curName = "", curDept = "", curEmp = "", curGender = "", curAge = 0, curExamDate = overrideDate || "";
         let curActiveFinding = null, curActiveCode = "";
 
         for (let i = headerIdx + 1; i < rows.length; i++) {
@@ -2632,33 +3007,48 @@
             const nextGender = colGender !== -1 ? String(row[colGender] || "").trim() : "";
             const nextAge = colAge !== -1 ? (parseInt(String(row[colAge] || "").replace(/[^0-9]/g, ""), 10) || 0) : 0;
             const rowDate = colDate !== -1 ? parseExcelDate(row[colDate]) : "";
-            const nextEstBirthYear = nextAge > 0 ? (examYear - nextAge) : 0;
             const normEmp = normalizeEmpNo(nextEmp);
-            const nextPersonKey = normEmp ? `EMP_${normEmp}` : `${nextName}_${nextDept}_${nextEstBirthYear}_${nextGender}`;
+            const basePersonKey = normEmp ? `EMP_${normEmp}` : `${nextName}_${nextDept}_${nextAge}_${nextGender}`;
+            const isSameConsecutivePerson = Boolean(curBasePersonKey && basePersonKey === curBasePersonKey);
+            const effectiveDate = rowDate || overrideDate || (isSameConsecutivePerson ? curExamDate : "") || "";
+            const rowExamYear = hasOverrideYear
+              ? overrideYear
+              : (effectiveDate ? Number(effectiveDate.slice(0, 4)) : detectedYear);
+            const nextEstBirthYear = nextAge > 0 ? (rowExamYear - nextAge) : 0;
+            const dateSuffixKey = effectiveDate ? `__${effectiveDate}` : "";
+            const nextPersonKey = basePersonKey + dateSuffixKey;
+            const existingObj = parsedPeople.get(curPersonKey);
 
-            if (nextPersonKey !== curPersonKey) {
+            if (isSameConsecutivePerson && !curExamDate && effectiveDate && curPersonKey !== nextPersonKey && existingObj && !parsedPeople.has(nextPersonKey)) {
+              parsedPeople.delete(curPersonKey);
+              existingObj.examDate = effectiveDate;
+              if (!hasOverrideYear) {
+                existingObj.examYear = rowExamYear;
+                existingObj.baseYear = rowExamYear;
+                if (existingObj.baseAge > 0) existingObj.estBirthYear = rowExamYear - existingObj.baseAge;
+              }
+              parsedPeople.set(nextPersonKey, existingObj);
               curPersonKey = nextPersonKey;
+              curExamDate = effectiveDate;
+            } else if (nextPersonKey !== curPersonKey) {
+              curPersonKey = nextPersonKey;
+              curBasePersonKey = basePersonKey;
               curName = nextName;
               curDept = nextDept;
               curEmp = nextEmp;
               curGender = nextGender;
               curAge = nextAge;
-              curExamDate = rowDate || overrideDate || "";
+              curExamDate = effectiveDate;
               curActiveFinding = null;
               curActiveCode = "";
 
               if (!parsedPeople.has(curPersonKey)) {
                 parsedPeople.set(curPersonKey, {
                   name: curName, dept: curDept, empNo: curEmp, gender: curGender,
-                  baseYear: examYear, baseAge: curAge, estBirthYear: nextEstBirthYear,
+                  examYear: rowExamYear, baseYear: rowExamYear, baseAge: curAge, estBirthYear: nextEstBirthYear,
                   examDate: curExamDate, rawRowCount: 0, hasCD: false,
                   hazards: new Set(), findingMap: new Map(), measurementMap: new Map()
                 });
-              }
-            } else {
-              const existingObj = parsedPeople.get(curPersonKey);
-              if (existingObj && !existingObj.examDate && rowDate) {
-                existingObj.examDate = rowDate;
               }
             }
           }
@@ -2731,10 +3121,11 @@
           }
         }
 
-        let cntNewCD = 0, cntUpdatedCD = 0, cntFollowA = 0, cntIgnoredNewA = 0, cntTotalMeas = 0;
+        let cntNewCD = 0, cntUpdatedCD = 0, cntFollowA = 0, cntIgnoredNewA = 0, cntSkippedHomonymA = 0, cntTotalMeas = 0;
 
         for (const pObj of parsedPeople.values()) {
           let matchedPatient = null;
+          let hadAmbiguousCandidate = false;
 
           // 조건 1: 사번 정확 일치 (선행 0 제거 정규화 비교)
           const pObjNormEmp = normalizeEmpNo(pObj.empNo);
@@ -2775,6 +3166,8 @@
                   opts
                 );
                 if (chosenId !== "__NEW__") matchedPatient = cand;
+              } else {
+                hadAmbiguousCandidate = true;
               }
             } else if (byBase.length > 1) {
               // 보수적 3중 일치: (알파벳 일치 시 우선) + 출생연도(±1) + 부서 정규화 일치 + 성별 호환
@@ -2805,12 +3198,19 @@
                   opts
                 );
                 if (chosenId !== "__NEW__") matchedPatient = appState.db.patients.find(p => p.id === chosenId) || null;
+              } else {
+                hadAmbiguousCandidate = true;
               }
             }
           }
 
-          if (!pObj.hasCD && (!matchedPatient || isPatientCvdOnly(matchedPatient))) { cntIgnoredNewA++; continue; }
+          if (!pObj.hasCD && (!matchedPatient || isPatientCvdOnly(matchedPatient))) {
+            if (!matchedPatient && hadAmbiguousCandidate) cntSkippedHomonymA++;
+            cntIgnoredNewA++;
+            continue;
+          }
 
+          const pExamYear = pObj.examYear || examYear;
           const measurementsArr = Array.from(pObj.measurementMap.values());
           cntTotalMeas += measurementsArr.length;
           const uniqueSuffix = Math.random().toString(36).slice(2, 6);
@@ -2818,13 +3218,14 @@
             ? matchedPatient.id
             : (pObjNormEmp ? "EMP_" + pObjNormEmp : `${pObj.name}_${pObj.estBirthYear}_${pObj.gender}_${uniqueSuffix}`);
           const dateTag = pObj.examDate ? `_${pObj.examDate}` : "";
-          const examId = `${examYear}_${examType}${dateTag}_${pid}`;
+          const examId = `${pExamYear}_${examType}${dateTag}_${pid}`;
           const hazardsArr = Array.from(pObj.hazards);
 
           let newExamRecord;
           if (pObj.hasCD) {
             newExamRecord = {
-              examId, year: examYear, examDate: pObj.examDate, examType,
+              examId, year: pExamYear, examDate: pObj.examDate, examType,
+              examUpdatedAt: examSyncNow,
               rawRowCount: pObj.rawRowCount, status: "유소견",
               hazards: hazardsArr, measurements: measurementsArr,
               findings: Array.from(pObj.findingMap.values()).map(f => ({
@@ -2833,7 +3234,8 @@
             };
           } else {
             newExamRecord = {
-              examId, year: examYear, examDate: pObj.examDate, examType,
+              examId, year: pExamYear, examDate: pObj.examDate, examType,
+              examUpdatedAt: examSyncNow,
               rawRowCount: pObj.rawRowCount,
               status: "종합A_미확인",
               hazards: hazardsArr, measurements: measurementsArr,
@@ -2847,37 +3249,63 @@
 
           if (!matchedPatient) {
             appState.db.patients.push({
-              id: pid, name: pObj.name, dept: pObj.dept, position: "", empNo: pObj.empNo, gender: pObj.gender,
-              baseYear: examYear, baseAge: pObj.baseAge, estBirthYear: pObj.estBirthYear,
+              id: pid, name: pObj.name, dept: pObj.dept, position: "", empNo: pObjNormEmp ? pObj.empNo : "", gender: pObj.gender,
+              baseYear: pExamYear, baseAge: pObj.baseAge, estBirthYear: pObj.estBirthYear,
               birthDate: "", hireDate: "", phone: "", status: "재직", resignDate: "",
+              profileUpdatedAt: "",
               exams: [newExamRecord], consults: []
             });
             cntNewCD++;
           } else {
             // 기존 인사연동 부서 또는 최신 검진 부서를 과거 검진파일이 덮어쓰지 않도록 보호
             const prevLatest = getLatestExam(matchedPatient);
+            let profileChanged = false;
             if (pObj.dept && (!matchedPatient.dept || (!matchedPatient.hrSynced && (!prevLatest || getExamSortKey(newExamRecord) >= getExamSortKey(prevLatest))))) {
+              if (matchedPatient.dept !== pObj.dept) profileChanged = true;
               matchedPatient.dept = pObj.dept;
             }
-            if (pObj.empNo && !matchedPatient.empNo) matchedPatient.empNo = pObj.empNo;
+            if (pObjNormEmp && !normalizeEmpNo(matchedPatient.empNo)) {
+              matchedPatient.empNo = pObj.empNo;
+              profileChanged = true;
+            }
+            if (profileChanged && !matchedPatient.hrSynced) {
+              matchedPatient.profileUpdatedAt = examSyncNow;
+            }
             if (!matchedPatient.exams) matchedPatient.exams = [];
-            const existIdx = matchedPatient.exams.findIndex(ex => ex.examId === examId);
-            if (existIdx !== -1) matchedPatient.exams[existIdx] = newExamRecord;
-            else matchedPatient.exams.push(newExamRecord);
+            const existIdx = findMatchingExamIndex(matchedPatient.exams, newExamRecord);
+            if (existIdx !== -1) {
+              const existEx = matchedPatient.exams[existIdx];
+              if (!newExamRecord.examDate && existEx.examDate) newExamRecord.examDate = existEx.examDate;
+              if (Array.isArray(existEx.measurements) && existEx.measurements.length > 0) {
+                const newMeasKeys = new Set(newExamRecord.measurements.map(getMeasPhaseKey));
+                existEx.measurements.forEach(m => {
+                  if (m && m.fromRaw && !newMeasKeys.has(getMeasPhaseKey(m))) {
+                    newExamRecord.measurements.push(Object.assign({}, m));
+                  }
+                });
+              }
+              matchedPatient.exams[existIdx] = newExamRecord;
+            } else {
+              matchedPatient.exams.push(newExamRecord);
+            }
             matchedPatient.cvdOnly = false;
             reconcilePatientNormalExams(matchedPatient);
             if (pObj.hasCD) cntUpdatedCD++; else cntFollowA++;
           }
         }
 
-        markDirtyAndPersist(); renderPatientList(); renderRosterTab(); renderStatsTab();
+        if (overrideYearEl) overrideYearEl.value = "";
+        if (overrideTypeEl) overrideTypeEl.value = "AUTO";
+        if (overrideDateEl) overrideDateEl.value = "";
+
+        markDirtyAndPersist(); renderPatientList(); renderRosterTab(); renderStatsTab(); renderDbTab();
         reportEl.className = "info-box info-box-success";
         reportEl.innerHTML = `
-          <strong>[${examYear}년 ${escapeHtml(examType)} / ${isSeparateResultCol ? "일반검진 포맷" : "특수·배치전 포맷"}] 완료</strong><br>
+          <strong>[${examYear}년 ${escapeHtml(examType)} / ${isSeparateResultCol ? "일반검진 포맷" : "특수·배치전 포맷"}] 완료</strong>${hasAnyOverride ? ` <span style="font-size:11.5px;color:#047857;">(수동 지정 적용 후 자동 초기화됨)</span>` : ""}<br>
           • 추출된 세부 검사항목 수치: <strong>${cntTotalMeas}건</strong><br>
           • 신규 유소견자 등록: <strong>${cntNewCD}명</strong> / 기존 추적 갱신: <strong>${cntUpdatedCD}명</strong><br>
           • 기존 유소견자 추후 종합A 기록: <strong>${cntFollowA}명</strong><br>
-          • 신규 정상(A) 자동 제외: <strong>${cntIgnoredNewA}명</strong>
+          • 신규 정상(A) 자동 제외: <strong>${cntIgnoredNewA}명</strong>${cntSkippedHomonymA > 0 ? `<br>• <span style="color:var(--warn-text);">⚠ 동명이인 추후 정상(A) 미확정 제외: <strong>${cntSkippedHomonymA}명</strong> (사번·부서 확인 필요)</span>` : ""}
         `;
         reportEl.classList.remove("hidden");
         showToast("검진결과 통합 업데이트 완료");
@@ -2925,7 +3353,36 @@
       return 0;
     }
 
+    function ensureDbCvdConfig(dbObj = appState.db) {
+      if (!dbObj || typeof dbObj !== "object") return { cvdMinLevel: "", cvdIncludeWorkFit: null, cvdConfigUpdatedAt: "" };
+      const lvl = dbObj.cvdMinLevel;
+      dbObj.cvdMinLevel = (lvl === "MODERATE" || lvl === "HIGH" || lvl === "VERY_HIGH") ? lvl : "";
+      dbObj.cvdIncludeWorkFit = typeof dbObj.cvdIncludeWorkFit === "boolean" ? dbObj.cvdIncludeWorkFit : null;
+      dbObj.cvdConfigUpdatedAt = typeof dbObj.cvdConfigUpdatedAt === "string" ? dbObj.cvdConfigUpdatedAt : "";
+      return {
+        cvdMinLevel: dbObj.cvdMinLevel,
+        cvdIncludeWorkFit: dbObj.cvdIncludeWorkFit,
+        cvdConfigUpdatedAt: dbObj.cvdConfigUpdatedAt
+      };
+    }
+
+    function syncDbCvdConfigToLocalStorage(dbObj = appState.db) {
+      const cfg = ensureDbCvdConfig(dbObj);
+      if (cfg.cvdMinLevel) {
+        try { localStorage.setItem(CVD_MIN_LEVEL_KEY, cfg.cvdMinLevel); } catch (e) {}
+      }
+      if (cfg.cvdIncludeWorkFit !== null) {
+        try { localStorage.setItem(CVD_INCLUDE_FIT_KEY, cfg.cvdIncludeWorkFit ? "1" : "0"); } catch (e) {}
+      }
+    }
+
+    function isCvdWorkFitRestricted(cvd) {
+      return Boolean(cvd && /조건부|중지|불가|휴직|전환/.test(String(cvd.workFitness || "")));
+    }
+
     function getCvdMinLevel() {
+      const dbLvl = appState.db && appState.db.cvdMinLevel;
+      if (dbLvl === "MODERATE" || dbLvl === "HIGH" || dbLvl === "VERY_HIGH") return dbLvl;
       try {
         const v = localStorage.getItem(CVD_MIN_LEVEL_KEY);
         if (v === "MODERATE" || v === "HIGH" || v === "VERY_HIGH") return v;
@@ -2940,6 +3397,9 @@
     }
 
     function getCvdIncludeWorkFit() {
+      if (appState.db && typeof appState.db.cvdIncludeWorkFit === "boolean") {
+        return appState.db.cvdIncludeWorkFit;
+      }
       try {
         return localStorage.getItem(CVD_INCLUDE_FIT_KEY) === "1";
       } catch (e) {}
@@ -2995,9 +3455,20 @@
         return merged;
       }
       if (!prevDate || (nextDate && nextDate > prevDate)) {
-        return JSON.parse(JSON.stringify(nextCvd));
+        const merged = JSON.parse(JSON.stringify(nextCvd));
+        for (const k of ["smoking", "exercise", "familyHistory"]) {
+          if (!merged[k] && prevCvd[k]) merged[k] = prevCvd[k];
+        }
+        return merged;
       }
-      if (!nextDate || nextDate === prevDate) {
+      if (nextDate && nextDate === prevDate) {
+        const merged = Object.assign({}, prevCvd);
+        for (const [k, v] of Object.entries(nextCvd)) {
+          if (v) merged[k] = v;
+        }
+        return merged;
+      }
+      if (!nextDate) {
         const merged = Object.assign({}, prevCvd);
         for (const [k, v] of Object.entries(nextCvd)) {
           if (v && !merged[k]) merged[k] = v;
@@ -3009,13 +3480,12 @@
 
     function isCvdHighRisk(cvd) {
       if (!cvd) return false;
+      if (getCvdIncludeWorkFit() && isCvdWorkFitRestricted(cvd)) return true;
       const rank = getCvdRiskRank(cvd.riskLevel);
       if (rank === 0) return false;
       const minLvl = getCvdMinLevel();
       const minRank = minLvl === "MODERATE" ? 2 : (minLvl === "VERY_HIGH" ? 4 : 3);
-      if (rank >= minRank) return true;
-      if (getCvdIncludeWorkFit() && /조건부|중지|불가|휴직|전환/.test(String(cvd.workFitness || ""))) return true;
-      return false;
+      return rank >= minRank;
     }
 
     function loadSearchFilters() {
@@ -3023,6 +3493,7 @@
         const raw = localStorage.getItem(SEARCH_FILTERS_KEY);
         if (raw === null) {
           appState.activeFilters = new Set(ALL_SEARCH_FILTER_KEYS);
+          try { localStorage.setItem(SEARCH_FILTERS_R_MIGRATED_KEY, "1"); } catch (e) {}
           return;
         }
         appState.activeFilters = new Set();
@@ -3031,6 +3502,16 @@
           parsed.forEach(f => {
             if (VALID_SEARCH_FILTERS.has(f)) appState.activeFilters.add(f);
           });
+          let migratedR = false;
+          try { migratedR = localStorage.getItem(SEARCH_FILTERS_R_MIGRATED_KEY) === "1"; } catch (e) {}
+          const hadOldGrades = ["D", "C", "U", "A_CHECK"].every(k => appState.activeFilters.has(k));
+          if (!migratedR) {
+            if (hadOldGrades && !parsed.includes("R")) {
+              appState.activeFilters.add("R");
+              saveSearchFilters();
+            }
+            try { localStorage.setItem(SEARCH_FILTERS_R_MIGRATED_KEY, "1"); } catch (e) {}
+          }
         }
       } catch (e) {
         appState.activeFilters = new Set(ALL_SEARCH_FILTER_KEYS);
@@ -3040,6 +3521,7 @@
     function saveSearchFilters() {
       try {
         localStorage.setItem(SEARCH_FILTERS_KEY, JSON.stringify(Array.from(appState.activeFilters)));
+        localStorage.setItem(SEARCH_FILTERS_R_MIGRATED_KEY, "1");
       } catch (e) {}
     }
 
@@ -3088,7 +3570,9 @@
         if (!parsed || typeof parsed !== "object") return;
         if (typeof parsed.year === "string") appState.rosterSavedYear = parsed.year;
         if (Array.isArray(parsed.depts)) {
-          const normList = parsed.depts.map(d => normalizeDept(d)).filter(Boolean);
+          const normList = parsed.depts
+            .map(d => (d === DEPT_KEY_EMPTY || normalizeDept(d) === "__empty_dept__") ? DEPT_KEY_EMPTY : normalizeDept(d))
+            .filter(Boolean);
           appState.rosterSelectedDepts = normList.length > 0 ? new Set(normList) : null;
         } else {
           appState.rosterSelectedDepts = null;
@@ -3237,7 +3721,7 @@
       if (typeof XLSX === "undefined") { showToast("SheetJS 라이브러리가 없어 엑셀을 읽을 수 없습니다."); return; }
       const reportEl = document.getElementById("cvdImportReport");
       const allowRegisterCvdHigh = Boolean(document.getElementById("chkRegisterCvdHighRisk")?.checked);
-      let fileCount = 0, totalRows = 0, matchedCount = 0, dateFilledCount = 0, birthFilledCount = 0, measAddedCount = 0, cvdAddedCount = 0, skippedCount = 0;
+      let fileCount = 0, totalRows = 0, matchedCount = 0, dateFilledCount = 0, birthFilledCount = 0, measAddedCount = 0, cvdAddedCount = 0, cvdHrAutoFilled = 0, cvdNeedHrCount = 0, skippedCount = 0;
 
       try {
         const rawRecords = [];
@@ -3245,6 +3729,8 @@
 
         for (const file of Array.from(files)) {
           const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+          const fileYearMatch = String(file.name || "").match(/(20[0-3]\d)/);
+          const fileYearHint = fileYearMatch ? Number(fileYearMatch[1]) : new Date().getFullYear();
           let processedFile = false;
 
           for (const sheetName of wb.SheetNames) {
@@ -3315,7 +3801,7 @@
 
               const dept = colDept !== -1 ? String(row[colDept] || "").trim() : "";
               const examDate = colDate !== -1 ? parseExcelDate(row[colDate]) : "";
-              const examYear = examDate ? Number(examDate.slice(0, 4)) : new Date().getFullYear();
+              const examYear = examDate ? Number(examDate.slice(0, 4)) : fileYearHint;
               const rrnInfo = colRrn !== -1 ? parseRrnBirthGender(row[colRrn]) : { birthDate: "", birthYear: 0, gender: "" };
               const rowExamTypes = colKinds !== -1 ? detectExamTypesList(row[colKinds]) : [];
 
@@ -3358,7 +3844,10 @@
 
               const baseName = splitNameSuffix(rawName).base;
               if (!rawDistinctByBaseName.has(baseName)) rawDistinctByBaseName.set(baseName, new Set());
-              rawDistinctByBaseName.get(baseName).add(`${rrnInfo.birthDate || rrnInfo.birthYear || ""}|${normalizeDept(dept)}`);
+              const distinctKey = rrnInfo.birthDate
+                ? rrnInfo.birthDate
+                : `${rrnInfo.birthYear || ""}|${normalizeDept(dept)}`;
+              rawDistinctByBaseName.get(baseName).add(distinctKey);
 
               rawRecords.push({
                 rawName,
@@ -3381,6 +3870,10 @@
         if (fileCount === 0) {
           showToast("뇌심·검진수치 Raw 엑셀 형식을 인식하지 못했습니다.");
           return;
+        }
+
+        if (appState.db.patients.length > 0) {
+          await savePreMergeBackup("뇌심연동");
         }
 
         for (const rec of rawRecords) {
@@ -3486,10 +3979,10 @@
             continue;
           }
 
-          if (allowRegisterCvdHigh && getCvdRiskRank(cvdObj.riskLevel) > 0 && isCvdHighRisk(cvdObj)) {
+          if (allowRegisterCvdHigh && isCvdHighRisk(cvdObj)) {
             const uniqueSuffix = Math.random().toString(36).slice(2, 6);
             const pid = `${rawName}_${rrnInfo.birthYear || 0}_${rrnInfo.gender || ""}_${uniqueSuffix}`;
-            appState.db.patients.push({
+            const newCvdPatient = {
               id: pid,
               name: rawName,
               dept,
@@ -3508,20 +4001,50 @@
               cvd: cvdObj,
               exams: [],
               consults: []
-            });
+            };
+            let enrichedByHr = false;
+            if (Array.isArray(appState.hrSessionCache) && appState.hrSessionCache.length > 0 && rrnInfo.birthDate) {
+              const bName = splitNameSuffix(rawName).base;
+              const hrCands = appState.hrSessionCache.filter(h => h.baseName === bName && h.birthDate === rrnInfo.birthDate);
+              if (hrCands.length === 1) {
+                const h = hrCands[0];
+                if (h.name) newCvdPatient.name = h.name;
+                if (h.dept) { newCvdPatient.dept = h.dept; newCvdPatient.hrSynced = true; }
+                const hNormEmp = normalizeEmpNo(h.empNo);
+                if (hNormEmp) {
+                  const empTaken = appState.db.patients.some(pt => pt.empNo && normalizeEmpNo(pt.empNo) === hNormEmp);
+                  if (!empTaken) newCvdPatient.empNo = h.empNo;
+                }
+                if (!newCvdPatient.gender && h.gender) newCvdPatient.gender = h.gender;
+                if (h.position) newCvdPatient.position = h.position;
+                if (h.hireDate) newCvdPatient.hireDate = h.hireDate;
+                if (h.phone) newCvdPatient.phone = h.phone;
+                if (h.hasStatusCol || h.hasResignCol) {
+                  newCvdPatient.status = h.status;
+                  newCvdPatient.resignDate = h.status === "퇴직" ? (h.resignDate || "") : "";
+                }
+                newCvdPatient.profileUpdatedAt = new Date().toISOString();
+                enrichedByHr = true;
+                cvdHrAutoFilled++;
+              }
+            }
+            if (!enrichedByHr) cvdNeedHrCount++;
+            appState.db.patients.push(newCvdPatient);
             cvdAddedCount++;
           } else {
             skippedCount++;
           }
         }
 
-        markDirtyAndPersist(); renderPatientList(); renderRosterTab(); renderStatsTab();
+        markDirtyAndPersist(); renderPatientList(); renderRosterTab(); renderStatsTab(); renderDbTab();
         reportEl.className = "info-box info-box-success";
+        const hrAutoLine = cvdHrAutoFilled > 0 ? `<br>• 세션 인사캐시로 신규 인원 인사정보 자동보강: <strong>${cvdHrAutoFilled}명</strong>` : "";
+        const hrRetryLine = cvdNeedHrCount > 0 ? `<br>• <span style="color:var(--warn-text);">⚠ 미연동 신규 뇌심전용 <strong>${cvdNeedHrCount}명</strong>은 <strong>[2. 인사기록카드 연동]</strong>을 1회 추가 실행하면 사번·연락처·퇴직여부가 반영됩니다.</span>` : "";
         reportEl.innerHTML = `
           <strong>뇌심혈관·검진수치 보강 연동 완료 (${fileCount}개 파일 / ${totalRows}행)</strong><br>
           • 기존 유소견자 매칭·뇌심정보 결합: <strong>${matchedCount}명</strong> (수검일 보강 ${dateFilledCount}건, 생년월일 보강 ${birthFilledCount}건)<br>
           • <code>종합A</code> 추적대상 수치 보강: <strong>${measAddedCount}건</strong><br>
-          • 뇌심 고위험·조건부근무 신규 등록: <strong>${cvdAddedCount}명</strong> / 일반 정상 제외: <strong>${skippedCount}명</strong>
+          • 뇌심 고위험·조건부근무 신규 등록: <strong>${cvdAddedCount}명</strong> / 일반 정상 제외: <strong>${skippedCount}명</strong>${hrAutoLine}${hrRetryLine}
         `;
         reportEl.classList.remove("hidden");
         showToast(`뇌심·수치 보강 완료 (매칭 ${matchedCount}명 / 신규 ${cvdAddedCount}명)`);
@@ -3572,31 +4095,44 @@
             if (iName !== -1 && iEmp !== -1) {
               const prevNorm = r > 0 ? (rows[r - 1] || []).map(cleanHeaderCell) : [];
               const mergedNorm = norm.map((c, ci) => c || prevNorm[ci] || "");
+              const findPriorityCol = (exactTargets, includeTargets = [], excludeFn = null) => {
+                for (const t of exactTargets) {
+                  const idx = mergedNorm.findIndex((c, ci) => {
+                    if (excludeFn && excludeFn(c, ci)) return false;
+                    return c === t || c.toLowerCase() === t.toLowerCase();
+                  });
+                  if (idx !== -1) return idx;
+                }
+                for (const t of includeTargets) {
+                  const idx = mergedNorm.findIndex((c, ci) => {
+                    if (excludeFn && excludeFn(c, ci)) return false;
+                    return c.includes(t);
+                  });
+                  if (idx !== -1) return idx;
+                }
+                return -1;
+              };
               headerIdx = r; idxName = iName; idxEmp = iEmp;
-              idxHire = mergedNorm.findIndex(c => c.includes("입사일") || c.includes("입사년월") || c === "입사" || c.includes("채용일"));
-              idxResign = mergedNorm.findIndex((c, idx) =>
-                idx !== idxHire &&
-                !c.includes("입사") &&
-                !c.includes("입/") &&
-                !c.includes("입퇴") &&
-                (c.includes("퇴직일") || c.includes("퇴사일"))
+              idxHire = findPriorityCol(["입사일", "입사일자", "입사"], ["입사일", "입사년월", "채용일"]);
+              idxResign = findPriorityCol(
+                ["퇴직일", "퇴직일자", "퇴사일", "퇴사일자"],
+                ["퇴직일", "퇴사일"],
+                (c, ci) => ci === idxHire || c.includes("입사") || c.includes("입/") || c.includes("입퇴")
               );
-              idxStatus = mergedNorm.findIndex((c, idx) =>
-                idx !== idxResign &&
-                !c.includes("일") &&
-                !c.includes("사유") &&
-                (c.includes("재직") || c.includes("퇴직") || c.includes("퇴사") || c.includes("근무상태") || c === "상태")
+              idxStatus = findPriorityCol(
+                ["재직상태", "근무상태", "재직구분", "상태"],
+                ["재직", "퇴직", "퇴사", "근무상태"],
+                (c, ci) => ci === idxResign || c.includes("일") || c.includes("사유") || c.includes("금") || c.includes("연금")
               );
-              idxPos = mergedNorm.findIndex(c => c === "직책" || c === "직급" || c === "직위" || c.includes("직책"));
-              idxDept = mergedNorm.findIndex(c => c === "부서" || c === "공정" || c === "부서명" || c === "소속" || c.includes("부서"));
-              idxGender = mergedNorm.findIndex(c => c === "성별" || c.includes("성별"));
-              idxBirth = mergedNorm.findIndex(c => c.includes("생년월일") || c === "출생일" || c === "출생일자" || c === "생일");
-              idxRrn = mergedNorm.findIndex(c => c.includes("주민등록번호") || c.includes("주민번호"));
-              idxPhone = mergedNorm.findIndex(c =>
-                !c.includes("긴급") &&
-                !c.includes("비상") &&
-                !c.includes("자택") &&
-                (c.includes("휴대폰") || c.includes("핸드폰") || c.includes("휴대전화") || c.includes("이동전화") || c.includes("전화번호") || c.includes("연락처") || c === "전화" || c.toLowerCase() === "hp" || c.toLowerCase() === "h.p")
+              idxPos = findPriorityCol(["직책", "직급", "직위"], ["직책", "직급", "직위"]);
+              idxDept = findPriorityCol(["부서", "공정", "부서명", "소속"], ["부서", "공정", "소속"]);
+              idxGender = findPriorityCol(["성별"], ["성별"]);
+              idxBirth = findPriorityCol(["생년월일", "출생일", "출생일자", "생일"], ["생년월일"]);
+              idxRrn = findPriorityCol(["주민등록번호", "주민번호"], ["주민등록번호", "주민번호"]);
+              idxPhone = findPriorityCol(
+                ["휴대폰", "핸드폰", "휴대전화", "휴대폰번호", "핸드폰번호", "hp", "h.p", "전화번호", "연락처", "전화"],
+                ["휴대폰", "핸드폰", "휴대전화", "이동전화", "전화번호", "연락처"],
+                (c) => c.includes("긴급") || c.includes("비상") || c.includes("자택") || c.includes("내선")
               );
               break;
             }
@@ -3648,7 +4184,7 @@
             const empNoVal = String(row[idxEmp] || "").trim();
             const normEmp = normalizeEmpNo(empNoVal);
             const hrRec = {
-              empNo: empNoVal,
+              empNo: normEmp ? empNoVal : "",
               name,
               baseName: splitNameSuffix(name).base,
               dept: idxDept !== -1 ? String(row[idxDept] || "").trim() : "",
@@ -3661,16 +4197,19 @@
               status: isResigned ? "퇴직" : "재직",
               resignDate: finalResignDate,
               hasStatusCol: idxStatus !== -1,
+              hasResignCol: idxResign !== -1,
               sheetName
             };
 
             if (normEmp && empIndexMap.has(normEmp)) {
               const prevIdx = empIndexMap.get(normEmp);
               const existing = sessionHr[prevIdx];
+              const existingStatusRank = existing.hasStatusCol ? 2 : (existing.hasResignCol ? 1 : 0);
+              const hrStatusRank = hrRec.hasStatusCol ? 2 : (hrRec.hasResignCol ? 1 : 0);
               const shouldReplace =
-                (!existing.hasStatusCol && hrRec.hasStatusCol) ||
-                (existing.hasStatusCol === hrRec.hasStatusCol && existing.status === "퇴직" && hrRec.status === "재직") ||
-                (existing.hasStatusCol === hrRec.hasStatusCol && existing.status === hrRec.status && !existing.birthDate && Boolean(hrRec.birthDate));
+                (hrStatusRank > existingStatusRank) ||
+                (hrStatusRank === existingStatusRank && existing.status === "퇴직" && hrRec.status === "재직") ||
+                (hrStatusRank === existingStatusRank && existing.status === hrRec.status && !existing.birthDate && Boolean(hrRec.birthDate));
               const primary = shouldReplace ? hrRec : existing;
               const secondary = shouldReplace ? existing : hrRec;
               const mergedSheet = (primary.sheetName && secondary.sheetName && primary.sheetName !== secondary.sheetName)
@@ -3687,6 +4226,8 @@
                 birthYear: primary.birthYear || secondary.birthYear,
                 hireDate: primary.hireDate || secondary.hireDate,
                 phone: primary.phone || secondary.phone,
+                hasStatusCol: Boolean(primary.hasStatusCol || secondary.hasStatusCol),
+                hasResignCol: Boolean(primary.hasResignCol || secondary.hasResignCol),
                 resignDate: primary.status === "퇴직" ? (primary.resignDate || secondary.resignDate) : "",
                 sheetName: mergedSheet
               };
@@ -3703,6 +4244,10 @@
           reportEl.classList.remove("hidden");
           showToast("인사카드에서 '사원번호/성명' 열을 찾을 수 없습니다.");
           return;
+        }
+
+        if (appState.db.patients.length > 0) {
+          await savePreMergeBackup("인사연동");
         }
 
         appState.hrSessionCache = sessionHr;
@@ -4062,6 +4607,29 @@
         }
 
         const isBirthYearFar = (y1, y2) => Boolean(y1 > 0 && y2 > 0 && Math.abs(y1 - y2) >= 2);
+        const hrSyncNow = new Date().toISOString();
+        let hrModalSeq = 0;
+        let skipRemainingAmbiguous = false;
+
+        async function askHrChoice(headerHtml, candidates, opts) {
+          if (skipRemainingAmbiguous) return -1;
+          hrModalSeq++;
+          const taggedOpts = opts.concat([{
+            title: "이후 동명이인 확인 모두 건너뛰기",
+            sub: "남은 불확실 대상은 기존 정보를 유지하고 자동 매칭 대상만 계속 반영",
+            optionClass: "homonym-option-skip",
+            value: -2
+          }]);
+          const chosen = await askHomonymChoice(
+            buildEmrSummaryHtml(candidates.patient, `<div style="font-size:11.5px;font-weight:700;color:var(--primary);margin-bottom:4px;">동명이인·재입사 확인 (${hrModalSeq}건째)</div>${headerHtml}`, candidates.pool),
+            taggedOpts
+          );
+          if (chosen === -2) {
+            skipRemainingAmbiguous = true;
+            return -1;
+          }
+          return chosen;
+        }
 
         for (const p of appState.db.patients) {
           let match = null;
@@ -4094,12 +4662,9 @@
                 const reasonText = hasActiveRehire
                   ? "재입사 의심(구 사번 퇴직 + 동일 생년월일 재직 카드 발견)"
                   : "사번은 같으나 이름 또는 생년월일이 다름";
-                const chosenIdx = await askHomonymChoice(
-                  buildEmrSummaryHtml(
-                    p,
-                    `동명이인·재입사 확인 (${escapeHtml(reasonText)}): 일치하는 인사카드 대상을 선택해 주세요.`,
-                    candPool
-                  ),
+                const chosenIdx = await askHrChoice(
+                  `동명이인·재입사 확인 (${escapeHtml(reasonText)}): 일치하는 인사카드 대상을 선택해 주세요.`,
+                  { patient: p, pool: candPool },
                   opts
                 );
                 handledByModal = true;
@@ -4125,7 +4690,7 @@
                   const headerText = !birthOk
                     ? `EMR 등록자와 인사카드 생년월일이 다릅니다. 동일인인지 확인해 주세요.`
                     : `동명이인·재입사 확인: EMR 등록자 사번(${escapeHtml(p.empNo)})과 인사카드 사번(${escapeHtml(cand.empNo)})이 다릅니다. 동일인인지 확인해 주세요.`;
-                  const chosenIdx = await askHomonymChoice(buildEmrSummaryHtml(p, headerText, [cand]), opts);
+                  const chosenIdx = await askHrChoice(headerText, { patient: p, pool: [cand] }, opts);
                   if (chosenIdx !== -1) match = ranked[chosenIdx].h;
                   else skippedAmbiguous++;
                 }
@@ -4160,12 +4725,9 @@
                   } else {
                     // 보수적 처리: 자동 확정 불가 시 가능성 순(건너뛰기 최상단)으로 사용자 직접 선택
                     const { ranked, opts } = buildHrChoiceOptions(p, birthCompatible, pBirthYear, pNormEmp);
-                    const chosenIdx = await askHomonymChoice(
-                      buildEmrSummaryHtml(
-                        p,
-                        `동명이인 보수적 확인: 일치하는 인사카드 대상을 선택해 주세요.`,
-                        birthCompatible
-                      ),
+                    const chosenIdx = await askHrChoice(
+                      `동명이인 보수적 확인: 일치하는 인사카드 대상을 선택해 주세요.`,
+                      { patient: p, pool: birthCompatible },
                       opts
                     );
                     if (chosenIdx !== -1) match = ranked[chosenIdx].h;
@@ -4200,14 +4762,19 @@
             if (match.birthYear) p.estBirthYear = match.birthYear;
             if (match.hireDate) p.hireDate = match.hireDate;
             if (match.phone) p.phone = match.phone;
-            p.status = match.status;
-            p.resignDate = match.status === "퇴직" ? match.resignDate : "";
+            if (match.hasStatusCol || match.hasResignCol) {
+              p.status = match.status;
+              p.resignDate = match.status === "퇴직" ? match.resignDate : "";
+            }
+            p.profileUpdatedAt = hrSyncNow;
+            delete p.profileManualEdit;
+            delete p.profileEditedFields;
             updatedCount++;
             if (p.status === "퇴직") resignedCount++;
           }
         }
 
-        markDirtyAndPersist(); renderPatientList(); renderRosterTab();
+        markDirtyAndPersist(); renderPatientList(); renderRosterTab(); renderDbTab();
         reportEl.className = "info-box info-box-success";
         reportEl.innerHTML = `
           <strong>인사기록 보안 연동 완료 (주민번호·주소·긴급연락처·Email 폐기)</strong><br>
@@ -4232,8 +4799,11 @@
     }
 
     function renderHeader() {
-      const dirtyHtml = appState.dirty ? `<span class="dirty-dot" title="미저장 변경사항"></span>` : "";
-      document.getElementById("headerVersionInfo").innerHTML = `${formatVersion(appState.db.version)} · ${formatDateTimeShort(appState.db.updatedAt)} ${dirtyHtml}`;
+      const dirtyHtml = appState.dirty
+        ? `<span class="dirty-dot" title="${appState.versionPreBumped ? "병합 완료 · 통합 JSON 내보내기 필요" : "미저장 변경사항 · JSON 내보내기 권장"}"></span>`
+        : "";
+      const exportHint = appState.dirty && appState.versionPreBumped ? " · JSON 내보내기 필요" : "";
+      document.getElementById("headerVersionInfo").innerHTML = `${formatVersion(appState.db.version)} · ${formatDateTimeShort(appState.db.updatedAt)}${exportHint} ${dirtyHtml}`;
     }
 
     function getLatestConsultDate(p) {
@@ -4304,6 +4874,7 @@
           const matchesGrade = filterCtx.gradeFilters.some(gf => {
             if (gf === "D") return latestCodes.some(c => c.startsWith("D"));
             if (gf === "C") return latestCodes.some(c => c !== "CVD" && c.startsWith("C"));
+            if (gf === "R") return latestCodes.some(c => c.startsWith("R"));
             if (gf === "U") return latestCodes.some(c => c.startsWith("U"));
             if (gf === "A_CHECK") return isACheck;
             return false;
@@ -4345,9 +4916,10 @@
 
       const isCvdOnlyCard = !latest && isCvdOnly;
       const hasValidCvdRisk = Boolean(p.cvd && getCvdRiskRank(p.cvd.riskLevel) > 0);
-      const cvdBadgeHtml = isCvdTarget && hasValidCvdRisk
-        ? `<span class="badge badge-cvd-high">${escapeHtml(p.cvd.riskLevel)}</span>` +
-          (isCvdOnlyCard && p.cvd.workFitness && /조건부|중지|불가|휴직|전환/.test(p.cvd.workFitness)
+      const hasRestrictedWorkFit = Boolean(p.cvd && isCvdWorkFitRestricted(p.cvd));
+      const cvdBadgeHtml = isCvdTarget
+        ? (hasValidCvdRisk ? `<span class="badge badge-cvd-high">${escapeHtml(p.cvd.riskLevel)}</span>` : "") +
+          (hasRestrictedWorkFit && (isCvdOnlyCard || !hasValidCvdRisk)
             ? `<span class="badge badge-cvd-fit">${escapeHtml(p.cvd.workFitness)}</span>`
             : "")
         : "";
@@ -4523,8 +5095,7 @@
 
       appState.db.patients.forEach(p => {
         const rawDept = String(p.dept || "").trim();
-        const key = normalizeDept(rawDept);
-        if (!key) return;
+        const key = normalizeDept(rawDept) || DEPT_KEY_EMPTY;
 
         if (!groupMap.has(key)) {
           groupMap.set(key, {
@@ -4536,8 +5107,9 @@
           });
         }
         const g = groupMap.get(key);
-        g.labelCounts.set(rawDept, (g.labelCounts.get(rawDept) || 0) + 1);
-        if (p.hrSynced) g.hrLabels.add(rawDept);
+        const dispDept = rawDept || "부서미상";
+        g.labelCounts.set(dispDept, (g.labelCounts.get(dispDept) || 0) + 1);
+        if (p.hrSynced) g.hrLabels.add(dispDept);
 
         const isResigned = p.status === "퇴직";
         if (selStatus === "ACTIVE" && isResigned) return;
@@ -4559,6 +5131,8 @@
           if (repSev < 60) return;
         } else if (selGrade === "C") {
           if (repSev < 50 && !isActiveCvdOnly) return;
+        } else if (selGrade === "R") {
+          if (repSev < 40 && !isActiveCvdOnly) return;
         } else if (selGrade === "A_VERIFIED") {
           if (repSev < 20 && !isActiveCvdOnly) return;
         }
@@ -4579,7 +5153,7 @@
           return a[0].localeCompare(b[0], "ko");
         })[0][0];
 
-        const parentGroup = resolveDeptParentGroup(label, appState.db, compiledRules);
+        const parentGroup = g.key === DEPT_KEY_EMPTY ? DEPT_GROUP_OTHER : resolveDeptParentGroup(label, appState.db, compiledRules);
 
         return {
           key: g.key,
@@ -4614,7 +5188,7 @@
       if (!q) return tabFiltered;
       const qNorm = normalizeDept(q);
       const qLower = q.toLowerCase();
-      return tabFiltered.filter(g => g.key.includes(qNorm) || g.label.toLowerCase().includes(qLower) || matchesNameChoseong(g.label, q));
+      return tabFiltered.filter(g => (g.key !== DEPT_KEY_EMPTY && g.key.includes(qNorm)) || g.label.toLowerCase().includes(qLower) || matchesNameChoseong(g.label, q));
     }
 
     function renderRosterDeptGroupTabs(groups) {
@@ -4793,16 +5367,18 @@
           ? `<span class="dept-group-tag">${escapeHtml(getDeptGroupTabLabel(g.parentGroup))}</span>`
           : "";
         if (isEditMode) {
-          const groupOpts = [...activeParentGroups, DEPT_GROUP_OTHER]
-            .map(optKey => `<option value="${escapeHtml(optKey)}" ${g.parentGroup === optKey ? "selected" : ""}>${escapeHtml(getDeptGroupTabLabel(optKey))}</option>`)
-            .join("");
+          const groupCtrlHtml = g.key === DEPT_KEY_EMPTY
+            ? `<span class="dept-group-tag">기타 고정</span>`
+            : `<select class="dept-group-inline-select" data-dept-key="${escapeHtml(g.key)}" data-dept-label="${escapeHtml(g.label)}" aria-label="상위 그룹 변경">${[...activeParentGroups, DEPT_GROUP_OTHER]
+                .map(optKey => `<option value="${escapeHtml(optKey)}" ${g.parentGroup === optKey ? "selected" : ""}>${escapeHtml(getDeptGroupTabLabel(optKey))}</option>`)
+                .join("")}</select>`;
           return `
             <div class="dept-check-row ${checked ? "checked" : ""}" data-dept-key="${escapeHtml(g.key)}">
               <label style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;cursor:pointer;">
                 <input type="checkbox" class="roster-checkbox dept-row-check" value="${escapeHtml(g.key)}" ${checked ? "checked" : ""}>
                 <span class="dept-check-name">${escapeHtml(g.label)}</span>
               </label>
-              <select class="dept-group-inline-select" data-dept-key="${escapeHtml(g.key)}" data-dept-label="${escapeHtml(g.label)}" aria-label="상위 그룹 변경">${groupOpts}</select>
+              ${groupCtrlHtml}
               ${badgeHtml}
             </div>
           `;
@@ -4835,7 +5411,7 @@
             const key = sel.getAttribute("data-dept-key");
             const rowLabel = sel.getAttribute("data-dept-label") || key;
             const nextGrp = sel.value;
-            if (!key) return;
+            if (!key || key === DEPT_KEY_EMPTY) return;
             const { deptGroups, deptGroupMap } = ensureDbDeptHierarchy(appState.db);
             const ruleMatched = matchDeptRuleOnly(rowLabel, compileDeptRules(appState.db));
             if (deptGroups.includes(nextGrp)) {
@@ -4966,7 +5542,9 @@
         const ruleMatched = matchDeptRuleOnly(k, savedCompiled) || DEPT_GROUP_OTHER;
         if (ruleMatched === v) delete appState.db.deptGroupMap[k];
       });
-      appState.db.deptConfigUpdatedAt = new Date().toISOString();
+      const deptRulesNow = new Date().toISOString();
+      appState.db.deptRulesUpdatedAt = deptRulesNow;
+      appState.db.deptConfigUpdatedAt = deptRulesNow;
       markDirtyAndPersist();
       renderDbDeptHierarchySummary();
       renderRosterTab();
@@ -5011,7 +5589,9 @@
           appState.db.deptGroups = [];
           appState.db.deptRules = {};
           appState.db.deptGroupMap = {};
-          appState.db.deptConfigUpdatedAt = new Date().toISOString();
+          const deptClearNow = new Date().toISOString();
+          appState.db.deptRulesUpdatedAt = deptClearNow;
+          appState.db.deptConfigUpdatedAt = deptClearNow;
           appState.rosterDeptGroupEditMode = false;
           const textarea = document.getElementById("deptHierarchyTextarea");
           if (textarea) textarea.value = "";
@@ -5172,8 +5752,8 @@
         if (selStatus === "ACTIVE" && isResigned) return;
         if (selStatus === "RESIGNED" && !isResigned) return;
         if (appState.rosterSelectedDepts && appState.rosterSelectedDepts.size > 0) {
-          const pNormDept = normalizeDept(p.dept);
-          if (!pNormDept || !appState.rosterSelectedDepts.has(pNormDept)) return;
+          const pNormDept = normalizeDept(p.dept) || DEPT_KEY_EMPTY;
+          if (!appState.rosterSelectedDepts.has(pNormDept)) return;
         }
         if (selTarget === "EXAM_ONLY" && isPatientCvdOnly(p)) return;
         if (selTarget === "CVD_HIGH" && !isCvdHighRisk(p.cvd)) return;
@@ -5193,6 +5773,8 @@
           if (repSev < 60) return;
         } else if (selGrade === "C") {
           if (repSev < 50 && !isActiveCvdOnly) return;
+        } else if (selGrade === "R") {
+          if (repSev < 40 && !isActiveCvdOnly) return;
         } else if (selGrade === "A_VERIFIED") {
           if (repSev < 20 && !isActiveCvdOnly) return;
         }
@@ -5256,8 +5838,12 @@
                   : Array.from(new Set((r.latestExam.findings || []).flatMap(f => f.codes || []))).map(renderCodeBadge).join(""))
           : "";
         const hasValidCvdRisk = Boolean(p.cvd && getCvdRiskRank(p.cvd.riskLevel) > 0);
-        const rosterCvdBadge = isCvdHighRisk(p.cvd) && hasValidCvdRisk
-          ? `<span class="badge badge-cvd-high">${escapeHtml(p.cvd.riskLevel)}</span>`
+        const hasRestrictedWorkFit = Boolean(p.cvd && isCvdWorkFitRestricted(p.cvd));
+        const rosterCvdBadge = isCvdHighRisk(p.cvd)
+          ? (hasValidCvdRisk ? `<span class="badge badge-cvd-high">${escapeHtml(p.cvd.riskLevel)}</span>` : "") +
+            (hasRestrictedWorkFit && (isCvdOnlyRow || !hasValidCvdRisk)
+              ? `<span class="badge badge-cvd-fit">${escapeHtml(p.cvd.workFitness)}</span>`
+              : "")
           : (isCvdOnlyRow
               ? (hasValidCvdRisk
                   ? `<span class="badge badge-neutral">${escapeHtml(p.cvd.riskLevel)}</span>`
@@ -5611,8 +6197,10 @@
         return { itemName, records, latestIsAbnormal };
       }).sort((a, b) => (b.latestIsAbnormal - a.latestIsAbnormal) || (b.records.length - a.records.length));
 
+      const HIGHER_IS_BETTER_ITEMS = new Set(["HDL콜레스테롤", "혈색소(Hb)", "신사구체여과율(eGFR)"]);
       container.innerHTML = sortedItems.map(({ itemName, records }) => {
         const numRecords = records.filter(r => r.numValue !== null);
+        const higherIsBetter = HIGHER_IS_BETTER_ITEMS.has(itemName);
         let deltaHtml = "";
         if (numRecords.length === 1) {
           deltaHtml = `<span class="trend-delta delta-same">단일 측정</span>`;
@@ -5621,9 +6209,9 @@
           if (diff === undefined || diff === null) {
             deltaHtml = "";
           } else if (diff > 0) {
-            deltaHtml = `<span class="trend-delta delta-up">▲ +${diff}</span>`;
+            deltaHtml = `<span class="trend-delta ${higherIsBetter ? "delta-down" : "delta-up"}">▲ +${diff}</span>`;
           } else if (diff < 0) {
-            deltaHtml = `<span class="trend-delta delta-down">▼ ${diff}</span>`;
+            deltaHtml = `<span class="trend-delta ${higherIsBetter ? "delta-up" : "delta-down"}">▼ ${diff}</span>`;
           } else {
             deltaHtml = `<span class="trend-delta delta-same">─ 변화없음</span>`;
           }
@@ -6219,7 +6807,8 @@
         document.getElementById("editPName").focus();
         return;
       }
-      const empVal = document.getElementById("editPEmpNo").value.trim();
+      const rawEmpVal = document.getElementById("editPEmpNo").value.trim();
+      const empVal = normalizeEmpNo(rawEmpVal) ? rawEmpVal : "";
       const deptVal = document.getElementById("editPDept").value.trim();
       const posVal = document.getElementById("editPPosition").value.trim();
       const genderVal = document.getElementById("editPGender").value;
@@ -6229,25 +6818,63 @@
       const statusVal = document.getElementById("editPStatus").value === "퇴직" ? "퇴직" : "재직";
       const resignVal = statusVal === "퇴직" ? document.getElementById("editPResignDate").value : "";
 
-      p.name = nameVal;
-      p.empNo = empVal;
-      p.dept = deptVal;
-      if (deptVal) p.hrSynced = true;
-      p.position = posVal;
-      p.gender = genderVal;
-      p.birthDate = birthVal;
-      if (/^\d{4}/.test(birthVal)) p.estBirthYear = Number(birthVal.slice(0, 4));
-      p.hireDate = hireVal;
-      p.phone = phoneVal;
-      p.status = statusVal;
-      p.resignDate = resignVal;
+      const applyEditPatientInfo = () => {
+        const changedFields = [];
+        if (nameVal !== (p.name || "")) changedFields.push("name");
+        if (empVal !== (p.empNo || "")) changedFields.push("empNo");
+        if (deptVal !== (p.dept || "")) changedFields.push("dept");
+        if (posVal !== (p.position || "")) changedFields.push("position");
+        if (genderVal !== (p.gender || "")) changedFields.push("gender");
+        if (birthVal !== (p.birthDate || "")) changedFields.push("birthDate");
+        if (hireVal !== (p.hireDate || "")) changedFields.push("hireDate");
+        if (phoneVal !== (p.phone || "")) changedFields.push("phone");
+        if (statusVal !== (p.status || "재직")) changedFields.push("status");
+        if (resignVal !== (p.resignDate || "")) changedFields.push("resignDate");
 
-      markDirtyAndPersist();
-      renderPatientDetail();
-      renderPatientList();
-      renderRosterTab();
-      closeEditPatientModal();
-      showToast("기본정보가 수정되었습니다.");
+        if (changedFields.length === 0) {
+          closeEditPatientModal();
+          showToast("변경된 내용이 없습니다.");
+          return;
+        }
+
+        p.name = nameVal;
+        p.empNo = empVal;
+        p.dept = deptVal;
+        if (changedFields.includes("dept") && deptVal) p.hrSynced = true;
+        p.position = posVal;
+        p.gender = genderVal;
+        p.birthDate = birthVal;
+        if (/^\d{4}/.test(birthVal)) p.estBirthYear = Number(birthVal.slice(0, 4));
+        p.hireDate = hireVal;
+        p.phone = phoneVal;
+        p.status = statusVal;
+        p.resignDate = resignVal;
+        p.profileUpdatedAt = new Date().toISOString();
+        p.profileManualEdit = true;
+        const prevEdited = Array.isArray(p.profileEditedFields) ? p.profileEditedFields : [];
+        p.profileEditedFields = Array.from(new Set([...prevEdited, ...changedFields]));
+
+        markDirtyAndPersist();
+        renderPatientDetail();
+        renderPatientList();
+        renderRosterTab();
+        closeEditPatientModal();
+        showToast("기본정보가 수정되었습니다.");
+      };
+
+      const normEmpVal = normalizeEmpNo(empVal);
+      if (normEmpVal) {
+        const dupEmp = appState.db.patients.find(x => x.id !== p.id && x.empNo && normalizeEmpNo(x.empNo) === normEmpVal);
+        if (dupEmp) {
+          openConfirm(
+            `사번 "${empVal}"은(는) 이미 등록된 수검자(${dupEmp.name} · ${dupEmp.dept || "부서미상"})와 중복됩니다. 그래도 저장하시겠습니까?`,
+            applyEditPatientInfo,
+            { okText: "저장", okClass: "btn btn-primary btn-sm" }
+          );
+          return;
+        }
+      }
+      applyEditPatientInfo();
     }
 
     const DEFAULT_CONSULT_QUICK_PHRASES = [
@@ -6372,9 +6999,17 @@
           document.getElementById("editingConsultId").value = t.consultId;
           document.getElementById("consultDate").value = t.date;
           renderAuthorSelect(t.author);
-          document.getElementById("consultContent").value = t.content;
+          const ta = document.getElementById("consultContent");
+          ta.value = t.content;
           document.getElementById("btnSaveConsult").textContent = "상담 수정 저장";
           document.getElementById("btnCancelEdit").classList.remove("hidden");
+          const card = document.getElementById("consultFormCard");
+          if (card) {
+            card.classList.add("is-editing");
+            card.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+          ta.focus();
+          showToast("상담 수정 모드입니다. 내용을 수정한 뒤 저장하세요.");
         });
       });
       el.querySelectorAll(".btn-del-c").forEach(btn => {
@@ -6382,6 +7017,10 @@
           const cid = btn.getAttribute("data-cid");
           openConfirm("이 상담 기록을 삭제하시겠습니까?", () => {
             p.consults = p.consults.filter(x => x.consultId !== cid);
+            ensureDbDeletedConsults(appState.db)[cid] = new Date().toISOString();
+            if (document.getElementById("editingConsultId")?.value === cid) {
+              resetConsultForm();
+            }
             markDirtyAndPersist(); renderConsultList(p); showToast("상담 기록 삭제됨");
           });
         });
@@ -6395,6 +7034,25 @@
       document.getElementById("consultContent").value = "";
       document.getElementById("btnSaveConsult").textContent = "상담 저장";
       document.getElementById("btnCancelEdit").classList.add("hidden");
+      const card = document.getElementById("consultFormCard");
+      if (card) card.classList.remove("is-editing");
+    }
+
+    function hasUnsavedConsultDraft() {
+      const detailEl = document.getElementById("viewDetail");
+      if (!detailEl || detailEl.classList.contains("hidden")) return false;
+      const ta = document.getElementById("consultContent");
+      const val = (ta ? ta.value : "").trim();
+      const editId = document.getElementById("editingConsultId")?.value || "";
+      if (!editId) return Boolean(val);
+      const p = appState.db.patients.find(x => x.id === appState.selectedPatientId);
+      const t = p && Array.isArray(p.consults) ? p.consults.find(c => c.consultId === editId) : null;
+      if (!t) return Boolean(val);
+      const dateVal = document.getElementById("consultDate")?.value || "";
+      const authorVal = document.getElementById("consultAuthor")?.value || "";
+      return val !== String(t.content || "").trim()
+        || dateVal !== String(t.date || "")
+        || authorVal !== String(t.author || "");
     }
 
     function saveConsult() {
@@ -6405,7 +7063,9 @@
       const content = document.getElementById("consultContent").value.trim();
       const editId = document.getElementById("editingConsultId").value;
       if (!date || !content) { showToast("상담 날짜와 내용을 모두 입력해 주세요."); return; }
-      try { localStorage.setItem(AUTHOR_KEY, author); } catch (e) {}
+      if (!editId) {
+        try { localStorage.setItem(AUTHOR_KEY, author); } catch (e) {}
+      }
       if (!p.consults) p.consults = [];
       const now = new Date().toISOString();
       if (editId) {
@@ -6414,6 +7074,7 @@
           if (!t.createdAt) t.createdAt = t.updatedAt || now;
           t.date = date; t.author = author; t.content = content; t.updatedAt = now;
         }
+        delete ensureDbDeletedConsults(appState.db)[editId];
         showToast("상담 기록이 수정되었습니다.");
       } else {
         p.consults.push({ consultId: `C_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, date, author, content, createdAt: now, updatedAt: now });
@@ -6425,20 +7086,38 @@
     function renderStatsTab() {
       const yearSel = document.getElementById("statsYearSelect");
       const typeSel = document.getElementById("statsTypeSelect");
-      const years = Array.from(new Set(appState.db.patients.flatMap(p => getSortedExamsDesc(p).map(ex => String(ex.year))))).sort((a, b) => b - a);
+      const statusSel = document.getElementById("statsStatusSelect");
+      const years = Array.from(new Set(appState.db.patients.flatMap(p => {
+        const list = getSortedExamsDesc(p).map(ex => String(ex.year));
+        if (isPatientCvdOnly(p)) {
+          const cy = getPatientCvdYear(p);
+          if (cy) list.push(cy);
+        }
+        return list;
+      }))).filter(Boolean).sort((a, b) => Number(b) - Number(a));
       const prevY = yearSel.value || years[0] || "ALL";
       yearSel.innerHTML = years.map(y => `<option value="${y}">${y}년</option>`).join("") + `<option value="ALL">전체 연도</option>`;
       yearSel.value = (prevY === "ALL" || years.includes(prevY)) ? prevY : (years[0] || "ALL");
 
-      const selYear = yearSel.value, selType = typeSel.value;
+      const selYear = yearSel.value, selType = typeSel.value, selStatus = (statusSel && statusSel.value) || "ALL";
       let cntPatients = 0, cntFindings = 0, cntACheck = 0;
-      const codeCounts = { D2: 0, DN: 0, D: 0, R: 0, C2: 0, CN: 0, C: 0, U: 0, "종합A": 0 };
+      const codeCounts = { D2: 0, DN: 0, D: 0, R: 0, C2: 0, CN: 0, C: 0, U: 0, "종합A": 0, "뇌심전용": 0 };
       const findingCounts = {};
 
       appState.db.patients.forEach(p => {
+        const isResigned = p.status === "퇴직";
+        if (selStatus === "ACTIVE" && isResigned) return;
+        if (selStatus === "RESIGNED" && !isResigned) return;
         const matchedExams = getSortedExamsDesc(p).filter(ex => (selYear === "ALL" || String(ex.year) === selYear) && (selType === "ALL" || ex.examType === selType));
-        if (matchedExams.length === 0) return;
+        const isCvdOnlyMatch = matchedExams.length === 0 && selType === "ALL" && isPatientCvdOnly(p) && (selYear === "ALL" || getPatientCvdYear(p) === selYear);
+        if (matchedExams.length === 0 && !isCvdOnlyMatch) return;
         cntPatients++;
+        if (isCvdOnlyMatch) {
+          codeCounts["뇌심전용"]++;
+          const label = (p.cvd && (p.cvd.riskLevel || p.cvd.workFitness)) || "뇌심평가";
+          findingCounts[`[뇌심전용] ${label}`] = (findingCounts[`[뇌심전용] ${label}`] || 0) + 1;
+          return;
+        }
         matchedExams.forEach(ex => {
           if (isNormalExamStatus(ex.status)) {
             cntACheck++; codeCounts["종합A"]++; return;
@@ -6461,15 +7140,17 @@
         ? `<div style="font-size:13px;color:#64748b;">표시할 데이터가 없습니다.</div>`
         : visibleCodes.map(([code, val]) => {
             const pct = Math.round((val / maxCodeVal) * 100);
-            const color = code.startsWith("D")
-              ? "#dc2626"
-              : code.startsWith("R")
-                ? "#ea580c"
-                : code.startsWith("C")
-                  ? "#d97706"
-                  : code.startsWith("U")
-                    ? "#64748b"
-                    : "#1d4ed8";
+            const color = code === "뇌심전용"
+              ? "#be185d"
+              : code.startsWith("D")
+                ? "#dc2626"
+                : code.startsWith("R")
+                  ? "#ea580c"
+                  : code.startsWith("C")
+                    ? "#d97706"
+                    : code.startsWith("U")
+                      ? "#64748b"
+                      : "#1d4ed8";
             return `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(code)}</span><span>${val}건</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div></div>`;
           }).join("");
 
@@ -6492,17 +7173,30 @@
     }
     function exportAllCsv() {
       const selYear = document.getElementById("statsYearSelect").value, selType = document.getElementById("statsTypeSelect").value;
+      const selStatus = (document.getElementById("statsStatusSelect") && document.getElementById("statsStatusSelect").value) || "ALL";
       const rows = [["검진연도", "수검일", "검진구분", "재직상태", "부서", "성명", "생년월일", "사번", "입사일자", "전화번호", "현재나이", "뇌심판정", "뇌심업무적합", "건강구분", "이상항목", "검진소견", "사후관리소견서", "상담건수", "최근상담"].map(toCsvCell).join(",")];
       appState.db.patients.forEach(p => {
+        const isResigned = p.status === "퇴직";
+        if (selStatus === "ACTIVE" && isResigned) return;
+        if (selStatus === "RESIGNED" && !isResigned) return;
         const consults = (p.consults || []).slice().sort((a, b) => b.date.localeCompare(a.date));
         const lastC = consults[0] ? `[${consults[0].date} ${consults[0].author}] ${consults[0].content}` : "";
         const cvdRisk = (p.cvd && p.cvd.riskLevel) || "";
         const cvdFit = (p.cvd && p.cvd.workFitness) || "";
-        getSortedExamsDesc(p).filter(ex => (selYear === "ALL" || String(ex.year) === selYear) && (selType === "ALL" || ex.examType === selType)).forEach(ex => {
-          (ex.findings || []).forEach(f => {
-            rows.push([ex.year, ex.examDate || "", ex.examType, p.status, p.dept, p.name, getBirthDisplay(p), p.empNo, p.hireDate || "", p.phone || "", getCurrentAge(p), cvdRisk, cvdFit, (f.codes || []).join("/"), (f.tests || []).join(" | "), f.finding, f.followup, consults.length, lastC].map(toCsvCell).join(","));
+        const matchedExams = getSortedExamsDesc(p).filter(ex => (selYear === "ALL" || String(ex.year) === selYear) && (selType === "ALL" || ex.examType === selType));
+        if (matchedExams.length > 0) {
+          matchedExams.forEach(ex => {
+            (ex.findings || []).forEach(f => {
+              rows.push([ex.year, ex.examDate || "", ex.examType, p.status, p.dept, p.name, getBirthDisplay(p), p.empNo, p.hireDate || "", p.phone || "", getCurrentAge(p), cvdRisk, cvdFit, (f.codes || []).join("/"), (f.tests || []).join(" | "), f.finding, f.followup, consults.length, lastC].map(toCsvCell).join(","));
+            });
           });
-        });
+        } else if (selType === "ALL" && isPatientCvdOnly(p) && (selYear === "ALL" || getPatientCvdYear(p) === selYear)) {
+          const cy = getPatientCvdYear(p) || "";
+          const cDate = (p.cvd && p.cvd.examDate) || "";
+          const cFactors = (p.cvd && p.cvd.factors) || "";
+          const cPlan = [p.cvd && p.cvd.bpEval, p.cvd && p.cvd.bpStrategy, p.cvd && p.cvd.lipidStrategy].filter(Boolean).join(" / ");
+          rows.push([cy, cDate, "뇌심평가", p.status, p.dept, p.name, getBirthDisplay(p), p.empNo, p.hireDate || "", p.phone || "", getCurrentAge(p), cvdRisk, cvdFit, "뇌심전용", cFactors, cvdRisk || cvdFit || "뇌심평가", cPlan, consults.length, lastC].map(toCsvCell).join(","));
+        }
       });
       downloadFile(`EMR_통합보고서_${selYear}_${formatDateYYYYMMDD(new Date()).replace(/-/g, "")}.csv`, "\uFEFF" + rows.join("\r\n"), "text/csv;charset=utf-8;");
       showToast("통합 보고서 CSV 저장 완료");
@@ -6535,7 +7229,8 @@
       if (recentSel) recentSel.value = String(getRecentConsultPreviewCount());
       if (sumEl) {
         const cnt = appState.db.patients.filter(p => isCvdHighRisk(p.cvd)).length;
-        sumEl.innerHTML = `<strong>적용 기준:</strong> ${lvlLabel}${incFit ? " + 조건부근무·업무제한 포함" : " (업무적합 별도 제외)"}<br><strong>현재 해당 인원:</strong> ${cnt}명`;
+        const dbSyncTag = (appState.db && (appState.db.cvdMinLevel || typeof appState.db.cvdIncludeWorkFit === "boolean")) ? " · 암호화 DB 포함(팀 동기화)" : "";
+        sumEl.innerHTML = `<strong>적용 기준:</strong> ${lvlLabel}${incFit ? " + 조건부근무·업무제한 포함" : " (업무적합 별도 제외)"}${dbSyncTag}<br><strong>현재 해당 인원:</strong> ${cnt}명`;
       }
       if (syncHintEl) {
         syncHintEl.textContent = `현재 기준: ${lvlLabel}${incFit ? " + 업무제한 포함" : ""} ([설정 > 검색 설정]에서 변경)`;
@@ -6569,73 +7264,780 @@
       } else if (appState.storageEngine === "localstorage" && dbBytes >= 3.5 * 1024 * 1024) {
         warnHtml = `<div class="storage-warn-banner">⚠ localStorage 용량 한계(5MB)에 가까워졌습니다 (${formatByteSize(dbBytes)}). 주기적으로 암호화 JSON 백업을 권장합니다.</div>`;
       }
+      const statusLabel = appState.dirty
+        ? (appState.versionPreBumped ? "(병합 완료 · 통합 JSON 내보내기 필요)" : "(미저장 변경사항 있음 · JSON 내보내기 권장)")
+        : "(JSON 최신 저장됨)";
       document.getElementById("dbStatusBox").innerHTML =
-        `<div><strong>버전:</strong> ${formatVersion(appState.db.version)} ${appState.dirty ? "(미저장 변경사항 있음)" : "(최신 저장됨)"}</div>` +
+        `<div><strong>버전:</strong> ${formatVersion(appState.db.version)} ${statusLabel}</div>` +
         `<div><strong>최종 갱신:</strong> ${formatDateTimeShort(appState.db.updatedAt)}</div>` +
         `<div><strong>수검자:</strong> ${appState.db.patients.length}명 · <strong>누적 상담:</strong> ${totalC}건</div>` +
         `<div><strong>자동저장소:</strong> ${escapeHtml(engineLabel)} · <strong>DB 크기:</strong> ${formatByteSize(dbBytes)}</div>` +
-        (appState.storageQuotaInfo ? `<div style="font-size:12px;color:#64748b;margin-top:2px;">${escapeHtml(appState.storageQuotaInfo)}</div>` : "") +
+        (appState.storageQuotaInfo || appState.storagePersisted === true
+          ? `<div style="font-size:12px;color:#64748b;margin-top:2px;">${escapeHtml(appState.storageQuotaInfo)}${appState.storagePersisted === true ? (appState.storageQuotaInfo ? " · 영구저장 보호됨" : "영구저장 보호됨") : ""}</div>`
+          : "") +
         warnHtml;
+      renderUndoBackupButton();
       renderDbAuthorsSummary();
       renderDbDeptHierarchySummary();
       renderSearchSettingsPanel();
       switchSettingsSubtab(appState.settingsSubTab);
     }
 
-    async function saveDbJson() {
+    async function exportDbJson(mode = "full") {
+      if (!window.crypto || !window.crypto.subtle) {
+        showToast("현재 환경(비보안 HTTP 등)에서는 암호화 기능을 사용할 수 없습니다.");
+        return;
+      }
       const pwdInput = document.getElementById("dbPasswordInput");
+      const pwdConfirmInput = document.getElementById("dbPasswordConfirmInput");
       const pwd = pwdInput.value.trim();
+      const pwdConfirm = pwdConfirmInput ? pwdConfirmInput.value.trim() : pwd;
       if (!pwd) {
         showToast("보안을 위해 암호화 비밀번호를 반드시 입력해 주세요.");
         pwdInput.focus();
         return;
       }
-
-      if (appState.dirty) { appState.db.version = (appState.db.version || 1) + 1; appState.dirty = false; }
-      appState.db.updatedAt = new Date().toISOString();
-      saveToLocalStorage(); renderHeader(); renderDbTab();
-
-      let payloadToSave;
-      try { payloadToSave = await encryptDbPayload(appState.db, pwd); }
-      catch (err) { showToast("암호화 중 오류가 발생했습니다."); return; }
+      if (!pwdConfirm) {
+        showToast("오타 방지를 위해 비밀번호 확인을 한 번 더 입력해 주세요.");
+        if (pwdConfirmInput) pwdConfirmInput.focus();
+        return;
+      }
+      if (pwd !== pwdConfirm) {
+        showToast("비밀번호와 비밀번호 확인이 일치하지 않습니다.");
+        if (pwdConfirmInput) pwdConfirmInput.focus();
+        return;
+      }
 
       const rawAuthor = getActiveDefaultAuthor();
       const safeAuthor = rawAuthor.replace(/[\\/:*?"<>|\s]+/g, "").slice(0, 20);
-      const fname = `EMR_통합DB_${formatDateTimeCompact(new Date())}${safeAuthor ? "_" + safeAuthor : ""}_${formatVersion(appState.db.version)}.json`;
-      downloadFile(fname, JSON.stringify(payloadToSave, null, 2), "application/json;charset=utf-8;");
-      showToast(`${fname} (AES-256 암호화 저장 완료)`);
+      const deletedConsults = ensureDbDeletedConsults(appState.db);
+      const nowIso = new Date().toISOString();
+      let payloadObj;
+      let fname;
+      let successMsg;
+      let nextVersion = appState.db.version || 1;
+
+      if (mode === "consult_delta") {
+        const deltaPatients = [];
+        let deltaConsultCount = 0;
+        appState.db.patients.forEach(p => {
+          if (!Array.isArray(p.consults) || p.consults.length === 0) return;
+          deltaConsultCount += p.consults.length;
+          deltaPatients.push({
+            id: p.id,
+            name: p.name,
+            dept: p.dept || "",
+            empNo: p.empNo || "",
+            birthDate: p.birthDate || "",
+            estBirthYear: p.estBirthYear || 0,
+            gender: p.gender || "",
+            consults: JSON.parse(JSON.stringify(p.consults))
+          });
+        });
+        const delCount = Object.keys(deletedConsults).length;
+        if (deltaPatients.length === 0 && delCount === 0) {
+          showToast("내보낼 상담 기록(또는 삭제 내역)이 없습니다.");
+          return;
+        }
+        payloadObj = {
+          exportType: "consult_delta",
+          version: nextVersion,
+          baseVersion: nextVersion,
+          updatedAt: nowIso,
+          lastExportedBy: rawAuthor,
+          deletedConsults: JSON.parse(JSON.stringify(deletedConsults)),
+          patients: deltaPatients
+        };
+        fname = `EMR_상담변경분_${formatDateTimeCompact(new Date())}${safeAuthor ? "_" + safeAuthor : ""}_${formatVersion(nextVersion)}.json`;
+        successMsg = `${fname} 저장 완료 (${deltaPatients.length}명 · 상담 ${deltaConsultCount}건${delCount > 0 ? ` · 삭제 ${delCount}건` : ""})`;
+      } else {
+        if (appState.dirty && !appState.versionPreBumped) nextVersion = (appState.db.version || 1) + 1;
+        syncLegacyAuthorsToDb(appState.db);
+        ensureDbCvdConfig(appState.db);
+        if (!appState.db.cvdMinLevel) appState.db.cvdMinLevel = getCvdMinLevel();
+        if (appState.db.cvdIncludeWorkFit === null) appState.db.cvdIncludeWorkFit = getCvdIncludeWorkFit();
+        payloadObj = Object.assign({}, appState.db, {
+          version: nextVersion,
+          updatedAt: nowIso,
+          lastExportedBy: rawAuthor
+        });
+        fname = `EMR_통합DB_${formatDateTimeCompact(new Date())}${safeAuthor ? "_" + safeAuthor : ""}_${formatVersion(nextVersion)}.json`;
+        successMsg = `${fname} (AES-256 암호화 저장 완료)`;
+      }
+
+      let payloadToSave;
+      try { payloadToSave = await encryptDbPayload(payloadObj, pwd); }
+      catch (err) { showToast("암호화 중 오류가 발생했습니다."); return; }
+
+      if (mode !== "consult_delta") {
+        appState.db.version = nextVersion;
+        appState.db.updatedAt = nowIso;
+        appState.db.lastExportedBy = rawAuthor;
+        appState.dirty = false;
+        appState.versionPreBumped = false;
+        saveNeedsExportState();
+        saveToLocalStorage(); renderHeader(); renderDbTab();
+      }
+
+      const jsonText = JSON.stringify(payloadToSave, null, 2);
+      downloadFile(fname, jsonText, "application/json;charset=utf-8;");
+      showToast(mode === "consult_delta" ? `${successMsg} (${formatByteSize(new Blob([jsonText]).size)})` : successMsg);
     }
 
-    async function parseIncomingDbFile(file) {
-      const parsed = JSON.parse(await file.text());
-      if (parsed && parsed.encrypted) {
-        const pwd = await askPasswordModal(`암호화된 파일(${file.name})을 열기 위해 비밀번호를 입력하세요.`);
-        if (pwd === null) return null;
-        return await decryptDbPayload(parsed, pwd);
+    async function decryptIncomingDbFile(file, cachedPassword = null) {
+      let parsed;
+      try {
+        parsed = JSON.parse(await file.text());
+      } catch (e) {
+        return { ok: false, status: "invalid", error: "JSON 형식이 올바르지 않습니다." };
       }
-      return parsed;
+      if (!parsed || typeof parsed !== "object") {
+        return { ok: false, status: "invalid", error: "올바른 EMR DB 파일이 아닙니다." };
+      }
+      if (!parsed.encrypted) {
+        if (!Array.isArray(parsed.patients)) {
+          return { ok: false, status: "invalid", error: "수검자 목록이 없는 잘못된 DB 파일입니다." };
+        }
+        return { ok: true, db: parsed, usedPassword: cachedPassword };
+      }
+      if (cachedPassword) {
+        try {
+          const dec = await decryptDbPayload(parsed, cachedPassword);
+          if (dec && Array.isArray(dec.patients)) {
+            return { ok: true, db: dec, usedPassword: cachedPassword };
+          }
+        } catch (e) {}
+      }
+      let promptPrefix = "";
+      while (true) {
+        const pwd = await askPasswordModal(`${promptPrefix}암호화된 파일(${file.name})을 열기 위해 비밀번호를 입력하세요.`);
+        if (pwd === null) {
+          return { ok: false, status: "cancelled", error: "비밀번호 입력 취소" };
+        }
+        const candidates = [pwd];
+        const trimmed = pwd.trim();
+        if (trimmed && trimmed !== pwd) candidates.push(trimmed);
+        let decryptedOk = null;
+        let usedCandidate = pwd;
+        for (const cand of candidates) {
+          try {
+            const dec = await decryptDbPayload(parsed, cand);
+            if (!dec || !Array.isArray(dec.patients)) {
+              return { ok: false, status: "invalid", error: "복호화 후 DB 구조가 올바르지 않습니다." };
+            }
+            decryptedOk = dec;
+            usedCandidate = cand;
+            break;
+          } catch (e) {}
+        }
+        if (decryptedOk) {
+          return { ok: true, db: decryptedOk, usedPassword: usedCandidate };
+        }
+        promptPrefix = "비밀번호가 틀렸습니다. 다시 시도하세요.\n";
+      }
+    }
+
+    function askDbLoadGuard({ title, htmlDesc, allowOverwrite = true }) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById("dbLoadGuardModal");
+        const titleEl = document.getElementById("dbLoadGuardTitle");
+        const descEl = document.getElementById("dbLoadGuardDesc");
+        const btnMerge = document.getElementById("btnLoadGuardMerge");
+        const btnOverwrite = document.getElementById("btnLoadGuardOverwrite");
+        const btnCancel = document.getElementById("btnLoadGuardCancel");
+        titleEl.textContent = title || "미반영 변경사항 보호 안내";
+        descEl.innerHTML = htmlDesc || "";
+        btnOverwrite.classList.toggle("hidden", !allowOverwrite);
+        modal.classList.remove("hidden");
+
+        const cleanup = (choice) => {
+          modal.classList.add("hidden");
+          document.removeEventListener("keydown", onKeyDown);
+          btnMerge.removeEventListener("click", onMerge);
+          btnOverwrite.removeEventListener("click", onOverwrite);
+          btnCancel.removeEventListener("click", onCancel);
+          resolve(choice);
+        };
+        const onMerge = () => cleanup("merge");
+        const onOverwrite = () => cleanup("overwrite");
+        const onCancel = () => cleanup("cancel");
+        const onKeyDown = (e) => {
+          if (e.key === "Escape") { e.preventDefault(); onCancel(); }
+        };
+        document.addEventListener("keydown", onKeyDown);
+        btnMerge.addEventListener("click", onMerge);
+        btnOverwrite.addEventListener("click", onOverwrite);
+        btnCancel.addEventListener("click", onCancel);
+      });
+    }
+
+    function getConsultTimestamp(c) {
+      return String((c && (c.updatedAt || c.createdAt)) || "");
+    }
+
+    function mergeIncomingDbIntoState(inc, pMap, empToId, options = {}) {
+      let addedP = 0, addedEx = 0, addedC = 0, updatedC = 0, deletedC = 0, updatedProfile = 0, unmatchedDeltaP = 0;
+      const unmatchedDeltaNames = [];
+      const isDelta = inc.exportType === "consult_delta";
+      const consultOnly = Boolean(options.consultOnly || isDelta);
+      const baseDel = ensureDbDeletedConsults(appState.db);
+      const incDel = ensureDbDeletedConsults(inc);
+      for (const [cid, ts] of Object.entries(incDel)) {
+        if (!baseDel[cid] || ts > baseDel[cid]) baseDel[cid] = ts;
+      }
+
+      if (!consultOnly) {
+        const incNewer = (inc.updatedAt || "") > (appState.db.updatedAt || "");
+        const incGroups = Array.isArray(inc.deptGroups)
+          ? inc.deptGroups.map(g => String(g || "").trim()).filter(g => !isReservedDeptGroupName(g))
+          : [];
+        const incRulesTs = typeof inc.deptRulesUpdatedAt === "string" ? inc.deptRulesUpdatedAt : "";
+        const baseRulesTs = typeof appState.db.deptRulesUpdatedAt === "string" ? appState.db.deptRulesUpdatedAt : "";
+        const incDeptTs = typeof inc.deptConfigUpdatedAt === "string" ? inc.deptConfigUpdatedAt : "";
+        const baseDeptTs = typeof appState.db.deptConfigUpdatedAt === "string" ? appState.db.deptConfigUpdatedAt : "";
+        const incHasHierarchy = incGroups.length > 0;
+        const baseHasHierarchy = appState.db.deptGroups.length > 0;
+        const useLegacyRulesTs = !incRulesTs && !baseRulesTs;
+        const incDeptWins = incHasHierarchy && (
+          (!baseHasHierarchy && !baseRulesTs && !baseDeptTs) ||
+          (incRulesTs && (!baseRulesTs || incRulesTs > baseRulesTs)) ||
+          (useLegacyRulesTs && incDeptTs && (!baseDeptTs || incDeptTs > baseDeptTs)) ||
+          (useLegacyRulesTs && !incDeptTs && !baseDeptTs && incNewer)
+        );
+        const baseDeptWins = Boolean(
+          (baseRulesTs && (!incRulesTs || baseRulesTs > incRulesTs)) ||
+          (useLegacyRulesTs && baseDeptTs && (!incDeptTs || baseDeptTs > incDeptTs))
+        );
+
+        if (incDeptWins) {
+          appState.db.deptGroups = incGroups;
+          appState.db.deptRules = (inc.deptRules && typeof inc.deptRules === "object" && !Array.isArray(inc.deptRules))
+            ? JSON.parse(JSON.stringify(inc.deptRules))
+            : {};
+          appState.db.deptGroupMap = (inc.deptGroupMap && typeof inc.deptGroupMap === "object" && !Array.isArray(inc.deptGroupMap))
+            ? JSON.parse(JSON.stringify(inc.deptGroupMap))
+            : {};
+          appState.db.deptRulesUpdatedAt = incRulesTs || incDeptTs || inc.updatedAt || "";
+          appState.db.deptConfigUpdatedAt = incDeptTs || incRulesTs || inc.updatedAt || "";
+          ensureDbDeptHierarchy(appState.db);
+        } else if (!incHasHierarchy && incRulesTs && (!baseRulesTs || incRulesTs > baseRulesTs)) {
+          appState.db.deptGroups = [];
+          appState.db.deptRules = {};
+          appState.db.deptGroupMap = {};
+          appState.db.deptRulesUpdatedAt = incRulesTs;
+          appState.db.deptConfigUpdatedAt = incDeptTs || incRulesTs;
+        } else if (!baseDeptWins && inc.deptGroupMap && typeof inc.deptGroupMap === "object" && !Array.isArray(inc.deptGroupMap)) {
+          const activeGroups = appState.db.deptGroups;
+          const baseDeptGroupMap = appState.db.deptGroupMap;
+          const incMapNewer = incDeptTs ? (!baseDeptTs || incDeptTs > baseDeptTs) : incNewer;
+          for (const [k, v] of Object.entries(inc.deptGroupMap)) {
+            const normK = normalizeDept(k);
+            const validV = (v === DEPT_GROUP_OTHER || activeGroups.includes(v));
+            if (normK && validV && (!baseDeptGroupMap[normK] || incMapNewer)) {
+              baseDeptGroupMap[normK] = v;
+            }
+          }
+          if (incDeptTs && (!baseDeptTs || incDeptTs > baseDeptTs)) {
+            appState.db.deptConfigUpdatedAt = incDeptTs;
+          }
+        }
+
+        const incCvdTs = typeof inc.cvdConfigUpdatedAt === "string" ? inc.cvdConfigUpdatedAt : "";
+        const baseCvdTs = typeof appState.db.cvdConfigUpdatedAt === "string" ? appState.db.cvdConfigUpdatedAt : "";
+        const incValidMin = inc.cvdMinLevel === "MODERATE" || inc.cvdMinLevel === "HIGH" || inc.cvdMinLevel === "VERY_HIGH";
+        const incHasCvdCfg = incValidMin || typeof inc.cvdIncludeWorkFit === "boolean";
+        const baseHasCvdCfg = Boolean(appState.db.cvdMinLevel || typeof appState.db.cvdIncludeWorkFit === "boolean");
+        if (incHasCvdCfg && (
+          (!baseHasCvdCfg && !baseCvdTs) ||
+          (incCvdTs && (!baseCvdTs || incCvdTs > baseCvdTs)) ||
+          (!incCvdTs && !baseCvdTs && incNewer)
+        )) {
+          if (incValidMin) appState.db.cvdMinLevel = inc.cvdMinLevel;
+          if (typeof inc.cvdIncludeWorkFit === "boolean") appState.db.cvdIncludeWorkFit = inc.cvdIncludeWorkFit;
+          if (incCvdTs) appState.db.cvdConfigUpdatedAt = incCvdTs;
+          syncDbCvdConfigToLocalStorage(appState.db);
+        }
+
+        const incAuthors = normalizeAuthorsList(inc.authors);
+        const incAuthorsTs = typeof inc.authorsUpdatedAt === "string" ? inc.authorsUpdatedAt : "";
+        const baseAuthorsTs = typeof appState.db.authorsUpdatedAt === "string" ? appState.db.authorsUpdatedAt : "";
+        const incHasAuthors = incAuthors.length > 0;
+        const baseHasAuthors = appState.db.authors.length > 0;
+        const incAuthorsWins = incHasAuthors && (
+          (!baseHasAuthors && !baseAuthorsTs) ||
+          (incAuthorsTs && (!baseAuthorsTs || incAuthorsTs > baseAuthorsTs)) ||
+          (!incAuthorsTs && !baseAuthorsTs && incNewer)
+        );
+        if (incAuthorsWins) {
+          appState.db.authors = incAuthors.slice();
+          appState.db.authorsUpdatedAt = incAuthorsTs || inc.updatedAt || "";
+          try { localStorage.setItem(AUTHORS_LIST_KEY, JSON.stringify(appState.db.authors)); } catch (e) {}
+        } else if (!incHasAuthors && incAuthorsTs && (!baseAuthorsTs || incAuthorsTs > baseAuthorsTs)) {
+          appState.db.authors = [];
+          appState.db.authorsUpdatedAt = incAuthorsTs;
+          try { localStorage.removeItem(AUTHORS_LIST_KEY); } catch (e) {}
+        }
+      }
+
+      (inc.patients || []).forEach(incP => {
+        if (!incP || typeof incP !== "object") return;
+        let baseP = pMap.get(incP.id);
+        if (!baseP && incP.empNo) {
+          const mappedId = empToId.get(normalizeEmpNo(incP.empNo));
+          if (mappedId) baseP = pMap.get(mappedId);
+        }
+        if (!baseP && incP.birthDate && incP.name) {
+          const incBase = splitNameSuffix(incP.name).base;
+          const birthMatches = Array.from(pMap.values()).filter(p => splitNameSuffix(p.name).base === incBase && p.birthDate === incP.birthDate);
+          if (birthMatches.length === 1) baseP = birthMatches[0];
+        }
+        if (!baseP && !incP.birthDate && incP.estBirthYear && incP.name) {
+          const incBase = splitNameSuffix(incP.name).base;
+          const incYear = Number(incP.estBirthYear);
+          const fallbackMatches = Array.from(pMap.values()).filter(p => {
+            if (splitNameSuffix(p.name).base !== incBase) return false;
+            if (getBirthYearValue(p) !== incYear) return false;
+            if (incP.gender && p.gender && p.gender !== incP.gender) return false;
+            if (incP.dept && p.dept && normalizeDept(p.dept) !== normalizeDept(incP.dept)) return false;
+            return true;
+          });
+          if (fallbackMatches.length === 1) baseP = fallbackMatches[0];
+        }
+        if (!baseP) {
+          if (isDelta) {
+            unmatchedDeltaP++;
+            unmatchedDeltaNames.push(incP.name || incP.id);
+            return;
+          }
+          const cloned = JSON.parse(JSON.stringify(incP));
+          if (Array.isArray(cloned.exams)) {
+            cloned.exams = cloned.exams.filter(ex => !isCvdPseudoExam(ex));
+          }
+          if (Array.isArray(cloned.consults)) {
+            cloned.consults = cloned.consults.filter(c => {
+              const delTs = baseDel[c.consultId];
+              return !(delTs && delTs >= getConsultTimestamp(c));
+            });
+          }
+          if (consultOnly && (!cloned.consults || cloned.consults.length === 0)) {
+            return;
+          }
+          if ((!cloned.exams || cloned.exams.length === 0) && getCvdRiskRank(cloned.cvd && cloned.cvd.riskLevel) === 0 && !isCvdWorkFitRestricted(cloned.cvd) && (!cloned.consults || cloned.consults.length === 0)) {
+            return;
+          }
+          pMap.set(cloned.id, cloned);
+          const ne = normalizeEmpNo(cloned.empNo);
+          if (ne && !empToId.has(ne)) empToId.set(ne, cloned.id);
+          addedP++; addedEx += (cloned.exams || []).length; addedC += (cloned.consults || []).length;
+          return;
+        }
+
+        if (!consultOnly) {
+          const baseNameInfo = splitNameSuffix(baseP.name);
+          const incNameInfo = splitNameSuffix(incP.name);
+          const baseProfTs = typeof baseP.profileUpdatedAt === "string" ? baseP.profileUpdatedAt : "";
+          const incProfTs = typeof incP.profileUpdatedAt === "string" ? incP.profileUpdatedAt : "";
+          const incProfWins = Boolean(incProfTs && (!baseProfTs || incProfTs > baseProfTs));
+          const editedSet = Array.isArray(incP.profileEditedFields) && incP.profileEditedFields.length > 0
+            ? new Set(incP.profileEditedFields)
+            : null;
+          const canOverwriteField = (field) => Boolean(incP.profileManualEdit && (!editedSet || editedSet.has(field)));
+          const protectHrField = (field) => Boolean(baseP.hrSynced && !incP.hrSynced && !canOverwriteField(field));
+
+          if (incProfWins) {
+            const prevSnap = JSON.stringify([
+              baseP.name, baseP.empNo, baseP.dept, baseP.position, baseP.gender,
+              baseP.birthDate, baseP.estBirthYear, baseP.hireDate, baseP.phone, baseP.status, baseP.resignDate
+            ]);
+            if (!protectHrField("name") && incP.name && (canOverwriteField("name") || !editedSet || !baseP.name)) baseP.name = incP.name;
+            const incCleanEmpNo = normalizeEmpNo(incP.empNo) ? incP.empNo : "";
+            if (canOverwriteField("empNo") || (incCleanEmpNo && (!editedSet || !normalizeEmpNo(baseP.empNo)))) {
+              const oldNe = normalizeEmpNo(baseP.empNo);
+              const nextEmpNo = incCleanEmpNo;
+              const newNe = normalizeEmpNo(nextEmpNo);
+              if (oldNe && oldNe !== newNe && empToId.get(oldNe) === baseP.id) {
+                empToId.delete(oldNe);
+              }
+              baseP.empNo = nextEmpNo;
+              if (newNe && !empToId.has(newNe)) empToId.set(newNe, baseP.id);
+            }
+            if (!protectHrField("dept") && (canOverwriteField("dept") || (incP.dept && (!editedSet || !baseP.dept)))) baseP.dept = incP.dept || "";
+            if (canOverwriteField("position") || (incP.position && (!editedSet || !baseP.position))) baseP.position = incP.position || "";
+            if (canOverwriteField("gender") || (incP.gender && (!editedSet || !baseP.gender))) baseP.gender = incP.gender || "";
+            if (canOverwriteField("birthDate") || (incP.birthDate && (!editedSet || !baseP.birthDate))) baseP.birthDate = incP.birthDate || "";
+            if (incP.estBirthYear && (canOverwriteField("birthDate") || !baseP.estBirthYear || !editedSet)) baseP.estBirthYear = incP.estBirthYear;
+            if (canOverwriteField("hireDate") || (incP.hireDate && (!editedSet || !baseP.hireDate))) baseP.hireDate = incP.hireDate || "";
+            if (canOverwriteField("phone") || (incP.phone && (!editedSet || !baseP.phone))) baseP.phone = incP.phone ? normalizePhone(incP.phone) : "";
+            if (!protectHrField("status") && incP.status && (canOverwriteField("status") || canOverwriteField("resignDate") || !editedSet)) {
+              baseP.status = incP.status;
+              baseP.resignDate = incP.status === "퇴직" ? (incP.resignDate || (canOverwriteField("resignDate") ? "" : baseP.resignDate) || "") : "";
+            }
+            if (incP.hrSynced) baseP.hrSynced = true;
+            baseP.profileUpdatedAt = incProfTs;
+            if (incP.profileManualEdit) {
+              baseP.profileManualEdit = true;
+              if (editedSet) {
+                const prevBaseEdited = Array.isArray(baseP.profileEditedFields) ? baseP.profileEditedFields : [];
+                baseP.profileEditedFields = Array.from(new Set([...prevBaseEdited, ...editedSet]));
+              } else {
+                delete baseP.profileEditedFields;
+              }
+            } else {
+              delete baseP.profileManualEdit;
+              delete baseP.profileEditedFields;
+            }
+            const nextSnap = JSON.stringify([
+              baseP.name, baseP.empNo, baseP.dept, baseP.position, baseP.gender,
+              baseP.birthDate, baseP.estBirthYear, baseP.hireDate, baseP.phone, baseP.status, baseP.resignDate
+            ]);
+            if (nextSnap !== prevSnap) updatedProfile++;
+          } else {
+            if (incNameInfo.suffix && !baseNameInfo.suffix && incNameInfo.base === baseNameInfo.base) {
+              baseP.name = incP.name;
+            }
+            if (incP.empNo && !baseP.empNo) {
+              baseP.empNo = incP.empNo;
+              const ne = normalizeEmpNo(incP.empNo);
+              if (ne && !empToId.has(ne)) empToId.set(ne, baseP.id);
+            }
+            if (incP.dept && !baseP.dept) baseP.dept = incP.dept;
+            if (incP.hrSynced) baseP.hrSynced = true;
+            if (incP.position && !baseP.position) baseP.position = incP.position;
+            if (incP.gender && !baseP.gender) baseP.gender = incP.gender;
+            if (incP.birthDate && !baseP.birthDate) baseP.birthDate = incP.birthDate;
+            if (incP.estBirthYear && !baseP.estBirthYear) baseP.estBirthYear = incP.estBirthYear;
+            if (incP.hireDate && !baseP.hireDate) baseP.hireDate = incP.hireDate;
+            if (incP.phone && !baseP.phone) baseP.phone = normalizePhone(incP.phone);
+            if (!baseProfTs && !baseP.hrSynced && incP.status === "퇴직") {
+              baseP.status = "퇴직";
+              baseP.resignDate = incP.resignDate || baseP.resignDate || "";
+            }
+          }
+
+          if (!incP.cvdOnly) baseP.cvdOnly = false;
+          if (incP.cvd) {
+            const merged = mergeCvdRecords(baseP.cvd, incP.cvd);
+            if (merged) baseP.cvd = merged;
+          }
+
+          if (!Array.isArray(baseP.exams)) baseP.exams = [];
+          (incP.exams || []).forEach(incEx => {
+            if (isCvdPseudoExam(incEx)) return;
+            const matchIdx = findMatchingExamIndex(baseP.exams, incEx);
+            if (matchIdx === -1) {
+              baseP.exams.push(JSON.parse(JSON.stringify(incEx)));
+              addedEx++;
+            } else {
+              const existEx = baseP.exams[matchIdx];
+              const incExTs = typeof incEx.examUpdatedAt === "string" ? incEx.examUpdatedAt : "";
+              const existExTs = typeof existEx.examUpdatedAt === "string" ? existEx.examUpdatedAt : "";
+              if (incExTs && (!existExTs || incExTs > existExTs)) {
+                const preservedRawMeas = (existEx.measurements || []).filter(m => m && m.fromRaw);
+                const nextExam = JSON.parse(JSON.stringify(incEx));
+                if (!nextExam.examDate && existEx.examDate) nextExam.examDate = existEx.examDate;
+                if (!Array.isArray(nextExam.measurements)) nextExam.measurements = [];
+                const nextKeys = new Set(nextExam.measurements.map(getMeasPhaseKey));
+                preservedRawMeas.forEach(m => {
+                  if (!nextKeys.has(getMeasPhaseKey(m))) {
+                    nextExam.measurements.push(JSON.parse(JSON.stringify(m)));
+                  }
+                });
+                baseP.exams[matchIdx] = nextExam;
+              } else {
+                if (!existEx.examDate && incEx.examDate) existEx.examDate = incEx.examDate;
+                if ((!existEx.findings || existEx.findings.length === 0) && Array.isArray(incEx.findings) && incEx.findings.length > 0) {
+                  existEx.findings = JSON.parse(JSON.stringify(incEx.findings));
+                }
+                if (Array.isArray(incEx.measurements) && incEx.measurements.length > 0) {
+                  if (!Array.isArray(existEx.measurements)) existEx.measurements = [];
+                  const existKeys = new Set(existEx.measurements.map(getMeasPhaseKey));
+                  incEx.measurements.forEach(m => {
+                    if (m.fromRaw && !existKeys.has(getMeasPhaseKey(m))) {
+                      existEx.measurements.push(JSON.parse(JSON.stringify(m)));
+                    }
+                  });
+                }
+              }
+            }
+          });
+        }
+
+        if (!Array.isArray(baseP.consults)) baseP.consults = [];
+        const cMap = new Map(baseP.consults.map(x => [x.consultId, x]));
+        (incP.consults || []).forEach(incC => {
+          if (!incC || !incC.consultId) return;
+          const delTs = baseDel[incC.consultId];
+          const incTs = getConsultTimestamp(incC);
+          if (delTs && delTs >= incTs) return;
+          if (!cMap.has(incC.consultId)) {
+            const clonedC = JSON.parse(JSON.stringify(incC));
+            baseP.consults.push(clonedC);
+            cMap.set(clonedC.consultId, clonedC);
+            addedC++;
+          } else {
+            const existC = cMap.get(incC.consultId);
+            if (incTs > getConsultTimestamp(existC)) {
+              Object.assign(existC, JSON.parse(JSON.stringify(incC)));
+              updatedC++;
+            }
+          }
+        });
+      });
+
+      pMap.forEach(p => {
+        if (!Array.isArray(p.consults) || p.consults.length === 0) return;
+        const beforeLen = p.consults.length;
+        p.consults = p.consults.filter(c => {
+          const delTs = baseDel[c.consultId];
+          return !(delTs && delTs >= getConsultTimestamp(c));
+        });
+        deletedC += beforeLen - p.consults.length;
+      });
+
+      return { addedP, addedEx, addedC, updatedC, deletedC, updatedProfile, unmatchedDeltaP, unmatchedDeltaNames, isDelta, consultOnly };
     }
 
     async function handleLoadDbFile(file) {
-      try {
-        const dbObj = await parseIncomingDbFile(file);
-        if (!dbObj || !Array.isArray(dbObj.patients)) { if (dbObj !== null) showToast("올바른 EMR DB 파일이 아닙니다."); return; }
-        appState.db = dbObj; appState.dirty = false;
+      const res = await decryptIncomingDbFile(file, null);
+      if (!res.ok) {
+        if (res.status !== "cancelled") showToast(res.error || "비밀번호가 틀렸거나 파일이 손상되었습니다.");
+        return;
+      }
+      const dbObj = res.db;
+      const isDelta = dbObj.exportType === "consult_delta";
+
+      if (isDelta) {
+        const choice = await askDbLoadGuard({
+          title: "상담 변경분 경량 파일 안내",
+          htmlDesc:
+            `선택한 파일(<strong>${escapeHtml(file.name)}</strong>)은 전체 DB가 아닌 <strong>상담 차팅 변경분 경량 파일</strong>입니다.<br><br>` +
+            `전체 덮어쓰기를 할 수 없으며, 현재 기기 데이터에 안전하게 병합해 반영할 수 있습니다.`,
+          allowOverwrite: false
+        });
+        if (choice !== "merge") return;
+
+        await savePreMergeBackup("불러오기·병합");
         ensureDbDeptHierarchy(appState.db);
-        normalizeDbPhones(appState.db);
-        normalizeDbCvdExams(appState.db);
-        reconcileDbNormalExams(appState.db);
-        appState.rosterSelectedIds.clear();
-        appState.searchYear = "";
-        appState.searchYearPinned = false;
-        saveToLocalStorage(); renderHeader(); renderPatientList(); renderRosterTab(); renderDbTab();
-        showToast(`DB(${formatVersion(dbObj.version)}) 불러오기 완료`);
-      } catch (err) { showToast("비밀번호가 틀렸거나 파일이 손상되었습니다."); }
+        ensureDbDeletedConsults(appState.db);
+        syncLegacyAuthorsToDb(appState.db);
+        const pMap = new Map(appState.db.patients.map(p => [p.id, p]));
+        const empToId = new Map();
+        appState.db.patients.forEach(p => {
+          const ne = normalizeEmpNo(p.empNo);
+          if (ne && !empToId.has(ne)) empToId.set(ne, p.id);
+        });
+        const stat = mergeIncomingDbIntoState(dbObj, pMap, empToId, { consultOnly: true });
+        appState.db.patients = Array.from(pMap.values());
+        appState.db.version = Math.max(appState.db.version || 1, dbObj.version || 1) + 1;
+        appState.db.updatedAt = new Date().toISOString();
+        appState.dirty = true;
+        appState.versionPreBumped = true;
+        saveNeedsExportState();
+        saveToLocalStorage(); renderHeader(); renderAuthorSelect(); renderPatientList(); renderRosterTab(); renderStatsTab(); renderDbTab();
+        const box = document.getElementById("mergeReportBox");
+        if (box) {
+          const hasUnmatched = stat.unmatchedDeltaP > 0;
+          box.className = hasUnmatched ? "info-box info-box-warn" : "info-box info-box-success";
+          const unmatchedLine = hasUnmatched
+            ? `<br>• ⚠ 미매칭 대상(현재 기기에 없는 신규 수검자 ${stat.unmatchedDeltaP}명): ${stat.unmatchedDeltaNames.slice(0, 5).map(escapeHtml).join(", ")}${stat.unmatchedDeltaNames.length > 5 ? ` 외 ${stat.unmatchedDeltaNames.length - 5}명` : ""} (전체 DB 파일로 병합 필요)`
+            : "";
+          box.innerHTML = `<strong>상담 변경분 안전 병합 완료 → ${formatVersion(appState.db.version)}</strong><br>• 신규 상담: <strong>${stat.addedC}건</strong> / 수정: <strong>${stat.updatedC}건</strong> / 삭제 반영: <strong>${stat.deletedC}건</strong>${unmatchedLine}`;
+          box.classList.remove("hidden");
+        }
+        showToast(stat.unmatchedDeltaP > 0 ? `상담 변경분 병합 완료 (미매칭 ${stat.unmatchedDeltaP}명 확인)` : `상담 변경분 병합 완료 (${formatVersion(appState.db.version)})`);
+        return;
+      }
+
+      const incConsultMap = new Map();
+      (dbObj.patients || []).forEach(ip => {
+        (ip.consults || []).forEach(c => {
+          if (c && c.consultId) incConsultMap.set(c.consultId, getConsultTimestamp(c));
+        });
+      });
+      const incDeleted = ensureDbDeletedConsults(dbObj);
+      let localOnlyConsults = 0;
+      let localNewerConsults = 0;
+      appState.db.patients.forEach(lp => {
+        (lp.consults || []).forEach(c => {
+          if (!c || !c.consultId) return;
+          if (!incConsultMap.has(c.consultId)) {
+            const delTs = incDeleted[c.consultId];
+            if (!(delTs && delTs >= getConsultTimestamp(c))) {
+              localOnlyConsults++;
+            }
+          } else {
+            const incTs = incConsultMap.get(c.consultId) || "";
+            const locTs = getConsultTimestamp(c);
+            if (locTs > incTs) localNewerConsults++;
+          }
+        });
+      });
+      let localOnlyDeletes = 0;
+      const localDeleted = ensureDbDeletedConsults(appState.db);
+      for (const [cid, delTs] of Object.entries(localDeleted)) {
+        if (incConsultMap.has(cid) && delTs >= (incConsultMap.get(cid) || "")) {
+          localOnlyDeletes++;
+        }
+      }
+      const isLowerVersion = appState.db.patients.length > 0 && (dbObj.version || 1) < (appState.db.version || 1);
+
+      if (localOnlyConsults > 0 || localNewerConsults > 0 || localOnlyDeletes > 0 || isLowerVersion) {
+        const warnLines = [];
+        if (localOnlyConsults > 0) warnLines.push(`• 현재 기기에만 있는 미반영 상담: <strong>${localOnlyConsults}건</strong>`);
+        if (localNewerConsults > 0) warnLines.push(`• 불러올 파일보다 최신 수정된 상담: <strong>${localNewerConsults}건</strong>`);
+        if (localOnlyDeletes > 0) warnLines.push(`• 현재 기기에서 삭제했으나 불러올 파일에 남아 있는 상담: <strong>${localOnlyDeletes}건</strong>`);
+        if (isLowerVersion) warnLines.push(`• 파일 버전(<strong>${formatVersion(dbObj.version)}</strong>)이 현재 기기(<strong>${formatVersion(appState.db.version)}</strong>)보다 낮습니다.`);
+        const choice = await askDbLoadGuard({
+          title: "⚠ 덮어쓰기 시 로컬 차팅 유실 위험",
+          htmlDesc:
+            `그대로 <strong>DB 불러오기(덮어쓰기)</strong>를 진행하면 아래 내역이 사라질 수 있습니다:<br><br>` +
+            `${warnLines.join("<br>")}<br><br>` +
+            `대신 <strong>[안전하게 병합해서 받기]</strong>를 선택하면 내 차팅을 보존하면서 최신 통합본을 합칠 수 있습니다.`,
+          allowOverwrite: true
+        });
+        if (choice === "cancel") return;
+        if (choice === "merge") {
+          await savePreMergeBackup("불러오기·병합");
+          ensureDbDeptHierarchy(appState.db);
+          ensureDbDeletedConsults(appState.db);
+          syncLegacyAuthorsToDb(appState.db);
+          const pMap = new Map(appState.db.patients.map(p => [p.id, p]));
+          const empToId = new Map();
+          appState.db.patients.forEach(p => {
+            const ne = normalizeEmpNo(p.empNo);
+            if (ne && !empToId.has(ne)) empToId.set(ne, p.id);
+          });
+          const stat = mergeIncomingDbIntoState(dbObj, pMap, empToId, { consultOnly: false });
+          appState.db.patients = Array.from(pMap.values());
+          ensureDbDeptHierarchy(appState.db);
+          ensureDbAuthors(appState.db);
+          ensureDbCvdConfig(appState.db);
+          ensureDbDeletedConsults(appState.db);
+          normalizeDbPhones(appState.db);
+          normalizeDbCvdExams(appState.db);
+          reconcileDbNormalExams(appState.db);
+          appState.db.version = Math.max(appState.db.version || 1, dbObj.version || 1) + 1;
+          appState.db.updatedAt = new Date().toISOString();
+          appState.dirty = true;
+          appState.versionPreBumped = true;
+          saveNeedsExportState();
+          saveToLocalStorage(); renderHeader(); renderAuthorSelect(); renderPatientList(); renderRosterTab(); renderStatsTab(); renderDbTab();
+          const box = document.getElementById("mergeReportBox");
+          if (box) {
+            box.className = "info-box info-box-success";
+            box.innerHTML =
+              `<strong>안전 병합으로 불러오기 완료 → ${formatVersion(appState.db.version)}</strong><br>` +
+              `• 신규 상담: <strong>${stat.addedC}건</strong> / 수정: <strong>${stat.updatedC}건</strong> / 삭제 반영: <strong>${stat.deletedC}건</strong><br>` +
+              `• 신규 수검자: <strong>${stat.addedP}명</strong> / 신규 검진: <strong>${stat.addedEx}건</strong>` +
+              (stat.updatedProfile > 0 ? ` / 기본정보 갱신: <strong>${stat.updatedProfile}명</strong>` : "");
+            box.classList.remove("hidden");
+          }
+          showToast(`안전 병합 완료 (${formatVersion(appState.db.version)})`);
+          return;
+        }
+      }
+
+      if (appState.db.patients.length > 0) {
+        await savePreMergeBackup("불러오기");
+      }
+
+      const prevAuthors = ensureDbAuthors(appState.db).slice();
+      const prevAuthorsTs = appState.db.authorsUpdatedAt || "";
+      appState.db = dbObj;
+      appState.dirty = false;
+      appState.versionPreBumped = false;
+      saveNeedsExportState();
+      appState.hrSessionCache = [];
+      const hrBadgeEl = document.getElementById("hrSessionBadge");
+      if (hrBadgeEl) hrBadgeEl.classList.add("hidden");
+      ensureDbDeptHierarchy(appState.db);
+      ensureDbAuthors(appState.db);
+      ensureDbCvdConfig(appState.db);
+      syncDbCvdConfigToLocalStorage(appState.db);
+      ensureDbDeletedConsults(appState.db);
+      if (appState.db.authors.length > 0) {
+        try { localStorage.setItem(AUTHORS_LIST_KEY, JSON.stringify(appState.db.authors)); } catch (e) {}
+      } else if (!appState.db.authorsUpdatedAt) {
+        const fallbackAuthors = prevAuthors.length > 0 ? prevAuthors : getLocalStorageAuthors();
+        if (fallbackAuthors.length > 0) {
+          appState.db.authors = fallbackAuthors;
+          appState.db.authorsUpdatedAt = prevAuthorsTs;
+        }
+      } else {
+        try { localStorage.removeItem(AUTHORS_LIST_KEY); } catch (e) {}
+      }
+      normalizeDbPhones(appState.db);
+      normalizeDbCvdExams(appState.db);
+      reconcileDbNormalExams(appState.db);
+      appState.rosterSelectedIds.clear();
+      appState.searchYear = "";
+      appState.searchYearPinned = false;
+      const box = document.getElementById("mergeReportBox");
+      if (box) box.classList.add("hidden");
+      saveToLocalStorage(); renderHeader(); renderAuthorSelect(); renderPatientList(); renderRosterTab(); renderStatsTab(); renderDbTab();
+      showToast(`DB(${formatVersion(dbObj.version)}) 불러오기 완료`);
     }
 
     async function handleMergeDbFiles(files) {
-      let addedP = 0, addedEx = 0, addedC = 0, updatedC = 0, maxV = appState.db.version || 1;
+      const fileArr = Array.from(files || []);
+      if (fileArr.length === 0) return;
+
+      const chkConsultOnly = document.getElementById("chkMergeConsultOnly");
+      const consultOnlyOpt = Boolean(chkConsultOnly && chkConsultOnly.checked);
+      const box = document.getElementById("mergeReportBox");
+
+      let cachedPwd = null;
+      const decryptedItems = [];
+      const failedItems = [];
+      const identicalNames = [];
+
+      for (const file of fileArr) {
+        const res = await decryptIncomingDbFile(file, cachedPwd);
+        if (res.ok) {
+          if (res.usedPassword) cachedPwd = res.usedPassword;
+          const inc = res.db;
+          if (inc.exportType !== "consult_delta" && inc.updatedAt && inc.updatedAt === appState.db.updatedAt && inc.version === appState.db.version) {
+            identicalNames.push(file.name);
+          }
+          decryptedItems.push({ file, inc });
+        } else {
+          failedItems.push({ name: file.name, reason: res.error || "복호화/파싱 실패" });
+        }
+      }
+
+      if (decryptedItems.length === 0) {
+        if (box) {
+          box.className = "info-box info-box-danger";
+          box.innerHTML =
+            `<strong>병합된 파일이 없습니다 (모두 실패 또는 취소됨)</strong>` +
+            `<div class="merge-file-list">${failedItems.map(f => `<div class="merge-file-row is-fail">❌ ${escapeHtml(f.name)} — ${escapeHtml(f.reason)}</div>`).join("")}</div>`;
+          box.classList.remove("hidden");
+        }
+        showToast("병합된 파일이 없습니다.");
+        return;
+      }
+
+      if (failedItems.length === 0 && identicalNames.length === decryptedItems.length) {
+        if (box) {
+          box.className = "info-box";
+          box.innerHTML =
+            `<strong>현재 기기 DB와 완전히 동일한 파일입니다 (변경 없음)</strong><br>` +
+            `• 버전(${formatVersion(appState.db.version)})과 직전 백업 상태가 그대로 유지되었습니다.` +
+            `<div class="merge-file-list">${identicalNames.map(n => `<div class="merge-file-row">ℹ <strong>${escapeHtml(n)}</strong> — 현재 기기와 동일본</div>`).join("")}</div>`;
+          box.classList.remove("hidden");
+        }
+        showToast("현재 기기와 동일한 DB 파일입니다 (변경 없음).");
+        return;
+      }
+
+      await savePreMergeBackup("병합");
+
+      let addedP = 0, addedEx = 0, addedC = 0, updatedC = 0, deletedC = 0, updatedProfile = 0, unmatchedDeltaP = 0;
+      const allUnmatchedDeltaNames = [];
+      let maxV = appState.db.version || 1;
       ensureDbDeptHierarchy(appState.db);
+      ensureDbDeletedConsults(appState.db);
+      syncLegacyAuthorsToDb(appState.db);
       const pMap = new Map(appState.db.patients.map(p => [p.id, p]));
       const empToId = new Map();
       appState.db.patients.forEach(p => {
@@ -6643,151 +8045,75 @@
         if (ne && !empToId.has(ne)) empToId.set(ne, p.id);
       });
 
-      for (const file of Array.from(files)) {
-        try {
-          const inc = await parseIncomingDbFile(file);
-          if (!inc || !Array.isArray(inc.patients)) continue;
-          if (inc.version > maxV) maxV = inc.version;
-          const incNewer = (inc.updatedAt || "") > (appState.db.updatedAt || "");
-          const incGroups = Array.isArray(inc.deptGroups)
-            ? inc.deptGroups.map(g => String(g || "").trim()).filter(g => !isReservedDeptGroupName(g))
-            : [];
-          const incDeptTs = typeof inc.deptConfigUpdatedAt === "string" ? inc.deptConfigUpdatedAt : "";
-          const baseDeptTs = typeof appState.db.deptConfigUpdatedAt === "string" ? appState.db.deptConfigUpdatedAt : "";
-          const incHasHierarchy = incGroups.length > 0;
-          const baseHasHierarchy = appState.db.deptGroups.length > 0;
-          const incDeptWins = incHasHierarchy && (
-            (!baseHasHierarchy && !baseDeptTs) ||
-            (incDeptTs && (!baseDeptTs || incDeptTs > baseDeptTs)) ||
-            (!incDeptTs && !baseDeptTs && incNewer)
-          );
-          const baseDeptWins = Boolean(baseDeptTs && (!incDeptTs || baseDeptTs > incDeptTs));
+      const fileRowsHtml = [];
+      const authorsSet = new Set();
 
-          if (incDeptWins) {
-            appState.db.deptGroups = incGroups;
-            appState.db.deptRules = (inc.deptRules && typeof inc.deptRules === "object" && !Array.isArray(inc.deptRules))
-              ? JSON.parse(JSON.stringify(inc.deptRules))
-              : {};
-            appState.db.deptGroupMap = (inc.deptGroupMap && typeof inc.deptGroupMap === "object" && !Array.isArray(inc.deptGroupMap))
-              ? JSON.parse(JSON.stringify(inc.deptGroupMap))
-              : {};
-            appState.db.deptConfigUpdatedAt = incDeptTs || inc.updatedAt || "";
-            ensureDbDeptHierarchy(appState.db);
-          } else if (!baseDeptWins && inc.deptGroupMap && typeof inc.deptGroupMap === "object" && !Array.isArray(inc.deptGroupMap)) {
-            const activeGroups = appState.db.deptGroups;
-            const baseDeptGroupMap = appState.db.deptGroupMap;
-            for (const [k, v] of Object.entries(inc.deptGroupMap)) {
-              const normK = normalizeDept(k);
-              const validV = (v === DEPT_GROUP_OTHER || activeGroups.includes(v));
-              if (normK && validV && (!baseDeptGroupMap[normK] || incNewer)) {
-                baseDeptGroupMap[normK] = v;
-              }
-            }
-          }
+      for (const { file, inc } of decryptedItems) {
+        if ((inc.version || 0) > maxV) maxV = inc.version;
+        if (inc.lastExportedBy) authorsSet.add(inc.lastExportedBy);
+        const stat = mergeIncomingDbIntoState(inc, pMap, empToId, { consultOnly: consultOnlyOpt });
+        addedP += stat.addedP;
+        addedEx += stat.addedEx;
+        addedC += stat.addedC;
+        updatedC += stat.updatedC;
+        deletedC += stat.deletedC;
+        updatedProfile += stat.updatedProfile;
+        unmatchedDeltaP += stat.unmatchedDeltaP;
+        if (Array.isArray(stat.unmatchedDeltaNames) && stat.unmatchedDeltaNames.length > 0) {
+          stat.unmatchedDeltaNames.forEach(n => allUnmatchedDeltaNames.push(n));
+        }
 
-          inc.patients.forEach(incP => {
-            let baseP = pMap.get(incP.id);
-            if (!baseP && incP.empNo) {
-              const mappedId = empToId.get(normalizeEmpNo(incP.empNo));
-              if (mappedId) baseP = pMap.get(mappedId);
-            }
-            if (!baseP && incP.birthDate && incP.name) {
-              const incBase = splitNameSuffix(incP.name).base;
-              const birthMatches = Array.from(pMap.values()).filter(p => splitNameSuffix(p.name).base === incBase && p.birthDate === incP.birthDate);
-              if (birthMatches.length === 1) baseP = birthMatches[0];
-            }
-            if (!baseP) {
-              const cloned = JSON.parse(JSON.stringify(incP));
-              if (Array.isArray(cloned.exams)) {
-                cloned.exams = cloned.exams.filter(ex => !isCvdPseudoExam(ex));
-              }
-              if ((!cloned.exams || cloned.exams.length === 0) && getCvdRiskRank(cloned.cvd && cloned.cvd.riskLevel) === 0 && (!cloned.consults || cloned.consults.length === 0)) {
-                return;
-              }
-              pMap.set(cloned.id, cloned);
-              const ne = normalizeEmpNo(cloned.empNo);
-              if (ne && !empToId.has(ne)) empToId.set(ne, cloned.id);
-              addedP++; addedEx += (cloned.exams || []).length; addedC += (cloned.consults || []).length;
-              return;
-            }
-            const baseNameInfo = splitNameSuffix(baseP.name);
-            const incNameInfo = splitNameSuffix(incP.name);
-
-            // 동명이인 알파벳 기호가 붙은 최신 이름 및 인사 추가필드 병합
-            if (incNameInfo.suffix && !baseNameInfo.suffix && incNameInfo.base === baseNameInfo.base) {
-              baseP.name = incP.name;
-            } else if (incNewer && incP.name) {
-              baseP.name = incP.name;
-            }
-            if (incP.empNo && (!baseP.empNo || incNewer)) {
-              baseP.empNo = incP.empNo;
-              const ne = normalizeEmpNo(incP.empNo);
-              if (ne && !empToId.has(ne)) empToId.set(ne, baseP.id);
-            }
-            if (incP.dept && (!baseP.dept || incNewer)) baseP.dept = incP.dept;
-            if (incP.hrSynced) baseP.hrSynced = true;
-            if (incP.position && (!baseP.position || incNewer)) baseP.position = incP.position;
-            if (incP.birthDate && (!baseP.birthDate || incNewer)) baseP.birthDate = incP.birthDate;
-            if (incP.estBirthYear && (!baseP.estBirthYear || incNewer)) baseP.estBirthYear = incP.estBirthYear;
-            if (incP.hireDate && (!baseP.hireDate || incNewer)) baseP.hireDate = incP.hireDate;
-            if (incP.phone && (!baseP.phone || incNewer)) baseP.phone = normalizePhone(incP.phone);
-            if (incNewer && incP.status) {
-              baseP.status = incP.status;
-              baseP.resignDate = incP.status === "퇴직" ? (incP.resignDate || baseP.resignDate || "") : "";
-            } else if (!incNewer && incP.status === "퇴직" && !baseP.hrSynced) {
-              baseP.status = "퇴직";
-              baseP.resignDate = incP.resignDate || baseP.resignDate || "";
-            }
-
-            if (!incP.cvdOnly) baseP.cvdOnly = false;
-            if (incP.cvd) {
-              const merged = mergeCvdRecords(baseP.cvd, incP.cvd);
-              if (merged) baseP.cvd = merged;
-            }
-
-            if (!Array.isArray(baseP.exams)) baseP.exams = [];
-            const exMap = new Map(baseP.exams.map(x => [x.examId, x]));
-            (incP.exams || []).forEach(incEx => {
-              if (isCvdPseudoExam(incEx)) return;
-              if (!exMap.has(incEx.examId)) {
-                baseP.exams.push(JSON.parse(JSON.stringify(incEx)));
-                addedEx++;
-              } else {
-                const existEx = exMap.get(incEx.examId);
-                if (!existEx.examDate && incEx.examDate) existEx.examDate = incEx.examDate;
-                if (Array.isArray(incEx.measurements) && incEx.measurements.length > 0) {
-                  if (!Array.isArray(existEx.measurements)) existEx.measurements = [];
-                  const existKeys = new Set(existEx.measurements.map(m => `${m.item}__${m.phase || ""}`));
-                  incEx.measurements.forEach(m => {
-                    if (m.fromRaw && !existKeys.has(`${m.item}__${m.phase || ""}`)) {
-                      existEx.measurements.push(JSON.parse(JSON.stringify(m)));
-                    }
-                  });
-                }
-              }
-            });
-            if (!Array.isArray(baseP.consults)) baseP.consults = [];
-            const cMap = new Map(baseP.consults.map(x => [x.consultId, x]));
-            (incP.consults || []).forEach(incC => {
-              if (!cMap.has(incC.consultId)) { baseP.consults.push(JSON.parse(JSON.stringify(incC))); addedC++; }
-              else { const existC = cMap.get(incC.consultId); if ((incC.updatedAt || "") > (existC.updatedAt || "")) { Object.assign(existC, incC); updatedC++; } }
-            });
-          });
-        } catch (err) { showToast(`파일(${file.name}) 복호화/병합 실패`); }
+        const tagLabel = stat.isDelta ? "상담경량" : (stat.consultOnly ? "상담만반영" : "전체병합");
+        const authorSuffix = inc.lastExportedBy ? ` · ${escapeHtml(inc.lastExportedBy)}` : "";
+        const sameNote = identicalNames.includes(file.name) ? " · 현재 기기와 동일본" : "";
+        fileRowsHtml.push(
+          `<div class="merge-file-row">✅ <strong>${escapeHtml(file.name)}</strong> (${tagLabel}${authorSuffix}${sameNote}) — 신규 ${stat.addedC} / 수정 ${stat.updatedC} / 삭제 ${stat.deletedC}${stat.addedP > 0 ? ` / 신규수검자 ${stat.addedP}` : ""}${stat.updatedProfile > 0 ? ` / 정보갱신 ${stat.updatedProfile}` : ""}${stat.unmatchedDeltaP > 0 ? ` / ⚠ 미매칭 ${stat.unmatchedDeltaP}` : ""}</div>`
+        );
       }
+
+      failedItems.forEach(f => {
+        fileRowsHtml.push(`<div class="merge-file-row is-fail">❌ <strong>${escapeHtml(f.name)}</strong> — ${escapeHtml(f.reason)} (미반영)</div>`);
+      });
+
       appState.db.patients = Array.from(pMap.values());
       ensureDbDeptHierarchy(appState.db);
+      ensureDbAuthors(appState.db);
+      ensureDbCvdConfig(appState.db);
+      ensureDbDeletedConsults(appState.db);
       normalizeDbPhones(appState.db);
       normalizeDbCvdExams(appState.db);
       reconcileDbNormalExams(appState.db);
       appState.db.version = maxV + 1;
       appState.db.updatedAt = new Date().toISOString();
-      appState.dirty = false;
-      saveToLocalStorage(); renderHeader(); renderPatientList(); renderRosterTab(); renderDbTab();
-      const box = document.getElementById("mergeReportBox");
-      box.innerHTML = `<strong>3인 다중 병합 완료 → ${formatVersion(appState.db.version)}</strong><br>• 신규 상담: <strong>${addedC}건</strong> / 수정 반영: <strong>${updatedC}건</strong><br>• 신규 수검자: <strong>${addedP}명</strong> / 신규 검진: <strong>${addedEx}건</strong>`;
-      box.classList.remove("hidden");
-      showToast(`병합 완료 (${formatVersion(appState.db.version)})`);
+      appState.dirty = true;
+      appState.versionPreBumped = true;
+      saveNeedsExportState();
+      saveToLocalStorage(); renderHeader(); renderAuthorSelect(); renderPatientList(); renderRosterTab(); renderStatsTab(); renderDbTab();
+
+      const hasFail = failedItems.length > 0;
+      const hasWarning = hasFail || unmatchedDeltaP > 0;
+      if (box) {
+        box.className = hasWarning ? "info-box info-box-warn" : "info-box info-box-success";
+        const headTitle = hasFail
+          ? `⚠ 부분 병합 완료 (성공 ${decryptedItems.length}개 / 실패·취소 ${failedItems.length}개) → ${formatVersion(appState.db.version)}`
+          : `3인 다중 병합 완료 (${decryptedItems.length}개 파일${consultOnlyOpt ? " · 상담기록만 안전병합" : ""}) → ${formatVersion(appState.db.version)}`;
+        const authorLine = authorsSet.size > 0 ? `<br>• 반영된 내보내기 작성자: <strong>${Array.from(authorsSet).map(escapeHtml).join(", ")}</strong>` : "";
+        const extraLines = [];
+        if (updatedProfile > 0) extraLines.push(`기본정보 갱신: <strong>${updatedProfile}명</strong>`);
+        if (unmatchedDeltaP > 0) {
+          const preview = allUnmatchedDeltaNames.slice(0, 5).map(escapeHtml).join(", ") + (allUnmatchedDeltaNames.length > 5 ? ` 외 ${allUnmatchedDeltaNames.length - 5}명` : "");
+          extraLines.push(`⚠ 미매칭 상담경량 대상(제외됨): <strong>${unmatchedDeltaP}명</strong> (${preview} — 전체 DB로 병합 필요)`);
+        }
+        box.innerHTML =
+          `<strong>${headTitle}</strong><br>` +
+          `• 신규 상담: <strong>${addedC}건</strong> / 수정 반영: <strong>${updatedC}건</strong> / 삭제 반영: <strong>${deletedC}건</strong><br>` +
+          `• 신규 수검자: <strong>${addedP}명</strong> / 신규 검진: <strong>${addedEx}건</strong>` +
+          (extraLines.length > 0 ? `<br>• ${extraLines.join("<br>• ")}` : "") +
+          authorLine +
+          `<div class="merge-file-list">${fileRowsHtml.join("")}</div>`;
+        box.classList.remove("hidden");
+      }
+      showToast(hasFail ? `⚠ 부분 병합 완료 (${failedItems.length}개 파일 미반영 확인)` : (unmatchedDeltaP > 0 ? `⚠ 병합 완료 (미매칭 경량 대상 ${unmatchedDeltaP}명 확인)` : `병합 완료 (${formatVersion(appState.db.version)})`));
     }
 
     function switchTab(tab, opts = {}) {
@@ -6834,6 +8160,21 @@
         const isDetailOpen = Boolean(detailEl && !detailEl.classList.contains("hidden"));
         const st = e.state;
         if (isDetailOpen && (!st || st.miniEmrView !== "detail")) {
+          if (hasUnsavedConsultDraft()) {
+            try {
+              history.pushState({ miniEmrView: "detail", patientId: appState.selectedPatientId, returnTab: appState.activeTab }, "");
+              appState.detailHistoryPushed = true;
+            } catch (err) {}
+            openConfirm(
+              "작성 중인 상담 내용이 저장되지 않았습니다. 저장하지 않고 목록으로 돌아가시겠습니까?",
+              () => {
+                resetConsultForm();
+                closePatientDetail();
+              },
+              { okText: "나가기", okClass: "btn btn-danger-outline btn-sm" }
+            );
+            return;
+          }
           closePatientDetail({ fromPopState: true });
           return;
         }
@@ -6851,11 +8192,45 @@
       });
 
       window.addEventListener("beforeunload", (e) => {
-        if (pendingIdbWrites > 0) {
+        if (pendingIdbWrites > 0 || hasUnsavedConsultDraft()) {
           e.preventDefault();
           e.returnValue = "";
         }
       });
+
+      window.addEventListener("pagehide", () => {
+        appState.hrSessionCache = [];
+      });
+
+      const hrSessionBadgeEl = document.getElementById("hrSessionBadge");
+      if (hrSessionBadgeEl) {
+        hrSessionBadgeEl.addEventListener("click", () => {
+          if (!appState.hrSessionCache || appState.hrSessionCache.length === 0) return;
+          openConfirm(
+            `메모리에 보관 중인 전 사원 인사캐시(${appState.hrSessionCache.length}명)를 즉시 비우시겠습니까? (현재 DB에 반영된 인사정보는 유지됩니다.)`,
+            () => {
+              appState.hrSessionCache = [];
+              hrSessionBadgeEl.classList.add("hidden");
+              showToast("세션 인사캐시가 안전하게 비워졌습니다.");
+            },
+            { okText: "비우기", okClass: "btn btn-outline btn-sm" }
+          );
+        });
+      }
+
+      const bindPwdToggle = (btnId, inputId) => {
+        const btn = document.getElementById(btnId);
+        const inp = document.getElementById(inputId);
+        if (!btn || !inp) return;
+        btn.addEventListener("click", () => {
+          const nextShow = inp.type === "password";
+          inp.type = nextShow ? "text" : "password";
+          btn.textContent = nextShow ? "숨김" : "보기";
+        });
+      };
+      bindPwdToggle("btnToggleDbPwd", "dbPasswordInput");
+      bindPwdToggle("btnToggleDbPwdConfirm", "dbPasswordConfirmInput");
+      bindPwdToggle("btnTogglePwdModal", "pwdModalInput");
 
       document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab"))));
 
@@ -6936,25 +8311,30 @@
       });
 
       const cvdMinSel = document.getElementById("cvdMinLevelSelect");
-      if (cvdMinSel) {
-        cvdMinSel.addEventListener("change", () => {
-          try { localStorage.setItem(CVD_MIN_LEVEL_KEY, cvdMinSel.value); } catch (e) {}
-          renderSearchSettingsPanel();
-          renderPatientList();
-          renderRosterList();
-          showToast("뇌심 고위험 필터 기준이 저장되었습니다.");
-        });
-      }
-
       const chkCvdFit = document.getElementById("chkCvdIncludeWorkFit");
+      const saveCvdRuleConfig = (toastMsg) => {
+        ensureDbCvdConfig(appState.db);
+        const minVal = cvdMinSel ? cvdMinSel.value : getCvdMinLevel();
+        const fitVal = chkCvdFit ? Boolean(chkCvdFit.checked) : getCvdIncludeWorkFit();
+        appState.db.cvdMinLevel = minVal;
+        appState.db.cvdIncludeWorkFit = fitVal;
+        appState.db.cvdConfigUpdatedAt = new Date().toISOString();
+        try {
+          localStorage.setItem(CVD_MIN_LEVEL_KEY, minVal);
+          localStorage.setItem(CVD_INCLUDE_FIT_KEY, fitVal ? "1" : "0");
+        } catch (e) {}
+        markDirtyAndPersist();
+        renderSearchSettingsPanel();
+        renderPatientList();
+        renderRosterList();
+        renderStatsTab();
+        showToast(toastMsg);
+      };
+      if (cvdMinSel) {
+        cvdMinSel.addEventListener("change", () => saveCvdRuleConfig("뇌심 고위험 필터 기준이 저장되었습니다."));
+      }
       if (chkCvdFit) {
-        chkCvdFit.addEventListener("change", () => {
-          try { localStorage.setItem(CVD_INCLUDE_FIT_KEY, chkCvdFit.checked ? "1" : "0"); } catch (e) {}
-          renderSearchSettingsPanel();
-          renderPatientList();
-          renderRosterList();
-          showToast("뇌심업무적합 포함 설정이 저장되었습니다.");
-        });
+        chkCvdFit.addEventListener("change", () => saveCvdRuleConfig("뇌심업무적합 포함 설정이 저장되었습니다."));
       }
 
       const recentConsultSel = document.getElementById("recentConsultCountSelect");
@@ -7091,7 +8471,20 @@
       document.getElementById("btnExportDeptCsv").addEventListener("click", exportRosterDeptCsv);
       document.getElementById("btnExportConsultCsv").addEventListener("click", exportRosterConsultCsv);
 
-      document.getElementById("btnDetailBack").addEventListener("click", () => closePatientDetail());
+      document.getElementById("btnDetailBack").addEventListener("click", () => {
+        if (hasUnsavedConsultDraft()) {
+          openConfirm(
+            "작성 중인 상담 내용이 저장되지 않았습니다. 저장하지 않고 목록으로 돌아가시겠습니까?",
+            () => {
+              resetConsultForm();
+              closePatientDetail();
+            },
+            { okText: "나가기", okClass: "btn btn-danger-outline btn-sm" }
+          );
+          return;
+        }
+        closePatientDetail();
+      });
       document.getElementById("btnEditPatientInfo").addEventListener("click", openEditPatientModal);
       document.getElementById("btnCloseEditPatientModal").addEventListener("click", closeEditPatientModal);
       document.getElementById("btnCancelEditPatient").addEventListener("click", closeEditPatientModal);
@@ -7106,7 +8499,9 @@
         setExamsExpanded(!isExpanded);
       });
       document.getElementById("consultAuthor").addEventListener("change", (e) => {
-        try { localStorage.setItem(AUTHOR_KEY, e.target.value); } catch (err) {}
+        if (!document.getElementById("editingConsultId")?.value) {
+          try { localStorage.setItem(AUTHOR_KEY, e.target.value); } catch (err) {}
+        }
       });
       document.getElementById("btnOpenAuthorsModal").addEventListener("click", openAuthorsModal);
       document.getElementById("btnDbOpenAuthorsModal").addEventListener("click", openAuthorsModal);
@@ -7118,8 +8513,10 @@
       });
       document.getElementById("btnResetAuthorsDefault").addEventListener("click", () => {
         openConfirm(
-          "보건관리자 명단을 config.js 기본값으로 복원하시겠습니까? 현재 브라우저에 추가·수정한 명단 설정이 초기화됩니다.",
+          "보건관리자 명단을 config.js 기본값으로 복원하시겠습니까? 현재 DB에 저장된 커스텀 명단 설정이 초기화됩니다.",
           () => {
+            appState.db.authors = [];
+            appState.db.authorsUpdatedAt = new Date().toISOString();
             try { localStorage.removeItem(AUTHORS_LIST_KEY); } catch (e) {}
             const restored = getDefaultAuthors();
             let saved = "";
@@ -7127,6 +8524,7 @@
             if (!saved || !restored.includes(saved)) {
               try { localStorage.setItem(AUTHOR_KEY, restored[0] || ""); } catch (e) {}
             }
+            markDirtyAndPersist();
             renderAuthorsModalList();
             renderAuthorSelect();
             renderDbAuthorsSummary();
@@ -7141,6 +8539,8 @@
       document.getElementById("btnExportPatientCsv").addEventListener("click", exportPatientCsv);
       document.getElementById("statsYearSelect").addEventListener("change", renderStatsTab);
       document.getElementById("statsTypeSelect").addEventListener("change", renderStatsTab);
+      const statsStatusSel = document.getElementById("statsStatusSelect");
+      if (statsStatusSel) statsStatusSel.addEventListener("change", renderStatsTab);
       document.getElementById("btnExportAllCsv").addEventListener("click", exportAllCsv);
 
       const chkCvd = document.getElementById("chkRegisterCvdHighRisk");
@@ -7157,7 +8557,18 @@
       document.getElementById("inputExamExcel").addEventListener("change", (e) => { if (e.target.files?.[0]) { handleExamExcelUpload(e.target.files[0]); e.target.value = ""; } });
       document.getElementById("inputHrExcel").addEventListener("change", (e) => { if (e.target.files?.[0]) { handleHrExcelUpload(e.target.files[0]); e.target.value = ""; } });
       document.getElementById("inputCvdExcel").addEventListener("change", (e) => { if (e.target.files?.length > 0) { handleCvdRawExcelUpload(e.target.files); e.target.value = ""; } });
-      document.getElementById("btnSaveDbJson").addEventListener("click", saveDbJson);
+      document.getElementById("btnSaveDbJson").addEventListener("click", () => exportDbJson("full"));
+      document.getElementById("btnSaveConsultDelta").addEventListener("click", () => exportDbJson("consult_delta"));
+      const chkMergeConsultOnly = document.getElementById("chkMergeConsultOnly");
+      if (chkMergeConsultOnly) {
+        try {
+          chkMergeConsultOnly.checked = localStorage.getItem(MERGE_CONSULT_ONLY_KEY) === "1";
+        } catch (e) {}
+        chkMergeConsultOnly.addEventListener("change", () => {
+          try { localStorage.setItem(MERGE_CONSULT_ONLY_KEY, chkMergeConsultOnly.checked ? "1" : "0"); } catch (e) {}
+        });
+      }
+      document.getElementById("btnUndoPreMerge").addEventListener("click", restorePreMergeBackup);
       document.getElementById("inputLoadDb").addEventListener("change", (e) => { if (e.target.files?.[0]) { handleLoadDbFile(e.target.files[0]); e.target.value = ""; } });
       document.getElementById("inputMergeDb").addEventListener("change", (e) => { if (e.target.files?.length > 0) { handleMergeDbFiles(e.target.files); e.target.value = ""; } });
 
@@ -7172,9 +8583,16 @@
       });
 
       document.getElementById("btnResetAllDb").addEventListener("click", () => {
-        openConfirm("현재 기기의 수검자 및 상담 데이터를 모두 삭제하고 초기화하시겠습니까? (설정해 둔 부서 계층은 유지됩니다)", () => {
+        openConfirm("현재 기기의 수검자 및 상담 데이터를 모두 삭제하고 초기화하시겠습니까? (설정해 둔 부서 계층 및 보건관리자 명단은 유지됩니다)", async () => {
+          if (appState.db.patients.length > 0) {
+            await savePreMergeBackup("DB초기화");
+          }
           const preserved = ensureDbDeptHierarchy(appState.db);
           const preservedTs = appState.db.deptConfigUpdatedAt || "";
+          const preservedRulesTs = appState.db.deptRulesUpdatedAt || "";
+          const preservedAuthors = ensureDbAuthors(appState.db).slice();
+          const preservedAuthorsTs = appState.db.authorsUpdatedAt || "";
+          const preservedCvd = ensureDbCvdConfig(appState.db);
           appState.db = {
             version: 1,
             updatedAt: new Date().toISOString(),
@@ -7182,29 +8600,116 @@
             deptGroups: preserved.deptGroups.slice(),
             deptRules: JSON.parse(JSON.stringify(preserved.deptRules)),
             deptGroupMap: Object.assign({}, preserved.deptGroupMap),
-            deptConfigUpdatedAt: preservedTs
+            deptConfigUpdatedAt: preservedTs,
+            deptRulesUpdatedAt: preservedRulesTs,
+            authors: preservedAuthors,
+            authorsUpdatedAt: preservedAuthorsTs,
+            cvdMinLevel: preservedCvd.cvdMinLevel,
+            cvdIncludeWorkFit: preservedCvd.cvdIncludeWorkFit,
+            cvdConfigUpdatedAt: preservedCvd.cvdConfigUpdatedAt,
+            deletedConsults: {},
+            lastExportedBy: ""
           };
           appState.dirty = false;
+          appState.versionPreBumped = false;
+          saveNeedsExportState();
+          appState.hrSessionCache = [];
+          const hrBadgeEl = document.getElementById("hrSessionBadge");
+          if (hrBadgeEl) hrBadgeEl.classList.add("hidden");
           appState.selectedPatientId = null;
           appState.searchYear = "";
           appState.searchYearPinned = false;
           appState.rosterSelectedIds.clear();
           saveToLocalStorage();
           renderHeader();
+          renderAuthorSelect();
           renderPatientList();
           renderRosterTab();
           renderStatsTab();
           renderDbTab();
-          showToast("수검자 데이터가 초기화되었습니다. (부서 계층 유지)");
+          showToast("수검자 데이터가 초기화되었습니다. (직전 백업 보관 · 부서 계층·상담자 명단 유지)");
         });
       });
 
       document.getElementById("btnConfirmCancel").addEventListener("click", closeConfirm);
-      document.getElementById("btnConfirmOk").addEventListener("click", () => { if (typeof appState.pendingConfirmCallback === "function") appState.pendingConfirmCallback(); closeConfirm(); });
+      document.getElementById("btnConfirmOk").addEventListener("click", () => { const cb = appState.pendingConfirmCallback; closeConfirm(); if (typeof cb === "function") cb(); });
 
-      if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.register("./sw.js").catch((err) => console.log("SW 등록 실패:", err));
+      setupPwaUpdateNotifier();
+    }
+
+    function setupPwaUpdateNotifier() {
+      if (!("serviceWorker" in navigator)) return;
+      const banner = document.getElementById("pwaUpdateBanner");
+      const btnReload = document.getElementById("btnPwaReload");
+      const btnDismiss = document.getElementById("btnPwaDismiss");
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      let activeReg = null;
+      let reloadRequested = false;
+      let reloading = false;
+      let lastUpdateCheckAt = Date.now();
+
+      const doSafeReload = () => {
+        if (reloading) return;
+        reloading = true;
+        window.location.reload();
+      };
+
+      const showPwaUpdateBanner = (reg) => {
+        if (reg) activeReg = reg;
+        if (banner) banner.classList.remove("hidden");
+      };
+
+      if (btnDismiss) {
+        btnDismiss.addEventListener("click", () => {
+          if (banner) banner.classList.add("hidden");
+        });
       }
+
+      if (btnReload) {
+        btnReload.addEventListener("click", async () => {
+          btnReload.disabled = true;
+          btnReload.textContent = "적용 중...";
+          try { await idbWriteQueue; } catch (e) {}
+          if (activeReg && activeReg.waiting) {
+            reloadRequested = true;
+            activeReg.waiting.postMessage({ type: "SKIP_WAITING" });
+            setTimeout(doSafeReload, 1500);
+          } else {
+            doSafeReload();
+          }
+        });
+      }
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!hadController) return;
+        if (reloadRequested) {
+          doSafeReload();
+        } else {
+          showPwaUpdateBanner(activeReg);
+        }
+      });
+
+      navigator.serviceWorker.register("./sw.js").then((reg) => {
+        activeReg = reg;
+        if (reg.waiting && hadController) {
+          showPwaUpdateBanner(reg);
+        }
+        reg.addEventListener("updatefound", () => {
+          const newWorker = reg.installing;
+          if (!newWorker) return;
+          newWorker.addEventListener("statechange", () => {
+            if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+              showPwaUpdateBanner(reg);
+            }
+          });
+        });
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && Date.now() - lastUpdateCheckAt > 5 * 60 * 1000) {
+            lastUpdateCheckAt = Date.now();
+            reg.update().catch(() => {});
+          }
+        });
+      }).catch((err) => console.log("SW 등록 실패:", err));
     }
 
     window.addEventListener("DOMContentLoaded", initApp);
