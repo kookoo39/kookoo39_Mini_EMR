@@ -193,6 +193,17 @@
     .dept-count-badge.is-unconsult { background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
     .dept-count-badge.is-zero { background: #f1f5f9; color: #94a3b8; font-weight: 600; }
     .dept-modal-footer { display: flex; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 10px; flex-shrink: 0; }
+    .dept-hierarchy-textarea {
+      width: 100%; min-height: 240px; max-height: 44vh; padding: 10px 12px;
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+      font-size: 13px; line-height: 1.55; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text-main); background: #ffffff; resize: vertical;
+    }
+    .dept-hierarchy-textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .dept-hierarchy-preview {
+      margin-top: 8px; padding: 9px 11px; border-radius: var(--radius-sm);
+      background: #f8fafc; border: 1px solid var(--border); font-size: 12px; line-height: 1.5; color: #334155;
+    }
     .sort-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
     .sort-row:last-child { margin-bottom: 0; }
     .sort-rank-badge { font-size: 11.5px; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 5px 8px; border-radius: var(--radius-sm); white-space: nowrap; }
@@ -248,12 +259,30 @@
     .finding-item { border: 1px solid var(--border); border-radius: var(--radius-md); padding: 9px 10px; background: #ffffff; }
     .finding-item + .finding-item { margin-top: 8px; }
     .finding-head-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+    .finding-head-row:last-child { margin-bottom: 0; }
     .finding-label { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; }
     .finding-tests { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-sm); padding: 6px 8px; font-size: 12.5px; color: #0f172a; font-weight: 500; margin-bottom: 6px; }
+    .finding-tests:last-child { margin-bottom: 0; }
+    .finding-tests.has-phase-grid { padding: 0; overflow: hidden; }
+    .finding-phase-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: #edf2f7; border-bottom: 1px solid #cbd5e1; }
+    .finding-phase-head-cell { padding: 4px 7px; font-size: 11.5px; font-weight: 700; color: var(--primary); text-align: center; }
+    .finding-phase-head-cell + .finding-phase-head-cell { border-left: 1px solid #cbd5e1; }
+    .finding-phase-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .finding-phase-row + .finding-phase-row { border-top: 1px solid #e2e8f0; }
+    .finding-phase-cell { padding: 5px 7px; font-size: 12px; line-height: 1.4; word-break: keep-all; overflow-wrap: break-word; }
+    .finding-phase-cell + .finding-phase-cell { border-left: 1px solid #e2e8f0; }
+    .finding-phase-cell.is-empty { display: flex; align-items: center; justify-content: center; color: #94a3b8; font-weight: 500; }
+    .finding-phase-entry + .finding-phase-entry { margin-top: 2px; }
+    .finding-phase-extra { padding: 5px 8px; border-top: 1px dashed #cbd5e1; font-size: 12px; }
+    @media (max-width: 420px) {
+      .finding-phase-cell { padding: 5px 5px; font-size: 11.5px; }
+      .finding-phase-cell .test-ref { font-size: 10.5px; }
+    }
     .finding-test-row { line-height: 1.5; }
     .test-item-label { color: #0f172a; font-weight: 600; }
-    .test-val-high { color: #dc2626; font-weight: 700; }
-    .test-val-low { color: #2563eb; font-weight: 700; }
+    .test-val-high { color: #dc2626; font-weight: 700; white-space: nowrap; }
+    .test-val-low { color: #2563eb; font-weight: 700; white-space: nowrap; }
+    .test-val-normal { color: #059669; font-weight: 600; white-space: nowrap; }
     .test-val-desc { color: #0f172a; font-weight: 600; }
     .test-ref { color: #64748b; font-weight: 400; }
     .test-empty-note { color: #64748b; font-weight: 400; font-size: 12px; }
@@ -372,19 +401,18 @@
 
       <div class="filter-row" id="filterRow">
         <button class="filter-pill active" data-filter="ALL">전체</button>
-        <button class="filter-pill" data-filter="EXAM_ONLY">사후관리</button>
-        <button class="filter-pill" data-filter="CVD_HIGH">뇌심위험군</button>
+        <button class="filter-pill" data-filter="EXAM_ONLY">사후</button>
+        <button class="filter-pill" data-filter="CVD_HIGH">뇌심</button>
         <button class="filter-pill" data-filter="ACTIVE">재직</button>
         <button class="filter-pill" data-filter="RESIGNED">퇴직</button>
-        <button class="filter-pill" data-filter="D">D질환</button>
-        <button class="filter-pill" data-filter="C">C주의</button>
+        <button class="filter-pill" data-filter="D">D</button>
+        <button class="filter-pill" data-filter="C">C</button>
         <button class="filter-pill" data-filter="U">U</button>
-        <button class="filter-pill" data-filter="A_CHECK">A정상</button>
+        <button class="filter-pill" data-filter="A_CHECK">A</button>
       </div>
 
       <div class="list-meta">
         <span id="resultCountText">총 0명</span>
-        <span>항목별 추적관리 EMR</span>
       </div>
 
       <div id="patientList" class="patient-list"></div>
@@ -575,8 +603,7 @@
         <div class="info-box" style="font-size:12.5px;">
           • <strong>기존 사후관리소견서 100% 보존:</strong> 공식 건강구분·소견·상담기록은 덮어쓰지 않고, 비어 있는 <strong>수검일·생년월일·성별·추적대상 종합A 수치</strong>(<code>72, 95</code> → 1차·2차 분리)만 자동 보강합니다.<br>
           • <strong>보안 처리:</strong> 주민번호에서 생년월일·성별만 추출 후 원문은 즉시 폐기합니다.<br>
-          • <strong>뇌심 요약 연동:</strong> 뇌심 판정·업무적합·발병인자·치료전략·생활습관을 상세 카드에 함께 표시합니다.<br>
-          • <strong>부서 그룹 자동 분류:</strong> 파일명에 <code>부품지원</code>·<code>시설부서</code>·<code>안전점검</code>이 포함된 엑셀을 연동하면 명단추출의 부서 그룹 탭에 자동 배정됩니다.
+          • <strong>뇌심 요약 연동:</strong> 뇌심 판정·업무적합·발병인자·치료전략·생활습관을 상세 카드에 함께 표시합니다.
         </div>
 
         <label class="cvd-toggle-row">
@@ -656,6 +683,12 @@
         </div>
 
         <div class="card-box">
+          <div class="section-title" style="margin-top:0;">부서 계층(조직도) 설정</div>
+          <div id="dbDeptHierarchySummary" class="info-box" style="margin-bottom:10px;font-size:12.5px;"></div>
+          <button type="button" id="btnDbOpenDeptHierarchyModal" class="btn btn-outline btn-full">부서 계층 설정 (텍스트 붙여넣기)</button>
+        </div>
+
+        <div class="card-box">
           <div class="section-title" style="margin-top:0;">오프라인 AES-256 비밀번호 암호화 (필수)</div>
           <div class="info-box info-box-warn" style="font-size:12.5px;">
             개인정보(전화번호·생년월일·건강정보) 보호를 위해 <strong>비밀번호를 반드시 입력해야</strong> DB 파일(.json)을 저장할 수 있습니다.
@@ -685,9 +718,9 @@
         <div class="card-box" style="border-color: var(--danger-border);">
           <div class="section-title" style="margin-top:0;color:var(--danger-text);">데이터 초기화 (테스트 자료 비우기)</div>
           <div style="font-size:12.5px;color:#64748b;margin-bottom:10px;">
-            현재 기기(브라우저)에 저장된 모든 수검자·검진·상담 데이터를 삭제하고 빈 상태(v01)로 되돌립니다.
+            현재 기기(브라우저)에 저장된 수검자·검진·상담 데이터를 삭제하고 빈 상태(v01)로 되돌립니다. (설정해 둔 부서 계층은 유지됩니다)
           </div>
-          <button id="btnResetAllDb" class="btn btn-danger-outline btn-full">전체 DB 초기화 (0명으로 비우기)</button>
+          <button id="btnResetAllDb" class="btn btn-danger-outline btn-full">수검자 DB 초기화 (0명으로 비우기)</button>
         </div>
       </div>
 
@@ -695,7 +728,7 @@
         <div class="card-box">
           <div class="section-title" style="margin-top:0;">뇌심 고위험 필터 기준 설정</div>
           <div style="font-size:12.5px;color:#475569;margin-bottom:10px;">
-            검색 탭의 <strong>[뇌심고위험]</strong> 필터, 명단추출 <strong>[뇌심 고위험]</strong> 대상, 그리고 뇌심 Raw 엑셀 신규 등록 시 적용할 위험도 기준을 선택합니다.
+            검색 탭의 <strong>[뇌심]</strong> 필터, 명단추출 <strong>[뇌심 고위험]</strong> 대상, 그리고 뇌심 Raw 엑셀 신규 등록 시 적용할 위험도 기준을 선택합니다.
           </div>
           <div class="form-group">
             <label class="form-label" for="cvdMinLevelSelect">최소 포함 위험도</label>
@@ -997,6 +1030,33 @@
     </div>
   </div>
 
+  <div id="deptHierarchyModal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-width:480px;">
+      <div class="modal-header" style="margin-bottom:8px;">
+        <div class="modal-title">부서 계층(조직도) 설정</div>
+        <button type="button" id="btnCloseDeptHierarchyModal" class="btn-close">✕</button>
+      </div>
+      <div class="info-box" style="font-size:12px;margin-bottom:10px;">
+        • <code>[상위그룹]</code> 아래에 소속 부서명 또는 핵심 키워드를 한 줄에 하나씩 붙여넣으세요.<br>
+        • 공백·하이픈(<code>-</code>)·언더바(<code>_</code>)·따옴표는 자동 무시되며, 파견·근무조 등 접미사가 붙어도 <strong>포함 매칭(긴 키워드 우선)</strong>으로 자동 분류됩니다.<br>
+        • <strong>숫자 패턴·와일드카드 자동 확장:</strong> <code>부서 2팀</code>처럼 번호가 들어간 부서를 등록하면 <code>부서 4팀</code> 등 같은 계열 번호도 자동 분류되며, <code>부서 *팀</code> 형식이나 짧은 키워드(<code>부서</code>)도 지원합니다.<br>
+        • 설정 내용은 이 기기와 <strong>암호화 DB(.json)</strong>에만 저장되며 외부 코드에 노출되지 않습니다.
+      </div>
+      <textarea id="deptHierarchyTextarea" class="dept-hierarchy-textarea" spellcheck="false" placeholder="[그룹A]&#10;부서1&#10;부서2&#10;&#10;[그룹B]&#10;부서3"></textarea>
+      <div id="deptHierarchyPreview" class="dept-hierarchy-preview"></div>
+      <div style="display:flex;gap:6px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:12px;">
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="btnClearDeptHierarchy" class="btn btn-danger-outline btn-sm">계층 초기화</button>
+          <button type="button" id="btnCopyDeptHierarchy" class="btn btn-outline btn-sm">텍스트 복사</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" id="btnCancelDeptHierarchyModal" class="btn btn-outline btn-sm">취소</button>
+          <button type="button" id="btnSaveDeptHierarchy" class="btn btn-primary btn-sm">적용 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -1012,25 +1072,24 @@
     const CVD_INCLUDE_FIT_KEY = "MINI_EMR_CVD_INCLUDE_FIT";
     const RECENT_CONSULT_COUNT_KEY = "MINI_EMR_RECENT_CONSULT_COUNT";
     const ROSTER_SETTINGS_KEY = "MINI_EMR_ROSTER_SETTINGS";
-    const DEPT_PARENT_GROUPS = ["시설부서", "안전점검", "부품지원"];
     const DEPT_GROUP_OTHER = "__OTHER__";
     const DEPT_GROUP_ALL = "__ALL__";
     const ALL_SEARCH_FILTER_KEYS = ["EXAM_ONLY", "CVD_HIGH", "ACTIVE", "RESIGNED", "D", "C", "U", "A_CHECK"];
     const GRADE_SEARCH_FILTER_KEYS = ["D", "C", "U", "A_CHECK"];
     const VALID_SEARCH_FILTERS = new Set(ALL_SEARCH_FILTER_KEYS);
     const SEARCH_FILTER_LABELS = {
-      EXAM_ONLY: "사후관리",
-      CVD_HIGH: "뇌심위험군",
+      EXAM_ONLY: "사후",
+      CVD_HIGH: "뇌심",
       ACTIVE: "재직",
       RESIGNED: "퇴직",
-      D: "D질환",
-      C: "C주의",
+      D: "D",
+      C: "C",
       U: "U",
-      A_CHECK: "A정상"
+      A_CHECK: "A"
     };
 
     let appState = {
-      db: { version: 1, updatedAt: new Date().toISOString(), patients: [], deptGroupMap: {} },
+      db: { version: 1, updatedAt: new Date().toISOString(), patients: [], deptGroups: [], deptRules: {}, deptGroupMap: {}, deptConfigUpdatedAt: "" },
       hrSessionCache: [],
       dirty: false,
       activeTab: "search",
@@ -1046,6 +1105,11 @@
       storageQuotaInfo: "",
       activeFilters: new Set(),
       selectedPatientId: null,
+      detailHistoryPushed: false,
+      detailBackInFlight: false,
+      detailBackFallbackTimer: null,
+      detailReturnScrollY: 0,
+      detailReturnSearchRendered: SEARCH_PAGE_SIZE,
       pendingConfirmCallback: null,
       rosterSelectedIds: new Set(),
       rosterCurrentRows: [],
@@ -1109,31 +1173,327 @@
       return String(dept || "").normalize("NFC").replace(/\s+/g, "").toLowerCase();
     }
 
-    function detectDeptParentGroupFromText(text) {
-      const norm = String(text || "").normalize("NFC").replace(/\s+/g, "").toLowerCase();
-      if (!norm) return "";
-      for (const grp of DEPT_PARENT_GROUPS) {
-        const grpNorm = grp.normalize("NFC").replace(/\s+/g, "").toLowerCase();
-        if (norm.includes(grpNorm)) return grp;
-      }
-      return "";
+    function normalizeDeptRuleKey(text) {
+      return String(text || "")
+        .normalize("NFC")
+        .toLowerCase()
+        .replace(/[\s\-_'’`·.,/]+/g, "");
     }
 
-    function ensureDbDeptGroupMap(dbObj) {
-      if (!dbObj || typeof dbObj !== "object") return {};
+    function normalizeDeptNumberPattern(normKey) {
+      return String(normKey || "").replace(/\d+/g, "#");
+    }
+
+    function escapeDeptRegExp(str) {
+      return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function parseWildcardRuleParts(line) {
+      const parts = String(line || "").split(/\*+/).map(normalizeDeptRuleKey).filter(Boolean);
+      const literalLen = parts.reduce((sum, p) => sum + p.length, 0);
+      return { parts, literalLen, valid: parts.length > 0 && literalLen >= 2 };
+    }
+
+    function getDeptRuleDedupKey(line) {
+      const s = String(line || "").trim();
+      if (!s) return "";
+      if (s.includes("*")) {
+        const wc = parseWildcardRuleParts(s);
+        return wc.valid ? `*:${wc.parts.join("*")}` : "";
+      }
+      return normalizeDeptRuleKey(s);
+    }
+
+    function hasDeptPatternMatch(targetPattern, patternKey) {
+      if (!patternKey) return false;
+      const startsAscii = /^[a-z]/.test(patternKey);
+      if (!startsAscii) return targetPattern.includes(patternKey);
+      let pos = 0;
+      while (pos <= targetPattern.length - patternKey.length) {
+        const idx = targetPattern.indexOf(patternKey, pos);
+        if (idx === -1) return false;
+        if (idx === 0 || !/[a-z]/.test(targetPattern[idx - 1])) return true;
+        pos = idx + 1;
+      }
+      return false;
+    }
+
+    function getUniquePatientDeptLabels(patients) {
+      const byNorm = new Map();
+      (Array.isArray(patients) ? patients : []).forEach(p => {
+        const d = String((p && p.dept) || "").trim();
+        const nk = normalizeDept(d);
+        if (!nk) return;
+        if (!byNorm.has(nk) || (p.hrSynced && !byNorm.get(nk).hrSynced)) {
+          byNorm.set(nk, { label: d, hrSynced: Boolean(p.hrSynced) });
+        }
+      });
+      return Array.from(byNorm.values()).map(v => v.label);
+    }
+
+    function isReservedDeptGroupName(name) {
+      const t = String(name || "").trim();
+      return !t || t === "전체" || t === "기타" || t === DEPT_GROUP_ALL || t === DEPT_GROUP_OTHER;
+    }
+
+    function ensureDbDeptHierarchy(dbObj) {
+      if (!dbObj || typeof dbObj !== "object") {
+        return { deptGroups: [], deptRules: {}, deptGroupMap: {} };
+      }
+
+      const rawGroups = Array.isArray(dbObj.deptGroups) ? dbObj.deptGroups : [];
+      const deptGroups = [];
+      const seenGroups = new Set();
+      rawGroups.forEach(g => {
+        const trimmed = String(g || "").trim();
+        if (!isReservedDeptGroupName(trimmed) && !seenGroups.has(trimmed)) {
+          seenGroups.add(trimmed);
+          deptGroups.push(trimmed);
+        }
+      });
+      dbObj.deptGroups = deptGroups;
+
+      const rawRules = (dbObj.deptRules && typeof dbObj.deptRules === "object" && !Array.isArray(dbObj.deptRules))
+        ? dbObj.deptRules
+        : {};
+      const deptRules = {};
+      deptGroups.forEach(grp => {
+        const list = Array.isArray(rawRules[grp]) ? rawRules[grp] : [];
+        const seenKeys = new Set();
+        const cleaned = [];
+        list.forEach(item => {
+          const line = String(item || "").trim();
+          const rk = getDeptRuleDedupKey(line);
+          if (line && rk && !seenKeys.has(rk)) {
+            seenKeys.add(rk);
+            cleaned.push(line);
+          }
+        });
+        deptRules[grp] = cleaned;
+      });
+      dbObj.deptRules = deptRules;
+
       if (!dbObj.deptGroupMap || typeof dbObj.deptGroupMap !== "object" || Array.isArray(dbObj.deptGroupMap)) {
         dbObj.deptGroupMap = {};
       } else {
         const sanitized = {};
         for (const [k, v] of Object.entries(dbObj.deptGroupMap)) {
           const normK = normalizeDept(k);
-          if (normK && DEPT_PARENT_GROUPS.includes(v)) {
+          if (normK && (v === DEPT_GROUP_OTHER || seenGroups.has(v))) {
             sanitized[normK] = v;
           }
         }
         dbObj.deptGroupMap = sanitized;
       }
-      return dbObj.deptGroupMap;
+
+      dbObj.deptConfigUpdatedAt = typeof dbObj.deptConfigUpdatedAt === "string" ? dbObj.deptConfigUpdatedAt : "";
+      return { deptGroups: dbObj.deptGroups, deptRules: dbObj.deptRules, deptGroupMap: dbObj.deptGroupMap };
+    }
+
+    function getActiveDeptGroups(dbObj = appState.db) {
+      return ensureDbDeptHierarchy(dbObj).deptGroups;
+    }
+
+    function compileDeptRules(dbObj = appState.db) {
+      const { deptGroups, deptRules } = ensureDbDeptHierarchy(dbObj);
+      const compiled = [];
+      deptGroups.forEach((grp, groupIdx) => {
+        const list = deptRules[grp] || [];
+        list.forEach(keyword => {
+          if (keyword.includes("*")) {
+            const wc = parseWildcardRuleParts(keyword);
+            if (wc.valid) {
+              const regex = new RegExp(wc.parts.map(escapeDeptRegExp).join(".*"));
+              compiled.push({
+                group: grp,
+                groupIdx,
+                keyword,
+                normKey: "",
+                isWildcard: true,
+                regex,
+                literalLen: wc.literalLen,
+                patternKey: "",
+                patternLiteralLen: 0
+              });
+            }
+            return;
+          }
+          const normKey = normalizeDeptRuleKey(keyword);
+          if (!normKey) return;
+          const patternKey = /\d/.test(normKey) ? normalizeDeptNumberPattern(normKey) : "";
+          const patternLiteralLen = patternKey ? patternKey.replace(/#/g, "").length : 0;
+          compiled.push({
+            group: grp,
+            groupIdx,
+            keyword,
+            normKey,
+            isWildcard: false,
+            regex: null,
+            literalLen: normKey.length,
+            patternKey,
+            patternLiteralLen
+          });
+        });
+      });
+      return compiled;
+    }
+
+    function matchDeptRuleOnly(rawDept, compiledRules) {
+      const targetKey = normalizeDeptRuleKey(rawDept);
+      if (!targetKey || !Array.isArray(compiledRules) || compiledRules.length === 0) return "";
+
+      // 1단계: 정확·포함 리터럴 매칭 (가장 긴 키워드 → 완전일치 → 상위 그룹 순서)
+      let bestLiteral = null;
+      for (const rule of compiledRules) {
+        if (rule.isWildcard || !rule.normKey) continue;
+        if (!targetKey.includes(rule.normKey)) continue;
+        if (!bestLiteral) {
+          bestLiteral = rule;
+          continue;
+        }
+        if (rule.normKey.length !== bestLiteral.normKey.length) {
+          if (rule.normKey.length > bestLiteral.normKey.length) bestLiteral = rule;
+          continue;
+        }
+        const ruleExact = targetKey === rule.normKey;
+        const bestExact = targetKey === bestLiteral.normKey;
+        if (ruleExact !== bestExact) {
+          if (ruleExact) bestLiteral = rule;
+          continue;
+        }
+        if (rule.groupIdx < bestLiteral.groupIdx) bestLiteral = rule;
+      }
+      if (bestLiteral) return bestLiteral.group;
+
+      // 2단계: 명시적 와일드카드(*) 패턴 매칭
+      let bestWildcard = null;
+      for (const rule of compiledRules) {
+        if (!rule.isWildcard || !rule.regex) continue;
+        if (!rule.regex.test(targetKey)) continue;
+        if (!bestWildcard) {
+          bestWildcard = rule;
+          continue;
+        }
+        if (rule.literalLen !== bestWildcard.literalLen) {
+          if (rule.literalLen > bestWildcard.literalLen) bestWildcard = rule;
+          continue;
+        }
+        if (rule.groupIdx < bestWildcard.groupIdx) bestWildcard = rule;
+      }
+      if (bestWildcard) return bestWildcard.group;
+
+      // 3단계: 숫자 계열 자동 일반화 (예: 2팀/4-1팀 등록 시 4팀·5팀 등 동일 계열 자동 분류, 복수 그룹 충돌 시 보류)
+      const targetPattern = normalizeDeptNumberPattern(targetKey);
+      if (!targetPattern.includes("#")) return "";
+      let bestPatternLen = -1;
+      let bestPatternExact = false;
+      const tiedGroups = new Set();
+      for (const rule of compiledRules) {
+        if (rule.isWildcard || !rule.patternKey || rule.patternLiteralLen < 3) continue;
+        if (!hasDeptPatternMatch(targetPattern, rule.patternKey)) continue;
+        const ruleExact = targetPattern === rule.patternKey;
+        if (
+          rule.patternLiteralLen > bestPatternLen ||
+          (rule.patternLiteralLen === bestPatternLen && ruleExact && !bestPatternExact)
+        ) {
+          bestPatternLen = rule.patternLiteralLen;
+          bestPatternExact = ruleExact;
+          tiedGroups.clear();
+          tiedGroups.add(rule.group);
+        } else if (rule.patternLiteralLen === bestPatternLen && ruleExact === bestPatternExact) {
+          tiedGroups.add(rule.group);
+        }
+      }
+      return tiedGroups.size === 1 ? Array.from(tiedGroups)[0] : "";
+    }
+
+    function resolveDeptParentGroup(rawDept, dbObj = appState.db, compiledRules = null) {
+      const normExact = normalizeDept(rawDept);
+      if (!normExact) return DEPT_GROUP_OTHER;
+      const hierarchy = compiledRules
+        ? {
+            deptGroups: Array.isArray(dbObj && dbObj.deptGroups) ? dbObj.deptGroups : [],
+            deptGroupMap: (dbObj && dbObj.deptGroupMap && typeof dbObj.deptGroupMap === "object") ? dbObj.deptGroupMap : {}
+          }
+        : ensureDbDeptHierarchy(dbObj);
+      const { deptGroups, deptGroupMap } = hierarchy;
+      const explicit = deptGroupMap[normExact];
+      if (explicit === DEPT_GROUP_OTHER) return DEPT_GROUP_OTHER;
+      if (explicit && deptGroups.includes(explicit)) return explicit;
+      const rules = compiledRules || compileDeptRules(dbObj);
+      const matched = matchDeptRuleOnly(rawDept, rules);
+      return matched || DEPT_GROUP_OTHER;
+    }
+
+    function parseDeptHierarchyText(rawText) {
+      const lines = String(rawText || "").split(/\r?\n/);
+      const deptGroups = [];
+      const deptRules = {};
+      const seenByGroup = new Map();
+      const globalSeen = new Map();
+      const crossDupItems = [];
+      const crossDupSeen = new Set();
+      const warnings = [];
+      const orphanLines = [];
+      let currentGroup = "";
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        const headerMatch = line.match(/^\[([^\[\]]+)\]$/);
+        if (headerMatch) {
+          const grp = headerMatch[1].trim();
+          if (isReservedDeptGroupName(grp)) {
+            warnings.push(`예약된 그룹명("${grp}")은 사용할 수 없어 제외했습니다.`);
+            currentGroup = "";
+            continue;
+          }
+          if (!deptRules[grp]) {
+            deptGroups.push(grp);
+            deptRules[grp] = [];
+            seenByGroup.set(grp, new Set());
+          }
+          currentGroup = grp;
+          continue;
+        }
+        if (!currentGroup) {
+          orphanLines.push(line);
+          continue;
+        }
+        if (line.includes("*") && !parseWildcardRuleParts(line).valid) {
+          warnings.push(`와일드카드(*) 규칙은 문자 2자 이상이 필요합니다: "${line}"`);
+          continue;
+        }
+        const rk = getDeptRuleDedupKey(line);
+        if (!rk) continue;
+        const seen = seenByGroup.get(currentGroup);
+        if (!seen.has(rk)) {
+          seen.add(rk);
+          deptRules[currentGroup].push(line);
+          if (globalSeen.has(rk) && globalSeen.get(rk) !== currentGroup && !crossDupSeen.has(rk)) {
+            crossDupSeen.add(rk);
+            crossDupItems.push(line);
+          } else if (!globalSeen.has(rk)) {
+            globalSeen.set(rk, currentGroup);
+          }
+        }
+      }
+
+      if (crossDupItems.length > 0) {
+        const sample = crossDupItems.slice(0, 5).join(", ");
+        const extra = crossDupItems.length > 5 ? ` 외 ${crossDupItems.length - 5}건` : "";
+        warnings.push(`여러 그룹에 중복 입력된 키워드(${crossDupItems.length}건): ${sample}${extra} (위쪽 그룹 우선 적용)`);
+      }
+
+      const keywordCount = deptGroups.reduce((sum, g) => sum + deptRules[g].length, 0);
+      return { deptGroups, deptRules, keywordCount, warnings, orphanLines };
+    }
+
+    function formatDeptHierarchyText(dbObj = appState.db) {
+      const { deptGroups, deptRules } = ensureDbDeptHierarchy(dbObj);
+      return deptGroups
+        .map(grp => `[${grp}]\n${(deptRules[grp] || []).join("\n")}`)
+        .join("\n\n");
     }
 
     function getDeptGroupTabLabel(tabKey) {
@@ -1723,7 +2083,7 @@
 
       if (chosen) {
         appState.db = chosen;
-        ensureDbDeptGroupMap(appState.db);
+        ensureDbDeptHierarchy(appState.db);
         const phoneChanged = normalizeDbPhones(appState.db);
         const cvdChanged = normalizeDbCvdExams(appState.db);
         const examChanged = reconcileDbNormalExams(appState.db);
@@ -2877,19 +3237,6 @@
       if (typeof XLSX === "undefined") { showToast("SheetJS 라이브러리가 없어 엑셀을 읽을 수 없습니다."); return; }
       const reportEl = document.getElementById("cvdImportReport");
       const allowRegisterCvdHigh = Boolean(document.getElementById("chkRegisterCvdHighRisk")?.checked);
-      const mappedDeptsByGroup = new Map(DEPT_PARENT_GROUPS.map(g => [g, new Set()]));
-      const stagedDeptVotes = new Map();
-      const recordDeptVote = (rawDept, grp, examDate) => {
-        if (!grp || !rawDept) return;
-        const normDept = normalizeDept(rawDept);
-        if (!normDept) return;
-        if (!stagedDeptVotes.has(normDept)) stagedDeptVotes.set(normDept, new Map());
-        const byGrp = stagedDeptVotes.get(normDept);
-        const cur = byGrp.get(grp) || { latestDate: "", count: 0 };
-        cur.count += 1;
-        if (examDate && (!cur.latestDate || examDate > cur.latestDate)) cur.latestDate = examDate;
-        byGrp.set(grp, cur);
-      };
       let fileCount = 0, totalRows = 0, matchedCount = 0, dateFilledCount = 0, birthFilledCount = 0, measAddedCount = 0, cvdAddedCount = 0, skippedCount = 0;
 
       try {
@@ -2897,7 +3244,6 @@
         const rawDistinctByBaseName = new Map();
 
         for (const file of Array.from(files)) {
-          const fileGroup = detectDeptParentGroupFromText(file.name);
           const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
           let processedFile = false;
 
@@ -2919,8 +3265,6 @@
             }
             if (headerIdx === -1) continue;
             processedFile = true;
-            const titleText = rows.slice(0, headerIdx).flat().join(" ");
-            const sheetGroup = fileGroup || detectDeptParentGroupFromText(sheetName) || detectDeptParentGroupFromText(titleText);
 
             const findCols = (targets) => {
               const idxs = [];
@@ -2942,7 +3286,6 @@
 
             const colName = normHeaders.indexOf("성명");
             const colDept = firstCol(["부서", "공정", "소속"]);
-            const colGroup = firstCol(["상위그룹", "부서그룹", "그룹", "사업부", "본부", "부문"]);
             const colDate = firstCol(["검사일", "수검일", "검진일"]);
             const colRrn = firstCol(["주민번호", "주민등록번호"]);
             const colKinds = firstCol(["검진종류", "검진구분"]);
@@ -2971,9 +3314,7 @@
               totalRows++;
 
               const dept = colDept !== -1 ? String(row[colDept] || "").trim() : "";
-              const rowGroup = sheetGroup || (colGroup !== -1 ? detectDeptParentGroupFromText(row[colGroup]) : "");
               const examDate = colDate !== -1 ? parseExcelDate(row[colDate]) : "";
-              recordDeptVote(dept, rowGroup, examDate);
               const examYear = examDate ? Number(examDate.slice(0, 4)) : new Date().getFullYear();
               const rrnInfo = colRrn !== -1 ? parseRrnBirthGender(row[colRrn]) : { birthDate: "", birthYear: 0, gender: "" };
               const rowExamTypes = colKinds !== -1 ? detectExamTypesList(row[colKinds]) : [];
@@ -3023,7 +3364,6 @@
                 rawName,
                 baseName,
                 dept,
-                deptGroup: rowGroup,
                 examDate,
                 examYear,
                 rrnInfo,
@@ -3043,20 +3383,8 @@
           return;
         }
 
-        const deptGroupMap = ensureDbDeptGroupMap(appState.db);
-        for (const [normDept, byGrp] of stagedDeptVotes.entries()) {
-          const sortedVotes = Array.from(byGrp.entries()).sort((a, b) => {
-            if (b[1].latestDate !== a[1].latestDate) return b[1].latestDate.localeCompare(a[1].latestDate);
-            if (b[1].count !== a[1].count) return b[1].count - a[1].count;
-            return a[0].localeCompare(b[0], "ko");
-          });
-          const bestGroup = sortedVotes[0][0];
-          deptGroupMap[normDept] = bestGroup;
-          mappedDeptsByGroup.get(bestGroup).add(normDept);
-        }
-
         for (const rec of rawRecords) {
-          const { rawName, baseName, dept, deptGroup, examDate, examYear, rrnInfo, rowExamTypes, cvdObj, rawMeasurements } = rec;
+          const { rawName, baseName, dept, examDate, examYear, rrnInfo, rowExamTypes, cvdObj, rawMeasurements } = rec;
           const nameCands = appState.db.patients.filter(p => splitNameSuffix(p.name).base === baseName);
           const hasHomonymsInRaw = (rawDistinctByBaseName.get(baseName)?.size || 0) > 1;
           let matchedPatient = null;
@@ -3099,10 +3427,6 @@
             }
             if (rrnInfo.gender && !matchedPatient.gender) matchedPatient.gender = rrnInfo.gender;
             if (dept && !matchedPatient.dept) matchedPatient.dept = dept;
-            const prevCvdDate = (matchedPatient.cvd && matchedPatient.cvd.examDate) || "";
-            if (deptGroup && (!matchedPatient.deptGroup || !prevCvdDate || (examDate && examDate >= prevCvdDate))) {
-              matchedPatient.deptGroup = deptGroup;
-            }
 
             const mergedCvd = mergeCvdRecords(matchedPatient.cvd, cvdObj);
             if (mergedCvd) matchedPatient.cvd = mergedCvd;
@@ -3121,8 +3445,8 @@
             (matchedPatient.exams || []).forEach(ex => {
               if (Number(ex.year) !== examYear) return;
               if (!examMatchesRowTypes(ex, rowExamTypes)) return;
-              if (isRawGradeAbnormalForExam(ex, rec)) return;
               if (isNormalExamStatus(ex.status)) {
+                if (isRawGradeAbnormalForExam(ex, rec)) return;
                 if (!Array.isArray(ex.measurements)) ex.measurements = [];
                 const existingItems = new Set(ex.measurements.map(m => m.item));
                 rawMeasurements.forEach(rm => {
@@ -3131,6 +3455,30 @@
                     measAddedCount++;
                     supplementedHere = true;
                   }
+                });
+              } else {
+                if (!Array.isArray(ex.measurements)) ex.measurements = [];
+                const itemPhaseNums = new Map();
+                ex.measurements.forEach(m => {
+                  if (!m || !m.item) return;
+                  const pn = getPhaseOrder(m.phase);
+                  if (pn === 1 || pn === 2) {
+                    if (!itemPhaseNums.has(m.item)) itemPhaseNums.set(m.item, new Set());
+                    itemPhaseNums.get(m.item).add(pn);
+                  }
+                });
+                const existingPhaseKeys = new Set(ex.measurements.map(m => `${m.item}__${getPhaseOrder(m.phase)}`));
+                rawMeasurements.forEach(rm => {
+                  const pn = getPhaseOrder(rm.phase);
+                  if (pn !== 1 && pn !== 2) return;
+                  const pSet = itemPhaseNums.get(rm.item);
+                  if (!pSet || pSet.has(pn)) return;
+                  const pk = `${rm.item}__${pn}`;
+                  if (existingPhaseKeys.has(pk)) return;
+                  ex.measurements.push(Object.assign({}, rm, { code: "" }));
+                  existingPhaseKeys.add(pk);
+                  pSet.add(pn);
+                  measAddedCount++;
                 });
               }
             });
@@ -3145,7 +3493,6 @@
               id: pid,
               name: rawName,
               dept,
-              deptGroup: deptGroup || "",
               position: "",
               empNo: "",
               gender: rrnInfo.gender,
@@ -3169,21 +3516,12 @@
         }
 
         markDirtyAndPersist(); renderPatientList(); renderRosterTab(); renderStatsTab();
-        const groupSummaryParts = DEPT_PARENT_GROUPS
-          .map(g => {
-            const cnt = mappedDeptsByGroup.get(g)?.size || 0;
-            return cnt > 0 ? `${g}(${cnt}개 부서)` : "";
-          })
-          .filter(Boolean);
-        const groupSummaryHtml = groupSummaryParts.length > 0
-          ? `<br>• 부서 상위그룹 자동 매핑: <strong>${groupSummaryParts.join(" · ")}</strong>`
-          : `<br>• <span style="color:#64748b;">부서 그룹 자동 매핑 없음 (파일명에 부품지원·시설부서·안전점검 포함 시 자동 분류)</span>`;
         reportEl.className = "info-box info-box-success";
         reportEl.innerHTML = `
           <strong>뇌심혈관·검진수치 보강 연동 완료 (${fileCount}개 파일 / ${totalRows}행)</strong><br>
           • 기존 유소견자 매칭·뇌심정보 결합: <strong>${matchedCount}명</strong> (수검일 보강 ${dateFilledCount}건, 생년월일 보강 ${birthFilledCount}건)<br>
           • <code>종합A</code> 추적대상 수치 보강: <strong>${measAddedCount}건</strong><br>
-          • 뇌심 고위험·조건부근무 신규 등록: <strong>${cvdAddedCount}명</strong> / 일반 정상 제외: <strong>${skippedCount}명</strong>${groupSummaryHtml}
+          • 뇌심 고위험·조건부근무 신규 등록: <strong>${cvdAddedCount}명</strong> / 일반 정상 제외: <strong>${skippedCount}명</strong>
         `;
         reportEl.classList.remove("hidden");
         showToast(`뇌심·수치 보강 완료 (매칭 ${matchedCount}명 / 신규 ${cvdAddedCount}명)`);
@@ -3559,7 +3897,8 @@
           if (ctx.sameBaseInEmrCount > 1) {
             metaItems.push(`<span><strong>EMR 동일성명:</strong> ${ctx.sameBaseInEmrCount}명 등록</span>`);
           }
-          const deptLabel = `${p.dept || "부서미상"}${p.deptGroup ? ` (${p.deptGroup})` : ""}`;
+          const resolvedGroup = resolveDeptParentGroup(p.dept);
+          const deptLabel = `${p.dept || "부서미상"}${resolvedGroup !== DEPT_GROUP_OTHER ? ` (${resolvedGroup})` : ""}`;
           const birthLabel = getBirthDisplay(p) || "생년미상";
           const genderLabel = p.gender ? ` · ${p.gender}` : "";
           const emrCardHtml = `
@@ -4103,7 +4442,7 @@
       updateSearchResultCountText(selYear, nextEnd, items.length, appState.db.patients.length);
     }
 
-    function renderPatientList() {
+    function renderPatientList(opts = {}) {
       const selYear = syncSearchYearSelect();
       const q = appState.searchQuery.trim().toLowerCase();
       const fs = appState.activeFilters;
@@ -4159,7 +4498,10 @@
         return;
       }
 
-      const initialCount = Math.min(SEARCH_PAGE_SIZE, filteredItems.length);
+      const minRenderCount = (opts && typeof opts.minRenderCount === "number" && opts.minRenderCount > SEARCH_PAGE_SIZE)
+        ? opts.minRenderCount
+        : SEARCH_PAGE_SIZE;
+      const initialCount = Math.min(minRenderCount, filteredItems.length);
       appState.searchRenderedCount = initialCount;
       updateSearchResultCountText(selYear, initialCount, filteredItems.length, appState.db.patients.length);
       const cardsHtml = filteredItems.slice(0, initialCount).map(it => buildPatientCardHtml(it, homonyms)).join("");
@@ -4174,7 +4516,8 @@
       const selConsult = (document.getElementById("rosterConsultSelect") && document.getElementById("rosterConsultSelect").value) || "ALL";
       const selStatus = (document.getElementById("rosterStatusSelect") && document.getElementById("rosterStatusSelect").value) || "ACTIVE";
       const selTarget = (document.getElementById("rosterTargetSelect") && document.getElementById("rosterTargetSelect").value) || "ALL";
-      const deptGroupMap = ensureDbDeptGroupMap(appState.db);
+      ensureDbDeptHierarchy(appState.db);
+      const compiledRules = compileDeptRules(appState.db);
 
       const groupMap = new Map();
 
@@ -4188,7 +4531,6 @@
             key,
             labelCounts: new Map(),
             hrLabels: new Set(),
-            patientGroupCounts: new Map(),
             unconsultedCount: 0,
             matchedCount: 0
           });
@@ -4196,9 +4538,6 @@
         const g = groupMap.get(key);
         g.labelCounts.set(rawDept, (g.labelCounts.get(rawDept) || 0) + 1);
         if (p.hrSynced) g.hrLabels.add(rawDept);
-        if (p.deptGroup && DEPT_PARENT_GROUPS.includes(p.deptGroup)) {
-          g.patientGroupCounts.set(p.deptGroup, (g.patientGroupCounts.get(p.deptGroup) || 0) + 1);
-        }
 
         const isResigned = p.status === "퇴직";
         if (selStatus === "ACTIVE" && isResigned) return;
@@ -4240,16 +4579,7 @@
           return a[0].localeCompare(b[0], "ko");
         })[0][0];
 
-        let parentGroup = DEPT_GROUP_OTHER;
-        const explicit = deptGroupMap[g.key];
-        if (DEPT_PARENT_GROUPS.includes(explicit)) {
-          parentGroup = explicit;
-        } else if (g.patientGroupCounts.size > 0) {
-          parentGroup = Array.from(g.patientGroupCounts.entries()).sort((a, b) => {
-            if (b[1] !== a[1]) return b[1] - a[1];
-            return a[0].localeCompare(b[0], "ko");
-          })[0][0];
-        }
+        const parentGroup = resolveDeptParentGroup(label, appState.db, compiledRules);
 
         return {
           key: g.key,
@@ -4265,9 +4595,10 @@
     }
 
     function getRosterDeptModalTabs(groups) {
+      const activeGroups = getActiveDeptGroups();
       const tabs = [
         { key: DEPT_GROUP_ALL, label: "전체" },
-        ...DEPT_PARENT_GROUPS.map(grp => ({ key: grp, label: grp }))
+        ...activeGroups.map(grp => ({ key: grp, label: grp }))
       ];
       if (groups.some(g => g.parentGroup === DEPT_GROUP_OTHER)) {
         tabs.push({ key: DEPT_GROUP_OTHER, label: "기타" });
@@ -4340,7 +4671,7 @@
         labelEl.textContent = chosen[0].label;
       } else {
         const parentGroups = Array.from(new Set(chosen.map(g => g.parentGroup)));
-        if (parentGroups.length === 1 && DEPT_PARENT_GROUPS.includes(parentGroups[0])) {
+        if (parentGroups.length === 1 && getActiveDeptGroups().includes(parentGroups[0])) {
           const singleGroup = parentGroups[0];
           const groupTotal = list.filter(g => g.parentGroup === singleGroup).length;
           if (chosen.length === groupTotal) {
@@ -4395,14 +4726,18 @@
       const activeTab = appState.rosterDeptActiveTab || DEPT_GROUP_ALL;
       const visible = getRosterDeptVisibleItems(groups, activeTab, q);
 
-      const anyMapped = groups.some(g => DEPT_PARENT_GROUPS.includes(g.parentGroup));
+      const activeParentGroups = getActiveDeptGroups();
+      if (activeParentGroups.length === 0) appState.rosterDeptGroupEditMode = false;
       let hintHtml = "";
-      if (groups.length > 0 && (!anyMapped || activeTab === DEPT_GROUP_OTHER)) {
-        const hintMsg = !anyMapped
-          ? "💡 데이터 연동 탭에서 파일명에 시설부서·안전점검·부품지원이 포함된 뇌심혈관 엑셀을 연동하면 부서가 3개 그룹 탭으로 자동 분류됩니다."
-          : "💡 뇌심혈관 엑셀(시설부서·안전점검·부품지원)에 포함되지 않은 미분류 부서입니다.";
-        hintHtml = `<div class="dept-group-hint">${hintMsg}</div>`;
+      if (groups.length > 0 && activeParentGroups.length === 0) {
+        hintHtml = `<div class="dept-group-hint">💡 부서 계층이 아직 설정되지 않았습니다. <strong>[설정 &gt; DB 관리 &gt; 부서 계층 설정]</strong>에서 조직도 텍스트를 붙여넣으면 그룹 탭이 자동 생성됩니다.<br><button type="button" id="btnHintOpenDeptHierarchy" class="btn btn-outline btn-sm" style="margin-top:6px;">부서 계층 설정 열기</button></div>`;
+      } else if (groups.length > 0 && activeTab === DEPT_GROUP_OTHER) {
+        hintHtml = `<div class="dept-group-hint">💡 부서 계층 규칙에 포함되지 않은 미분류 부서입니다. <strong>[그룹 편집]</strong>으로 개별 지정하거나 <strong>[부서 계층 설정]</strong>에 키워드를 추가할 수 있습니다.<br><button type="button" id="btnHintOpenDeptHierarchy" class="btn btn-outline btn-sm" style="margin-top:6px;">부서 계층 설정 열기</button></div>`;
       }
+
+      const bindHintHierarchyBtn = () => {
+        document.getElementById("btnHintOpenDeptHierarchy")?.addEventListener("click", openDeptHierarchyModal);
+      };
 
       if (groups.length === 0) {
         box.innerHTML = `<div class="empty-state" style="padding:24px 12px;">등록된 부서가 없습니다.</div>`;
@@ -4418,18 +4753,21 @@
               <button type="button" id="btnSwitchDeptTabAll" class="btn btn-outline btn-sm" style="margin-top:8px;">전체 탭에서 ${allMatches.length}개 보기</button>
             </div>
           `;
+          bindHintHierarchyBtn();
           document.getElementById("btnSwitchDeptTabAll")?.addEventListener("click", () => {
             appState.rosterDeptActiveTab = DEPT_GROUP_ALL;
             renderRosterDeptChecklist();
           });
         } else {
           box.innerHTML = `${hintHtml}<div class="empty-state" style="padding:24px 12px;">검색어와 일치하는 부서가 없습니다.</div>`;
+          bindHintHierarchyBtn();
         }
         updateRosterDeptModalCounters(groups);
         return;
       }
       if (visible.length === 0) {
-        box.innerHTML = `${hintHtml}<div class="empty-state" style="padding:24px 12px;">이 그룹에 배정된 부서가 없습니다.<br><span style="font-size:12px;">(뇌심혈관 엑셀 연동 시 자동 분류)</span></div>`;
+        box.innerHTML = `${hintHtml}<div class="empty-state" style="padding:24px 12px;">이 그룹에 배정된 부서가 없습니다.<br><span style="font-size:12px;">(부서 계층 설정 또는 그룹 편집으로 분류)</span></div>`;
+        bindHintHierarchyBtn();
         updateRosterDeptModalCounters(groups);
         return;
       }
@@ -4455,7 +4793,7 @@
           ? `<span class="dept-group-tag">${escapeHtml(getDeptGroupTabLabel(g.parentGroup))}</span>`
           : "";
         if (isEditMode) {
-          const groupOpts = [...DEPT_PARENT_GROUPS, DEPT_GROUP_OTHER]
+          const groupOpts = [...activeParentGroups, DEPT_GROUP_OTHER]
             .map(optKey => `<option value="${escapeHtml(optKey)}" ${g.parentGroup === optKey ? "selected" : ""}>${escapeHtml(getDeptGroupTabLabel(optKey))}</option>`)
             .join("");
           return `
@@ -4464,7 +4802,7 @@
                 <input type="checkbox" class="roster-checkbox dept-row-check" value="${escapeHtml(g.key)}" ${checked ? "checked" : ""}>
                 <span class="dept-check-name">${escapeHtml(g.label)}</span>
               </label>
-              <select class="dept-group-inline-select" data-dept-key="${escapeHtml(g.key)}" aria-label="상위 그룹 변경">${groupOpts}</select>
+              <select class="dept-group-inline-select" data-dept-key="${escapeHtml(g.key)}" data-dept-label="${escapeHtml(g.label)}" aria-label="상위 그룹 변경">${groupOpts}</select>
               ${badgeHtml}
             </div>
           `;
@@ -4477,6 +4815,7 @@
           </label>
         `;
       }).join("");
+      bindHintHierarchyBtn();
 
       box.querySelectorAll(".dept-row-check").forEach(chk => {
         chk.addEventListener("change", () => {
@@ -4494,23 +4833,23 @@
         box.querySelectorAll(".dept-group-inline-select").forEach(sel => {
           sel.addEventListener("change", () => {
             const key = sel.getAttribute("data-dept-key");
+            const rowLabel = sel.getAttribute("data-dept-label") || key;
             const nextGrp = sel.value;
             if (!key) return;
-            const deptGroupMap = ensureDbDeptGroupMap(appState.db);
-            if (DEPT_PARENT_GROUPS.includes(nextGrp)) {
-              deptGroupMap[key] = nextGrp;
-              appState.db.patients.forEach(p => {
-                if (normalizeDept(p.dept) === key) p.deptGroup = nextGrp;
-              });
+            const { deptGroups, deptGroupMap } = ensureDbDeptHierarchy(appState.db);
+            const ruleMatched = matchDeptRuleOnly(rowLabel, compileDeptRules(appState.db));
+            if (deptGroups.includes(nextGrp)) {
+              if (ruleMatched === nextGrp) delete deptGroupMap[key];
+              else deptGroupMap[key] = nextGrp;
             } else {
-              delete deptGroupMap[key];
-              appState.db.patients.forEach(p => {
-                if (normalizeDept(p.dept) === key) p.deptGroup = "";
-              });
+              if (ruleMatched) deptGroupMap[key] = DEPT_GROUP_OTHER;
+              else delete deptGroupMap[key];
             }
+            appState.db.deptConfigUpdatedAt = new Date().toISOString();
             markDirtyAndPersist();
             updateRosterDeptButtonLabel();
             renderRosterDeptChecklist();
+            renderDbDeptHierarchySummary();
           });
         });
       }
@@ -4518,11 +4857,183 @@
       updateRosterDeptModalCounters(groups);
     }
 
+    function renderDbDeptHierarchySummary() {
+      const el = document.getElementById("dbDeptHierarchySummary");
+      if (!el) return;
+      const { deptGroups, deptRules, deptGroupMap } = ensureDbDeptHierarchy(appState.db);
+      if (deptGroups.length === 0) {
+        el.innerHTML = `<strong>미설정</strong> — <code>[상위그룹]</code>과 부서 키워드를 붙여넣으면 검진·인사 연동 직후 명단추출 부서가 그룹 탭별로 자동 분류됩니다.`;
+        return;
+      }
+      const groupParts = deptGroups.map(g => `${escapeHtml(g)}(${(deptRules[g] || []).length})`).join(" · ");
+      const overrideCnt = Object.keys(deptGroupMap).length;
+      const uniqueDepts = getUniquePatientDeptLabels(appState.db.patients);
+      let coverageLine = "";
+      if (uniqueDepts.length > 0) {
+        const compiled = compileDeptRules(appState.db);
+        let classified = 0;
+        uniqueDepts.forEach(d => {
+          if (resolveDeptParentGroup(d, appState.db, compiled) !== DEPT_GROUP_OTHER) classified++;
+        });
+        const unmapped = uniqueDepts.length - classified;
+        coverageLine = `<br>등록 부서 분류: <strong>${classified} / ${uniqueDepts.length}개</strong>${unmapped > 0 ? ` (미분류 ${unmapped}개)` : " (전부 분류됨)"}`;
+      }
+      el.innerHTML = `<strong>적용 중:</strong> ${groupParts}${overrideCnt > 0 ? `<br>개별 그룹 편집 지정: <strong>${overrideCnt}건</strong>` : ""}${coverageLine}`;
+    }
+
+    function renderDeptHierarchyPreview(rawText) {
+      const previewEl = document.getElementById("deptHierarchyPreview");
+      if (!previewEl) return;
+      const parsed = parseDeptHierarchyText(rawText);
+      const parts = [];
+      if (parsed.deptGroups.length === 0) {
+        parts.push(`<span style="color:#64748b;"><code>[상위그룹명]</code> 아래에 부서명·키워드를 한 줄에 하나씩 입력하면 인식 결과가 미리 표시됩니다.</span>`);
+      } else {
+        const summary = parsed.deptGroups
+          .map(g => `<strong>${escapeHtml(g)}</strong>(${parsed.deptRules[g].length})`)
+          .join(" · ");
+        parts.push(`인식됨: ${summary} (총 ${parsed.keywordCount}개 키워드)`);
+
+        const uniqueDepts = getUniquePatientDeptLabels(appState.db.patients);
+        const tempDb = {
+          deptGroups: parsed.deptGroups,
+          deptRules: parsed.deptRules,
+          deptGroupMap: Object.assign({}, appState.db.deptGroupMap || {})
+        };
+        ensureDbDeptHierarchy(tempDb);
+        const compiled = compileDeptRules(tempDb);
+        let effectiveOverrides = 0;
+        Object.entries(tempDb.deptGroupMap).forEach(([k, v]) => {
+          const ruleMatched = matchDeptRuleOnly(k, compiled) || DEPT_GROUP_OTHER;
+          if (ruleMatched !== v) effectiveOverrides++;
+        });
+        if (uniqueDepts.length > 0) {
+          const unclassified = [];
+          let classified = 0;
+          uniqueDepts.forEach(d => {
+            if (resolveDeptParentGroup(d, tempDb, compiled) !== DEPT_GROUP_OTHER) classified++;
+            else unclassified.push(d);
+          });
+          unclassified.sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
+          const unmappedPreview = unclassified.length > 0
+            ? `<br><span style="color:var(--warn-text);">미분류(${unclassified.length}개): ${unclassified.slice(0, 8).map(escapeHtml).join(", ")}${unclassified.length > 8 ? ` 외 ${unclassified.length - 8}개` : ""}</span>`
+            : "";
+          parts.push(`<br>현재 등록 부서: <strong>${classified} / ${uniqueDepts.length}개</strong> 분류됨${unmappedPreview}`);
+        }
+        if (effectiveOverrides > 0) {
+          parts.push(`<br><span style="color:#475569;">개별 [그룹 편집] 예외 지정 ${effectiveOverrides}건이 규칙보다 우선 적용됩니다.</span>`);
+        }
+      }
+      if (parsed.orphanLines.length > 0) {
+        parts.push(`<br><span style="color:var(--danger-text);">⚠ 그룹(<code>[그룹명]</code>) 없이 적힌 ${parsed.orphanLines.length}줄은 무시됩니다.</span>`);
+      }
+      if (parsed.warnings.length > 0) {
+        parts.push(`<br><span style="color:var(--warn-text);">⚠ ${parsed.warnings.map(escapeHtml).join("<br>⚠ ")}</span>`);
+      }
+      previewEl.innerHTML = parts.join("");
+    }
+
+    function openDeptHierarchyModal() {
+      const textarea = document.getElementById("deptHierarchyTextarea");
+      if (textarea) {
+        textarea.value = formatDeptHierarchyText(appState.db);
+        renderDeptHierarchyPreview(textarea.value);
+      }
+      document.getElementById("deptHierarchyModal").classList.remove("hidden");
+    }
+
+    function closeDeptHierarchyModal() {
+      document.getElementById("deptHierarchyModal").classList.add("hidden");
+    }
+
+    function saveDeptHierarchyFromModal() {
+      const textarea = document.getElementById("deptHierarchyTextarea");
+      const rawText = textarea ? textarea.value : "";
+      const parsed = parseDeptHierarchyText(rawText);
+      if (parsed.deptGroups.length === 0) {
+        if (!rawText.trim()) {
+          showToast("비우려면 [계층 초기화] 버튼을 사용해 주세요.");
+        } else {
+          showToast("[상위그룹] 형식으로 그룹명을 먼저 입력해 주세요.");
+        }
+        return;
+      }
+      appState.db.deptGroups = parsed.deptGroups;
+      appState.db.deptRules = parsed.deptRules;
+      ensureDbDeptHierarchy(appState.db);
+      const savedCompiled = compileDeptRules(appState.db);
+      Object.entries(appState.db.deptGroupMap).forEach(([k, v]) => {
+        const ruleMatched = matchDeptRuleOnly(k, savedCompiled) || DEPT_GROUP_OTHER;
+        if (ruleMatched === v) delete appState.db.deptGroupMap[k];
+      });
+      appState.db.deptConfigUpdatedAt = new Date().toISOString();
+      markDirtyAndPersist();
+      renderDbDeptHierarchySummary();
+      renderRosterTab();
+      const rosterModal = document.getElementById("rosterDeptModal");
+      if (rosterModal && !rosterModal.classList.contains("hidden")) {
+        renderRosterDeptChecklist();
+      }
+      closeDeptHierarchyModal();
+      showToast(`부서 계층 저장 완료 (${parsed.deptGroups.length}개 그룹 · ${parsed.keywordCount}개 키워드)`);
+    }
+
+    async function copyDeptHierarchyText() {
+      const textarea = document.getElementById("deptHierarchyTextarea");
+      const val = textarea ? textarea.value : "";
+      if (!val.trim()) {
+        showToast("복사할 부서 계층 내용이 없습니다.");
+        return;
+      }
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(val);
+        } else {
+          textarea.select();
+          document.execCommand("copy");
+        }
+        showToast("부서 계층 텍스트를 클립보드에 복사했습니다.");
+      } catch (err) {
+        try {
+          textarea.select();
+          document.execCommand("copy");
+          showToast("부서 계층 텍스트를 클립보드에 복사했습니다.");
+        } catch (e2) {
+          showToast("클립보드 복사에 실패했습니다.");
+        }
+      }
+    }
+
+    function clearDeptHierarchy() {
+      openConfirm(
+        "설정된 부서 계층(상위그룹·키워드·수동 그룹 지정)을 모두 초기화하시겠습니까? 수검자 데이터는 유지됩니다.",
+        () => {
+          appState.db.deptGroups = [];
+          appState.db.deptRules = {};
+          appState.db.deptGroupMap = {};
+          appState.db.deptConfigUpdatedAt = new Date().toISOString();
+          appState.rosterDeptGroupEditMode = false;
+          const textarea = document.getElementById("deptHierarchyTextarea");
+          if (textarea) textarea.value = "";
+          renderDeptHierarchyPreview("");
+          markDirtyAndPersist();
+          renderDbDeptHierarchySummary();
+          renderRosterTab();
+          const rosterModal = document.getElementById("rosterDeptModal");
+          if (rosterModal && !rosterModal.classList.contains("hidden")) {
+            renderRosterDeptChecklist();
+          }
+          showToast("부서 계층 설정이 초기화되었습니다.");
+        },
+        { okText: "초기화", okClass: "btn btn-danger-outline btn-sm" }
+      );
+    }
+
     function openRosterDeptModal() {
       const groups = getNormalizedDeptGroupsForRoster();
       appState.rosterDeptGroupEditMode = false;
       if (appState.rosterSelectedDepts === null) {
-        appState.rosterDeptModalDraft = new Set(groups.map(g => g.key));
+        appState.rosterDeptModalDraft = new Set();
       } else {
         const validKeys = new Set(groups.map(g => g.key));
         appState.rosterDeptModalDraft = new Set(Array.from(appState.rosterSelectedDepts).filter(k => validKeys.has(k)));
@@ -4905,24 +5416,89 @@
     }
 
     /* ========== 수검자 상세 뷰 ========== */
-    function openPatientDetail(patientId) {
-      appState.selectedPatientId = patientId;
+    function openPatientDetail(patientId, opts = {}) {
       const p = appState.db.patients.find(x => x.id === patientId);
-      const hasRealExams = p ? getSortedExamsDesc(p).length > 0 : false;
+      if (!p) return;
+      if (appState.detailBackFallbackTimer) {
+        clearTimeout(appState.detailBackFallbackTimer);
+        appState.detailBackFallbackTimer = null;
+      }
+      appState.detailBackInFlight = false;
+
+      const detailEl = document.getElementById("viewDetail");
+      const wasDetailOpen = Boolean(detailEl && !detailEl.classList.contains("hidden"));
+      if (!wasDetailOpen) {
+        appState.detailReturnScrollY = window.scrollY || 0;
+        appState.detailReturnSearchRendered = appState.searchRenderedCount || SEARCH_PAGE_SIZE;
+      }
+      if (!opts || !opts.fromPopState) {
+        try {
+          const nextState = { miniEmrView: "detail", patientId, returnTab: appState.activeTab };
+          if (appState.detailHistoryPushed && history.state && history.state.miniEmrView === "detail") {
+            history.replaceState(nextState, "");
+          } else {
+            history.pushState(nextState, "");
+            appState.detailHistoryPushed = true;
+          }
+        } catch (e) {
+          appState.detailHistoryPushed = false;
+        }
+      } else {
+        appState.detailHistoryPushed = true;
+      }
+      appState.selectedPatientId = patientId;
+      const hasRealExams = getSortedExamsDesc(p).length > 0;
       document.getElementById("mainHeader").classList.add("hidden");
       document.getElementById("bottomNav").classList.add("hidden");
       ["viewSearch", "viewRoster", "viewSync", "viewStats", "viewDb"].forEach(id => document.getElementById(id).classList.add("hidden"));
-      document.getElementById("viewDetail").classList.remove("hidden");
+      detailEl.classList.remove("hidden");
       setTrendsExpanded(false);
       setExamsExpanded(hasRealExams);
       resetConsultForm(); renderPatientDetail(); window.scrollTo(0, 0);
     }
-    function closePatientDetail() {
+    function closePatientDetail(opts = {}) {
+      const fromPopState = Boolean(opts && opts.fromPopState);
+      const forceDirect = Boolean(opts && opts.forceDirect);
+      if (!fromPopState && !forceDirect && appState.detailHistoryPushed && Boolean(history.state && history.state.miniEmrView === "detail")) {
+        if (appState.detailBackInFlight) return;
+        appState.detailBackInFlight = true;
+        appState.detailBackFallbackTimer = setTimeout(() => {
+          appState.detailBackFallbackTimer = null;
+          appState.detailBackInFlight = false;
+          if (!document.getElementById("viewDetail").classList.contains("hidden")) {
+            closePatientDetail({ forceDirect: true });
+          }
+        }, 180);
+        try {
+          history.back();
+          return;
+        } catch (e) {
+          clearTimeout(appState.detailBackFallbackTimer);
+          appState.detailBackFallbackTimer = null;
+          appState.detailBackInFlight = false;
+        }
+      }
+
+      if (appState.detailBackFallbackTimer) {
+        clearTimeout(appState.detailBackFallbackTimer);
+        appState.detailBackFallbackTimer = null;
+      }
+      appState.detailBackInFlight = false;
+      appState.detailHistoryPushed = false;
+      const savedScrollY = typeof appState.detailReturnScrollY === "number" ? appState.detailReturnScrollY : 0;
+      const savedSearchRendered = typeof appState.detailReturnSearchRendered === "number" ? appState.detailReturnSearchRendered : SEARCH_PAGE_SIZE;
+      appState.detailReturnScrollY = 0;
+      appState.detailReturnSearchRendered = SEARCH_PAGE_SIZE;
+
+      if (!document.getElementById("editPatientModal").classList.contains("hidden")) closeEditPatientModal();
+      if (!document.getElementById("authorsModal").classList.contains("hidden")) closeAuthorsModal();
+      if (!document.getElementById("confirmModal").classList.contains("hidden")) closeConfirm();
+
       appState.selectedPatientId = null;
       document.getElementById("viewDetail").classList.add("hidden");
       document.getElementById("mainHeader").classList.remove("hidden");
       document.getElementById("bottomNav").classList.remove("hidden");
-      switchTab(appState.activeTab);
+      switchTab(appState.activeTab, { scrollY: savedScrollY, minRenderCount: savedSearchRendered });
     }
 
     function getPhaseOrder(phase) {
@@ -5221,32 +5797,187 @@
       };
     }
 
-    function renderFindingTestsHtml(tests, gender, examStatus) {
-      if (!tests || tests.length === 0) {
-        return `<div class="test-empty-note">• (세부 수치 미기재)</div>`;
+    function splitFindingTestLabelPhase(label) {
+      const s = String(label || "").trim();
+      const m = s.match(/^(.*?)\s*\(\s*(\d+)\s*차[^()]*\)\s*$/);
+      if (m && m[1].trim()) {
+        const num = Number(m[2]) || 0;
+        return {
+          baseName: m[1].trim(),
+          phaseNum: num,
+          phaseLabel: num > 0 ? `${num}차` : ""
+        };
       }
+      return { baseName: s, phaseNum: 0, phaseLabel: "" };
+    }
 
-      const abnormalList = tests
-        .map(t => parseAndEvaluateTestLine(t, gender))
-        .filter(item => item.status !== "NORMAL");
+    function getFindingItemExactKey(name) {
+      return String(name || "").normalize("NFC").replace(/\s+/g, "").toLowerCase();
+    }
 
-      if (abnormalList.length === 0) {
-        return `<div class="test-empty-note">• (비정상 수치 없음 · 참고치 범위 내)</div>`;
-      }
-
-      return abnormalList.map(item => {
-        const valCls = item.status === "HIGH"
-          ? "test-val-high"
-          : item.status === "LOW"
-            ? "test-val-low"
+    function renderSingleFindingTestRowHtml(item) {
+      const valCls = item.status === "HIGH"
+        ? "test-val-high"
+        : item.status === "LOW"
+          ? "test-val-low"
+          : item.status === "NORMAL"
+            ? "test-val-normal"
             : "test-val-desc";
-        const refHtml = item.refPart ? ` <span class="test-ref">(${escapeHtml(item.refPart)})</span>` : "";
-        if (!item.label) {
-          return `<div class="finding-test-row"><span class="${valCls}">• ${escapeHtml(item.valPart)}</span>${refHtml}</div>`;
+      const refHtml = item.refPart ? ` <span class="test-ref">(${escapeHtml(item.refPart)})</span>` : "";
+      if (!item.label) {
+        return `<div class="finding-test-row"><span class="${valCls}">• ${escapeHtml(item.valPart)}</span>${refHtml}</div>`;
+      }
+      const valHtml = item.valPart ? ` <span class="${valCls}">${escapeHtml(item.valPart)}</span>` : "";
+      return `<div class="finding-test-row"><span class="test-item-label">• ${escapeHtml(item.label)}:</span>${valHtml}${refHtml}</div>`;
+    }
+
+    function renderPhaseCellEntryHtml(item) {
+      const valCls = item.status === "HIGH"
+        ? "test-val-high"
+        : item.status === "LOW"
+          ? "test-val-low"
+          : item.status === "NORMAL"
+            ? "test-val-normal"
+            : "test-val-desc";
+      const refHtml = item.refPart ? ` <span class="test-ref">(${escapeHtml(item.refPart)})</span>` : "";
+      const dispName = item.baseName || item.label || "";
+      if (!dispName) {
+        return `<div class="finding-phase-entry"><span class="${valCls}">• ${escapeHtml(item.valPart)}</span>${refHtml}</div>`;
+      }
+      const valHtml = item.valPart ? ` <span class="${valCls}">${escapeHtml(item.valPart)}</span>` : "";
+      return `<div class="finding-phase-entry"><span class="test-item-label">• ${escapeHtml(dispName)}:</span>${valHtml}${refHtml}</div>`;
+    }
+
+    function renderFindingTestsHtml(tests, gender, examStatus, examMeasurements) {
+      const cleanTests = (tests || [])
+        .map(t => String(t || "").trim())
+        .filter(t => t && !/^[•·\-]?\s*\(?세부\s*수치\s*미기재\)?$/.test(t));
+
+      if (cleanTests.length === 0) {
+        return "";
+      }
+
+      const parsedAll = cleanTests.map(raw => {
+        const item = parseAndEvaluateTestLine(raw, gender);
+        const ph = splitFindingTestLabelPhase(item.label);
+        const baseName = ph.baseName || item.label || "";
+        return Object.assign({}, item, {
+          baseName,
+          phaseNum: ph.phaseNum,
+          phaseLabel: ph.phaseLabel,
+          exactKey: getFindingItemExactKey(baseName),
+          stdKey: normalizeTestItemName(baseName)
+        });
+      });
+
+      const phaseGroups = [];
+      const otherEntries = [];
+
+      parsedAll.forEach(entry => {
+        if (entry.phaseNum !== 1 && entry.phaseNum !== 2) {
+          otherEntries.push(entry);
+          return;
         }
-        const valHtml = item.valPart ? ` <span class="${valCls}">${escapeHtml(item.valPart)}</span>` : "";
-        return `<div class="finding-test-row"><span class="test-item-label">• ${escapeHtml(item.label)}:</span>${valHtml}${refHtml}</div>`;
-      }).join("");
+        let targetGroup = phaseGroups.find(g => g.exactKey && g.exactKey === entry.exactKey);
+        if (!targetGroup && entry.stdKey) {
+          const isPostprandial = entry.baseName.includes("식후");
+          targetGroup = phaseGroups.find(g => {
+            if (g.stdKey !== entry.stdKey) return false;
+            if (Boolean(g.baseName.includes("식후")) !== isPostprandial) return false;
+            const slot = entry.phaseNum === 1 ? g.p1 : g.p2;
+            return !slot.some(x => x.exactKey && x.exactKey !== entry.exactKey);
+          });
+        }
+        if (!targetGroup) {
+          targetGroup = {
+            exactKey: entry.exactKey,
+            stdKey: entry.stdKey,
+            baseName: entry.baseName,
+            p1: [],
+            p2: []
+          };
+          phaseGroups.push(targetGroup);
+        }
+        const slot = entry.phaseNum === 1 ? targetGroup.p1 : targetGroup.p2;
+        if (!slot.some(x => x.valPart === entry.valPart && x.refPart === entry.refPart)) {
+          slot.push(entry);
+        }
+      });
+
+      const activeGroups = phaseGroups.filter(g =>
+        g.p1.some(x => x.status !== "NORMAL") || g.p2.some(x => x.status !== "NORMAL")
+      );
+
+      if (activeGroups.length > 0 && Array.isArray(examMeasurements) && examMeasurements.length > 0) {
+        activeGroups.forEach(g => {
+          [1, 2].forEach(pn => {
+            const slot = pn === 1 ? g.p1 : g.p2;
+            if (slot.length > 0) return;
+            const oppEntry = (pn === 1 ? g.p2[0] : g.p1[0]) || null;
+            const isPostprandial = g.baseName.includes("식후");
+            const candidates = examMeasurements
+              .filter(m => getPhaseOrder(m.phase) === pn && String(m.value || "").trim() !== "")
+              .map(m => {
+                const mRaw = String(m.rawItem || m.item || "").trim();
+                const mExactRaw = getFindingItemExactKey(mRaw);
+                const mExactStd = getFindingItemExactKey(m.item);
+                let matchRank = 0;
+                if (g.exactKey && (mExactRaw === g.exactKey || mExactStd === g.exactKey)) {
+                  matchRank = 2;
+                } else if (g.stdKey && normalizeTestItemName(mRaw) === g.stdKey && Boolean(mRaw.includes("식후")) === isPostprandial) {
+                  matchRank = 1;
+                }
+                if (matchRank === 0) return null;
+                const hasRefScore = Boolean(m.ref && String(m.ref).trim()) ? 1 : 0;
+                return { m, matchRank, hasRefScore };
+              })
+              .filter(Boolean)
+              .sort((a, b) => (b.matchRank - a.matchRank) || (b.hasRefScore - a.hasRefScore));
+            const matchedMeas = candidates[0] ? candidates[0].m : null;
+            if (!matchedMeas) return;
+            const valStr = String(matchedMeas.value || "").trim();
+            const hasOwnRef = Boolean(matchedMeas.ref && String(matchedMeas.ref).trim());
+            const evalRef = hasOwnRef ? String(matchedMeas.ref).trim() : (oppEntry ? oppEntry.refPart : "");
+            const synthLine = `${g.baseName}(${pn}차): ${valStr}${evalRef ? ` (${evalRef})` : ""}`;
+            const parsedMeas = parseAndEvaluateTestLine(synthLine, gender);
+            slot.push(Object.assign({}, parsedMeas, {
+              baseName: g.baseName,
+              phaseNum: pn,
+              phaseLabel: `${pn}차`,
+              refPart: hasOwnRef ? parsedMeas.refPart : "",
+              exactKey: g.exactKey,
+              stdKey: g.stdKey
+            }));
+          });
+        });
+      }
+
+      const hasPhase1 = activeGroups.some(g => g.p1.length > 0);
+      const hasPhase2 = activeGroups.some(g => g.p2.length > 0);
+
+      if (hasPhase1 && hasPhase2) {
+        const headHtml = `<div class="finding-phase-head"><div class="finding-phase-head-cell">1차</div><div class="finding-phase-head-cell">2차</div></div>`;
+        const rowsHtml = activeGroups.map(g => {
+          const leftHtml = g.p1.length > 0
+            ? `<div class="finding-phase-cell">${g.p1.map(renderPhaseCellEntryHtml).join("")}</div>`
+            : `<div class="finding-phase-cell is-empty">-</div>`;
+          const rightHtml = g.p2.length > 0
+            ? `<div class="finding-phase-cell">${g.p2.map(renderPhaseCellEntryHtml).join("")}</div>`
+            : `<div class="finding-phase-cell is-empty">-</div>`;
+          return `<div class="finding-phase-row">${leftHtml}${rightHtml}</div>`;
+        }).join("");
+        const extraAbnormal = otherEntries.filter(item => item.status !== "NORMAL");
+        const extraHtml = extraAbnormal.length > 0
+          ? `<div class="finding-phase-extra">${extraAbnormal.map(renderSingleFindingTestRowHtml).join("")}</div>`
+          : "";
+        return `<div class="finding-tests has-phase-grid">${headHtml}${rowsHtml}${extraHtml}</div>`;
+      }
+
+      const abnormalList = parsedAll.filter(item => item.status !== "NORMAL");
+      if (abnormalList.length === 0) {
+        return `<div class="finding-tests"><div class="test-empty-note">• (비정상 수치 없음 · 참고치 범위 내)</div></div>`;
+      }
+      return `<div class="finding-tests">${abnormalList.map(renderSingleFindingTestRowHtml).join("")}</div>`;
     }
 
     function renderPatientDetail() {
@@ -5375,7 +6106,7 @@
           return `
             <div class="finding-item">
               <div class="finding-head-row">${(f.codes || []).map(renderCodeBadge).join("")}<span class="finding-text">${escapeHtml(f.finding)}</span></div>
-              <div class="finding-tests">${renderFindingTestsHtml(f.tests, p.gender, ex.status)}</div>
+              ${renderFindingTestsHtml(f.tests, p.gender, ex.status, ex.measurements)}
               ${followupHtml}
             </div>
           `;
@@ -5526,8 +6257,7 @@
       { label: "생활개선", text: "치료적 생활습관개선 교육함." },
       { label: "추적검사", text: "추적검사 필요성 설명, 임상 증상 발생시 즉시 진료 필요함을 설명함." },
       { label: "즉시진료", text: "이상소견에 대해 즉시 진료가 필요함을 설명함." },
-      { label: "복약확인", text: "정기 진료 및 약물 복용 유지 여부 확인함." },
-      { label: "문자안내", text: "부재중으로 유소견 관리 안내 문자 발송함." }
+      { label: "복약확인", text: "정기 진료 및 약물 복용 유지 여부 확인함." }
     ];
 
     function getConsultQuickPhrases() {
@@ -5847,6 +6577,7 @@
         (appState.storageQuotaInfo ? `<div style="font-size:12px;color:#64748b;margin-top:2px;">${escapeHtml(appState.storageQuotaInfo)}</div>` : "") +
         warnHtml;
       renderDbAuthorsSummary();
+      renderDbDeptHierarchySummary();
       renderSearchSettingsPanel();
       switchSettingsSubtab(appState.settingsSubTab);
     }
@@ -5890,7 +6621,7 @@
         const dbObj = await parseIncomingDbFile(file);
         if (!dbObj || !Array.isArray(dbObj.patients)) { if (dbObj !== null) showToast("올바른 EMR DB 파일이 아닙니다."); return; }
         appState.db = dbObj; appState.dirty = false;
-        ensureDbDeptGroupMap(appState.db);
+        ensureDbDeptHierarchy(appState.db);
         normalizeDbPhones(appState.db);
         normalizeDbCvdExams(appState.db);
         reconcileDbNormalExams(appState.db);
@@ -5904,7 +6635,7 @@
 
     async function handleMergeDbFiles(files) {
       let addedP = 0, addedEx = 0, addedC = 0, updatedC = 0, maxV = appState.db.version || 1;
-      const baseDeptGroupMap = ensureDbDeptGroupMap(appState.db);
+      ensureDbDeptHierarchy(appState.db);
       const pMap = new Map(appState.db.patients.map(p => [p.id, p]));
       const empToId = new Map();
       appState.db.patients.forEach(p => {
@@ -5918,10 +6649,37 @@
           if (!inc || !Array.isArray(inc.patients)) continue;
           if (inc.version > maxV) maxV = inc.version;
           const incNewer = (inc.updatedAt || "") > (appState.db.updatedAt || "");
-          if (inc.deptGroupMap && typeof inc.deptGroupMap === "object" && !Array.isArray(inc.deptGroupMap)) {
+          const incGroups = Array.isArray(inc.deptGroups)
+            ? inc.deptGroups.map(g => String(g || "").trim()).filter(g => !isReservedDeptGroupName(g))
+            : [];
+          const incDeptTs = typeof inc.deptConfigUpdatedAt === "string" ? inc.deptConfigUpdatedAt : "";
+          const baseDeptTs = typeof appState.db.deptConfigUpdatedAt === "string" ? appState.db.deptConfigUpdatedAt : "";
+          const incHasHierarchy = incGroups.length > 0;
+          const baseHasHierarchy = appState.db.deptGroups.length > 0;
+          const incDeptWins = incHasHierarchy && (
+            (!baseHasHierarchy && !baseDeptTs) ||
+            (incDeptTs && (!baseDeptTs || incDeptTs > baseDeptTs)) ||
+            (!incDeptTs && !baseDeptTs && incNewer)
+          );
+          const baseDeptWins = Boolean(baseDeptTs && (!incDeptTs || baseDeptTs > incDeptTs));
+
+          if (incDeptWins) {
+            appState.db.deptGroups = incGroups;
+            appState.db.deptRules = (inc.deptRules && typeof inc.deptRules === "object" && !Array.isArray(inc.deptRules))
+              ? JSON.parse(JSON.stringify(inc.deptRules))
+              : {};
+            appState.db.deptGroupMap = (inc.deptGroupMap && typeof inc.deptGroupMap === "object" && !Array.isArray(inc.deptGroupMap))
+              ? JSON.parse(JSON.stringify(inc.deptGroupMap))
+              : {};
+            appState.db.deptConfigUpdatedAt = incDeptTs || inc.updatedAt || "";
+            ensureDbDeptHierarchy(appState.db);
+          } else if (!baseDeptWins && inc.deptGroupMap && typeof inc.deptGroupMap === "object" && !Array.isArray(inc.deptGroupMap)) {
+            const activeGroups = appState.db.deptGroups;
+            const baseDeptGroupMap = appState.db.deptGroupMap;
             for (const [k, v] of Object.entries(inc.deptGroupMap)) {
               const normK = normalizeDept(k);
-              if (normK && DEPT_PARENT_GROUPS.includes(v) && (!baseDeptGroupMap[normK] || incNewer)) {
+              const validV = (v === DEPT_GROUP_OTHER || activeGroups.includes(v));
+              if (normK && validV && (!baseDeptGroupMap[normK] || incNewer)) {
                 baseDeptGroupMap[normK] = v;
               }
             }
@@ -5967,7 +6725,6 @@
               if (ne && !empToId.has(ne)) empToId.set(ne, baseP.id);
             }
             if (incP.dept && (!baseP.dept || incNewer)) baseP.dept = incP.dept;
-            if (incP.deptGroup && DEPT_PARENT_GROUPS.includes(incP.deptGroup) && (!baseP.deptGroup || incNewer)) baseP.deptGroup = incP.deptGroup;
             if (incP.hrSynced) baseP.hrSynced = true;
             if (incP.position && (!baseP.position || incNewer)) baseP.position = incP.position;
             if (incP.birthDate && (!baseP.birthDate || incNewer)) baseP.birthDate = incP.birthDate;
@@ -6019,6 +6776,7 @@
         } catch (err) { showToast(`파일(${file.name}) 복호화/병합 실패`); }
       }
       appState.db.patients = Array.from(pMap.values());
+      ensureDbDeptHierarchy(appState.db);
       normalizeDbPhones(appState.db);
       normalizeDbCvdExams(appState.db);
       reconcileDbNormalExams(appState.db);
@@ -6032,14 +6790,14 @@
       showToast(`병합 완료 (${formatVersion(appState.db.version)})`);
     }
 
-    function switchTab(tab) {
+    function switchTab(tab, opts = {}) {
       appState.activeTab = tab;
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tab));
       ["search", "roster", "sync", "stats", "db"].forEach(t => {
         const el = document.getElementById("view" + t.charAt(0).toUpperCase() + t.slice(1));
         if (el) el.classList.toggle("hidden", tab !== t);
       });
-      if (tab === "search") renderPatientList();
+      if (tab === "search") renderPatientList(opts);
       else if (tab === "roster") renderRosterTab();
       else if (tab === "stats") renderStatsTab();
       else if (tab === "db") renderDbTab();
@@ -6047,7 +6805,11 @@
         document.getElementById("sheetJsWarn").classList.toggle("hidden", typeof XLSX !== "undefined");
         renderSearchSettingsPanel();
       }
-      window.scrollTo(0, 0);
+      const targetY = opts && typeof opts.scrollY === "number" ? opts.scrollY : 0;
+      window.scrollTo(0, targetY);
+      if (targetY > 0 && typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => window.scrollTo(0, targetY));
+      }
     }
 
     async function initApp() {
@@ -6059,6 +6821,34 @@
       renderPatientList();
       renderRosterTab();
       renderDbTab();
+
+      if ("scrollRestoration" in history) {
+        try { history.scrollRestoration = "manual"; } catch (e) {}
+      }
+      try {
+        history.replaceState({ miniEmrView: "main" }, "");
+      } catch (e) {}
+
+      window.addEventListener("popstate", (e) => {
+        const detailEl = document.getElementById("viewDetail");
+        const isDetailOpen = Boolean(detailEl && !detailEl.classList.contains("hidden"));
+        const st = e.state;
+        if (isDetailOpen && (!st || st.miniEmrView !== "detail")) {
+          closePatientDetail({ fromPopState: true });
+          return;
+        }
+        if (!isDetailOpen && st && st.miniEmrView === "detail" && st.patientId) {
+          const exists = appState.db.patients.some(p => p.id === st.patientId);
+          if (exists) {
+            if (["search", "roster", "sync", "stats", "db"].includes(st.returnTab)) {
+              appState.activeTab = st.returnTab;
+            }
+            openPatientDetail(st.patientId, { fromPopState: true });
+          } else {
+            try { history.replaceState({ miniEmrView: "main" }, ""); } catch (err) {}
+          }
+        }
+      });
 
       window.addEventListener("beforeunload", (e) => {
         if (pendingIdbWrites > 0) {
@@ -6235,6 +7025,11 @@
 
       document.getElementById("btnRosterDeptPicker").addEventListener("click", openRosterDeptModal);
       document.getElementById("btnToggleDeptGroupEdit").addEventListener("click", () => {
+        if (getActiveDeptGroups().length === 0) {
+          showToast("먼저 [부서 계층 설정]에서 상위 그룹을 등록해 주세요.");
+          openDeptHierarchyModal();
+          return;
+        }
         appState.rosterDeptGroupEditMode = !appState.rosterDeptGroupEditMode;
         renderRosterDeptChecklist();
       });
@@ -6296,7 +7091,7 @@
       document.getElementById("btnExportDeptCsv").addEventListener("click", exportRosterDeptCsv);
       document.getElementById("btnExportConsultCsv").addEventListener("click", exportRosterConsultCsv);
 
-      document.getElementById("btnDetailBack").addEventListener("click", closePatientDetail);
+      document.getElementById("btnDetailBack").addEventListener("click", () => closePatientDetail());
       document.getElementById("btnEditPatientInfo").addEventListener("click", openEditPatientModal);
       document.getElementById("btnCloseEditPatientModal").addEventListener("click", closeEditPatientModal);
       document.getElementById("btnCancelEditPatient").addEventListener("click", closeEditPatientModal);
@@ -6366,9 +7161,29 @@
       document.getElementById("inputLoadDb").addEventListener("change", (e) => { if (e.target.files?.[0]) { handleLoadDbFile(e.target.files[0]); e.target.value = ""; } });
       document.getElementById("inputMergeDb").addEventListener("change", (e) => { if (e.target.files?.length > 0) { handleMergeDbFiles(e.target.files); e.target.value = ""; } });
 
+      document.getElementById("btnDbOpenDeptHierarchyModal").addEventListener("click", openDeptHierarchyModal);
+      document.getElementById("btnCloseDeptHierarchyModal").addEventListener("click", closeDeptHierarchyModal);
+      document.getElementById("btnCancelDeptHierarchyModal").addEventListener("click", closeDeptHierarchyModal);
+      document.getElementById("btnSaveDeptHierarchy").addEventListener("click", saveDeptHierarchyFromModal);
+      document.getElementById("btnCopyDeptHierarchy").addEventListener("click", copyDeptHierarchyText);
+      document.getElementById("btnClearDeptHierarchy").addEventListener("click", clearDeptHierarchy);
+      document.getElementById("deptHierarchyTextarea").addEventListener("input", (e) => {
+        renderDeptHierarchyPreview(e.target.value);
+      });
+
       document.getElementById("btnResetAllDb").addEventListener("click", () => {
-        openConfirm("현재 기기의 모든 수검자 및 상담 데이터를 삭제하고 초기화하시겠습니까?", () => {
-          appState.db = { version: 1, updatedAt: new Date().toISOString(), patients: [], deptGroupMap: {} };
+        openConfirm("현재 기기의 수검자 및 상담 데이터를 모두 삭제하고 초기화하시겠습니까? (설정해 둔 부서 계층은 유지됩니다)", () => {
+          const preserved = ensureDbDeptHierarchy(appState.db);
+          const preservedTs = appState.db.deptConfigUpdatedAt || "";
+          appState.db = {
+            version: 1,
+            updatedAt: new Date().toISOString(),
+            patients: [],
+            deptGroups: preserved.deptGroups.slice(),
+            deptRules: JSON.parse(JSON.stringify(preserved.deptRules)),
+            deptGroupMap: Object.assign({}, preserved.deptGroupMap),
+            deptConfigUpdatedAt: preservedTs
+          };
           appState.dirty = false;
           appState.selectedPatientId = null;
           appState.searchYear = "";
@@ -6380,7 +7195,7 @@
           renderRosterTab();
           renderStatsTab();
           renderDbTab();
-          showToast("모든 데이터가 초기화되었습니다.");
+          showToast("수검자 데이터가 초기화되었습니다. (부서 계층 유지)");
         });
       });
 

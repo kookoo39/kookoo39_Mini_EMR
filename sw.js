@@ -1,4 +1,4 @@
-const CACHE_NAME = "mini-emr-pwa-v20";
+const CACHE_NAME = "mini-emr-pwa-v27";
 const ASSETS_TO_CACHE = [
   "./",
   "./index.html",
