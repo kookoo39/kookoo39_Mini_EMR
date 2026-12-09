@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';">
   <title>모바일 미니 EMR v4</title>
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#0f4c5c">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="미니EMR">
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="./xlsx.full.min.js"></script>
   <script src="./config.js"></script>
   <style>
     :root {
@@ -572,7 +573,7 @@
     <!-- [탭 3] 업데이트 / 인사연동 -->
     <main id="viewSync" class="main-content hidden">
       <div id="sheetJsWarn" class="info-box info-box-warn hidden">
-        <strong>오프라인 알림:</strong> 현재 SheetJS 엑셀 라이브러리가 로드되지 않았습니다. 최초 1회 온라인 환경에서 접속해 캐싱을 완료해 주세요.
+        <strong>라이브러리 알림:</strong> 현재 SheetJS 엑셀 라이브러리(./xlsx.full.min.js)가 로드되지 않았습니다. 배포 폴더에 <code>xlsx.full.min.js</code> 파일이 함께 포함되어 있는지 확인해 주세요.
       </div>
 
       <div class="card-box">
@@ -719,12 +720,12 @@
         <div class="card-box">
           <div class="section-title" style="margin-top:0;">오프라인 AES-256 비밀번호 암호화 (필수)</div>
           <div class="info-box info-box-warn" style="font-size:12.5px;">
-            개인정보(전화번호·생년월일·건강정보) 보호를 위해 <strong>비밀번호를 반드시 입력해야</strong> DB 파일(.json)을 저장할 수 있습니다.
+            개인정보(전화번호·생년월일·건강정보) 보호를 위해 <strong>영문·숫자·특수문자 중 2가지 이상을 조합한 8자 이상의 비밀번호</strong>를 입력해야 DB 파일(.json)을 저장할 수 있습니다. (오타 방지를 위해 기본 표시되며 [숨김]으로 가릴 수 있습니다)
           </div>
           <div class="form-group">
-            <label class="form-label" for="dbPasswordInput">DB 암호화 비밀번호 (필수 · AES-256-GCM 암호화)</label>
+            <label class="form-label" for="dbPasswordInput">DB 암호화 비밀번호 (필수 · AES-256-GCM · PBKDF2 60만 회)</label>
             <div class="pwd-input-wrap">
-              <input type="text" id="dbPasswordInput" class="form-control" autocomplete="off" placeholder="비밀번호를 입력하세요 (공란 저장 불가)">
+              <input type="text" id="dbPasswordInput" class="form-control" autocomplete="off" placeholder="영문·숫자·특수문자 중 2종 이상, 8자 이상 입력">
               <button type="button" id="btnToggleDbPwd" class="pwd-toggle-btn">숨김</button>
             </div>
           </div>
@@ -927,8 +928,8 @@
       <p id="pwdModalDesc" style="margin:0 0 12px;font-size:13.5px;color:#475569;"></p>
       <div class="form-group">
         <div class="pwd-input-wrap">
-          <input type="password" id="pwdModalInput" class="form-control" placeholder="DB 비밀번호 입력">
-          <button type="button" id="btnTogglePwdModal" class="pwd-toggle-btn">보기</button>
+          <input type="text" id="pwdModalInput" class="form-control" autocomplete="off" placeholder="DB 비밀번호 입력">
+          <button type="button" id="btnTogglePwdModal" class="pwd-toggle-btn">숨김</button>
         </div>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -2777,8 +2778,8 @@
         const toggleBtn = document.getElementById("btnTogglePwdModal");
         document.getElementById("pwdModalDesc").textContent = desc;
         input.value = "";
-        input.type = "password";
-        if (toggleBtn) toggleBtn.textContent = "보기";
+        input.type = "text";
+        if (toggleBtn) toggleBtn.textContent = "숨김";
         modal.classList.remove("hidden");
         input.focus();
         const cleanup = (val) => {
@@ -2815,19 +2816,54 @@
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return bytes;
     }
-    async function deriveAesKey(password, salt) {
+    const PBKDF2_ITERATIONS_LEGACY = 100000;
+    const PBKDF2_ITERATIONS_CURRENT = 600000;
+    const PBKDF2_ITERATIONS_MAX = 5000000;
+
+    function validateDbPassword(password) {
+      const pwd = String(password || "");
+      if (!pwd) {
+        return { ok: false, message: "보안을 위해 암호화 비밀번호를 반드시 입력해 주세요." };
+      }
+      if (pwd.length < 8) {
+        return { ok: false, message: "보안을 위해 비밀번호는 8자 이상으로 입력해 주세요." };
+      }
+      let kinds = 0;
+      if (/[a-zA-Z]/.test(pwd)) kinds++;
+      if (/[0-9]/.test(pwd)) kinds++;
+      if (/[^a-zA-Z0-9\s]/.test(pwd)) kinds++;
+      if (kinds < 2) {
+        return { ok: false, message: "보안을 위해 영문·숫자·특수문자 중 2가지 이상을 조합해 8자 이상 입력해 주세요." };
+      }
+      return { ok: true };
+    }
+
+    async function deriveAesKey(password, salt, iterations = PBKDF2_ITERATIONS_CURRENT) {
       const keyMaterial = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
-      return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: 100000, hash: "SHA-256" }, keyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations, hash: "SHA-256" }, keyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
     }
     async function encryptDbPayload(dbObj, password) {
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveAesKey(password, salt);
+      const key = await deriveAesKey(password, salt, PBKDF2_ITERATIONS_CURRENT);
       const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(dbObj)));
-      return { encrypted: true, version: dbObj.version, updatedAt: dbObj.updatedAt, salt: bufToBase64(salt), iv: bufToBase64(iv), ciphertext: bufToBase64(cipherBuf) };
+      return {
+        encrypted: true,
+        kdf: "PBKDF2-SHA256",
+        iterations: PBKDF2_ITERATIONS_CURRENT,
+        version: dbObj.version,
+        updatedAt: dbObj.updatedAt,
+        salt: bufToBase64(salt),
+        iv: bufToBase64(iv),
+        ciphertext: bufToBase64(cipherBuf)
+      };
     }
     async function decryptDbPayload(wrapper, password) {
-      const key = await deriveAesKey(password, base64ToBuf(wrapper.salt));
+      const rawIter = Number(wrapper && wrapper.iterations);
+      const iterations = (Number.isInteger(rawIter) && rawIter >= PBKDF2_ITERATIONS_LEGACY && rawIter <= PBKDF2_ITERATIONS_MAX)
+        ? rawIter
+        : PBKDF2_ITERATIONS_LEGACY;
+      const key = await deriveAesKey(password, base64ToBuf(wrapper.salt), iterations);
       const plainBuf = await crypto.subtle.decrypt({ name: "AES-GCM", iv: base64ToBuf(wrapper.iv) }, key, base64ToBuf(wrapper.ciphertext));
       return JSON.parse(new TextDecoder().decode(plainBuf));
     }
@@ -7264,93 +7300,102 @@
       switchSettingsSubtab(appState.settingsSubTab);
     }
 
+    let isExportingDb = false;
+
     async function exportDbJson(mode = "full") {
+      if (isExportingDb) return;
       if (!window.crypto || !window.crypto.subtle) {
         showToast("현재 환경(비보안 HTTP 등)에서는 암호화 기능을 사용할 수 없습니다.");
         return;
       }
       const pwdInput = document.getElementById("dbPasswordInput");
       const pwd = pwdInput.value.trim();
-      if (!pwd) {
-        showToast("보안을 위해 암호화 비밀번호를 반드시 입력해 주세요.");
+      const pwdCheck = validateDbPassword(pwd);
+      if (!pwdCheck.ok) {
+        showToast(pwdCheck.message);
         pwdInput.focus();
         return;
       }
 
-      const rawAuthor = getActiveDefaultAuthor();
-      const safeAuthor = rawAuthor.replace(/[\\/:*?"<>|\s]+/g, "").slice(0, 20);
-      const deletedConsults = ensureDbDeletedConsults(appState.db);
-      const nowIso = new Date().toISOString();
-      let payloadObj;
-      let fname;
-      let successMsg;
-      let nextVersion = appState.db.version || 1;
+      isExportingDb = true;
+      try {
+        const rawAuthor = getActiveDefaultAuthor();
+        const safeAuthor = rawAuthor.replace(/[\\/:*?"<>|\s]+/g, "").slice(0, 20);
+        const deletedConsults = ensureDbDeletedConsults(appState.db);
+        const nowIso = new Date().toISOString();
+        let payloadObj;
+        let fname;
+        let successMsg;
+        let nextVersion = appState.db.version || 1;
 
-      if (mode === "consult_delta") {
-        const deltaPatients = [];
-        let deltaConsultCount = 0;
-        appState.db.patients.forEach(p => {
-          if (!Array.isArray(p.consults) || p.consults.length === 0) return;
-          deltaConsultCount += p.consults.length;
-          deltaPatients.push({
-            id: p.id,
-            name: p.name,
-            dept: p.dept || "",
-            empNo: p.empNo || "",
-            birthDate: p.birthDate || "",
-            estBirthYear: p.estBirthYear || 0,
-            gender: p.gender || "",
-            consults: JSON.parse(JSON.stringify(p.consults))
+        if (mode === "consult_delta") {
+          const deltaPatients = [];
+          let deltaConsultCount = 0;
+          appState.db.patients.forEach(p => {
+            if (!Array.isArray(p.consults) || p.consults.length === 0) return;
+            deltaConsultCount += p.consults.length;
+            deltaPatients.push({
+              id: p.id,
+              name: p.name,
+              dept: p.dept || "",
+              empNo: p.empNo || "",
+              birthDate: p.birthDate || "",
+              estBirthYear: p.estBirthYear || 0,
+              gender: p.gender || "",
+              consults: JSON.parse(JSON.stringify(p.consults))
+            });
           });
-        });
-        const delCount = Object.keys(deletedConsults).length;
-        if (deltaPatients.length === 0 && delCount === 0) {
-          showToast("내보낼 상담 기록(또는 삭제 내역)이 없습니다.");
-          return;
+          const delCount = Object.keys(deletedConsults).length;
+          if (deltaPatients.length === 0 && delCount === 0) {
+            showToast("내보낼 상담 기록(또는 삭제 내역)이 없습니다.");
+            return;
+          }
+          payloadObj = {
+            exportType: "consult_delta",
+            version: nextVersion,
+            baseVersion: nextVersion,
+            updatedAt: nowIso,
+            lastExportedBy: rawAuthor,
+            deletedConsults: JSON.parse(JSON.stringify(deletedConsults)),
+            patients: deltaPatients
+          };
+          fname = `EMR_상담변경분_${formatDateTimeCompact(new Date())}${safeAuthor ? "_" + safeAuthor : ""}_${formatVersion(nextVersion)}.json`;
+          successMsg = `${fname} 저장 완료 (${deltaPatients.length}명 · 상담 ${deltaConsultCount}건${delCount > 0 ? ` · 삭제 ${delCount}건` : ""})`;
+        } else {
+          if (appState.dirty && !appState.versionPreBumped) nextVersion = (appState.db.version || 1) + 1;
+          syncLegacyAuthorsToDb(appState.db);
+          ensureDbCvdConfig(appState.db);
+          if (!appState.db.cvdMinLevel) appState.db.cvdMinLevel = getCvdMinLevel();
+          if (appState.db.cvdIncludeWorkFit === null) appState.db.cvdIncludeWorkFit = getCvdIncludeWorkFit();
+          payloadObj = Object.assign({}, appState.db, {
+            version: nextVersion,
+            updatedAt: nowIso,
+            lastExportedBy: rawAuthor
+          });
+          fname = `EMR_통합DB_${formatDateTimeCompact(new Date())}${safeAuthor ? "_" + safeAuthor : ""}_${formatVersion(nextVersion)}.json`;
+          successMsg = `${fname} (AES-256 암호화 저장 완료)`;
         }
-        payloadObj = {
-          exportType: "consult_delta",
-          version: nextVersion,
-          baseVersion: nextVersion,
-          updatedAt: nowIso,
-          lastExportedBy: rawAuthor,
-          deletedConsults: JSON.parse(JSON.stringify(deletedConsults)),
-          patients: deltaPatients
-        };
-        fname = `EMR_상담변경분_${formatDateTimeCompact(new Date())}${safeAuthor ? "_" + safeAuthor : ""}_${formatVersion(nextVersion)}.json`;
-        successMsg = `${fname} 저장 완료 (${deltaPatients.length}명 · 상담 ${deltaConsultCount}건${delCount > 0 ? ` · 삭제 ${delCount}건` : ""})`;
-      } else {
-        if (appState.dirty && !appState.versionPreBumped) nextVersion = (appState.db.version || 1) + 1;
-        syncLegacyAuthorsToDb(appState.db);
-        ensureDbCvdConfig(appState.db);
-        if (!appState.db.cvdMinLevel) appState.db.cvdMinLevel = getCvdMinLevel();
-        if (appState.db.cvdIncludeWorkFit === null) appState.db.cvdIncludeWorkFit = getCvdIncludeWorkFit();
-        payloadObj = Object.assign({}, appState.db, {
-          version: nextVersion,
-          updatedAt: nowIso,
-          lastExportedBy: rawAuthor
-        });
-        fname = `EMR_통합DB_${formatDateTimeCompact(new Date())}${safeAuthor ? "_" + safeAuthor : ""}_${formatVersion(nextVersion)}.json`;
-        successMsg = `${fname} (AES-256 암호화 저장 완료)`;
+
+        let payloadToSave;
+        try { payloadToSave = await encryptDbPayload(payloadObj, pwd); }
+        catch (err) { showToast("암호화 중 오류가 발생했습니다."); return; }
+
+        if (mode !== "consult_delta") {
+          appState.db.version = nextVersion;
+          appState.db.updatedAt = nowIso;
+          appState.db.lastExportedBy = rawAuthor;
+          appState.dirty = false;
+          appState.versionPreBumped = false;
+          saveNeedsExportState();
+          saveToLocalStorage(); renderHeader(); renderDbTab();
+        }
+
+        const jsonText = JSON.stringify(payloadToSave, null, 2);
+        downloadFile(fname, jsonText, "application/json;charset=utf-8;");
+        showToast(mode === "consult_delta" ? `${successMsg} (${formatByteSize(new Blob([jsonText]).size)})` : successMsg);
+      } finally {
+        isExportingDb = false;
       }
-
-      let payloadToSave;
-      try { payloadToSave = await encryptDbPayload(payloadObj, pwd); }
-      catch (err) { showToast("암호화 중 오류가 발생했습니다."); return; }
-
-      if (mode !== "consult_delta") {
-        appState.db.version = nextVersion;
-        appState.db.updatedAt = nowIso;
-        appState.db.lastExportedBy = rawAuthor;
-        appState.dirty = false;
-        appState.versionPreBumped = false;
-        saveNeedsExportState();
-        saveToLocalStorage(); renderHeader(); renderDbTab();
-      }
-
-      const jsonText = JSON.stringify(payloadToSave, null, 2);
-      downloadFile(fname, jsonText, "application/json;charset=utf-8;");
-      showToast(mode === "consult_delta" ? `${successMsg} (${formatByteSize(new Blob([jsonText]).size)})` : successMsg);
     }
 
     async function decryptIncomingDbFile(file, cachedPassword = null) {
